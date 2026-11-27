@@ -10,13 +10,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'address'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+#[Fillable(['name', 'email', 'password', 'phone', 'phone2', 'language', 'status', 'role', 'document_type', 'document_path'])]
+#[Hidden(['password', 'remember_token', 'document_path'])]
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasApiTokens;
 
     /**
      * Get the attributes that should be cast.
@@ -31,13 +34,29 @@ class User extends Authenticatable
         ];
     }
 
-    public function orders(): HasMany
+    public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasMany(Order::class);
+        return $this->role === 'admin' && $this->status === 'active';
     }
 
-    public function carts(): HasMany
+    public function ownedProperties(): HasMany
     {
-        return $this->hasMany(Cart::class);
+        return $this->hasMany(Property::class, 'owner_id');
     }
+
+    public function assignedProperties(): HasMany
+    {
+        return $this->hasMany(Property::class, 'agent_id');
+    }
+
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    public function financingApplications(): HasMany
+    {
+        return $this->hasMany(FinancingApplication::class);
+    }
+
 }

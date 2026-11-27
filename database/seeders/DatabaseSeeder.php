@@ -10,17 +10,24 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $email = config('b-realty.admin.email');
+        $password = config('b-realty.admin.password');
 
-        User::factory()->create([
-            'name' => 'Dave Moke',
-            'email' => 'dave@mokeuniversal.com',
-            'password' => bcrypt('Moke@123'),
-        ]);
+        if ($email && $password) {
+            User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => config('b-realty.admin.name'),
+                    'password' => $password,
+                    'role' => 'admin',
+                    'status' => 'active',
+                    'language' => 'fr',
+                ],
+            );
+        }
+
+        $this->call(BRealtyDemoSeeder::class);
     }
 }
