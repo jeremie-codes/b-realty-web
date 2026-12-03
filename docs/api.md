@@ -21,7 +21,7 @@ Une connexion réussie retourne `{ "user": {...}, "token": "..." }`. Les rôles 
 - `GET /properties` — annonces publiées ; filtres optionnels : `type`, `listing_type`, `city`, `neighborhood`, `min_price`, `max_price`, `search`, `per_page`.
 - `GET /properties/{id}` — détail public d’une annonce publiée.
 - `GET /agent/properties` — annonces de l’agent connecté.
-- `POST /agent/properties` — crée une annonce d’agent. Envoyer les champs d’annonce en multipart/form-data. Les images sont des fichiers `images[]`; les caractéristiques utilisent les champs `features[bedrooms]`, `features[area]`, etc. La création d’annonce démarre non publiée et non vérifiée.
+- `POST /agent/properties` — crée une annonce d’agent. Envoyer les champs d’annonce en multipart/form-data. Les images sont des fichiers `images[]`; les caractéristiques utilisent les champs `features[bedrooms]`, `features[area]`, `features[equipements][]`, etc. La création d’annonce démarre non publiée et non vérifiée.
 - `PUT|PATCH /agent/properties/{id}` — modifie une annonce appartenant à l’agent connecté. Les images envoyées sont ajoutées à la galerie Spatie.
 - `DELETE /agent/properties/{id}` — dépublie l’annonce (ne la supprime pas).
 
@@ -29,22 +29,27 @@ Une connexion réussie retourne `{ "user": {...}, "token": "..." }`. Les rôles 
 
 - `GET /favorites`, `POST /favorites` avec `{ "property_id": 1 }`, `DELETE /favorites/{property_id}`.
 - `GET /financing-applications` — demandes du client connecté.
-- `POST /financing-applications` — `requested_amount` requis ; champs optionnels : `financial_institution_id`, `property_id`, `currency`, `monthly_income`, `down_payment`, `term_years`, `message`.
+- `POST /financing-applications` — `requested_amount` requis ; champs optionnels : `property_id`, `currency`, `monthly_income`, `down_payment`, `term_years`, `message`.
 - `GET /financing-applications/{id}` — détail d’une demande appartenant au client connecté.
 
 ## Annuaire
 
 - `GET /partners?type=partner|service_provider&city=...` — partenaires et prestataires publiés.
 - `GET /partners/{id}` — fiche d’un partenaire ou prestataire publié.
-- `GET /financial-institutions` — institutions de financement actives.
-- `GET /financial-institutions/{id}` — fiche d’une institution active.
 
-Les routes d’administration CRUD et les écrans Filament métier seront ajoutés dans une étape suivante. Les tables `partners` et `financial_institutions` sont prêtes pour leur gestion par l’administrateur.
+Les demandes de prêt sont envoyées à l’administration B-Realty. L’administrateur peut les examiner dans Filament, mettre à jour leur statut et répondre au client.
 ## Données de test Insomnia
 
-En environnement local (`APP_ENV=local`), lancer `php artisan migrate --seed`. Les seeders de démonstration sont idempotents et créent des utilisateurs, annonces, caractéristiques, favoris, partenaires, institutions, demandes de financement et images Spatie. Ils sont ignorés hors des environnements `local` et `testing`.
+En environnement local (`APP_ENV=local`), lancer `php artisan migrate --seed`. Les seeders de démonstration sont idempotents et créent des utilisateurs, annonces, caractéristiques, favoris, partenaires, demandes de prêt et images Spatie. Ils sont ignorés hors des environnements `local` et `testing`.
 
 - Client : `client@test.com` / `ClientDemo123!`
 - Agent : `agent@test.com` / `AgentDemo123!`
 - Les jetons Sanctum de test sont affichés dans la sortie de `php artisan db:seed` et peuvent être utilisés comme Bearer Token.
 - Les enregistrements et coordonnées sont fictifs. Une annonce publiée et une non publiée sont incluses pour vérifier les filtres.
+## Demandes de visite
+
+- `POST /properties/{property_id}/viewing-requests` — client connecté. Corps JSON : `preferred_at` (date/heure future au format ISO 8601) et `message` facultatif. La demande est automatiquement adressée à l’agent affecté au bien et démarre avec le statut `pending`.
+- `GET /viewing-requests` — demandes du client connecté.
+- `PATCH /viewing-requests/{id}/cancel` — annule une demande encore en attente.
+- `GET /agent/viewing-requests` — demandes reçues par l’agent connecté.
+- `PATCH /agent/viewing-requests/{id}` — corps JSON : `status` (`confirmed` ou `declined`) et `agent_response` facultatif.

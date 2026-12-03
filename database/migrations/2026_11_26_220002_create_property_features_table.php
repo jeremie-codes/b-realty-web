@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->decimal('lot_size', 10, 2)->nullable();
             $table->unsignedSmallInteger('year_built')->nullable();
             $table->unsignedSmallInteger('parking_spaces')->nullable();
-            $table->json('amenities')->nullable();
+            $table->json('equipements')->nullable();
             $table->timestamps();
         });
     }

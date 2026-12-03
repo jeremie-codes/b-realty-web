@@ -1,125 +1,161 @@
-<header class="header">
-    <div class="header-top">
-        <div class="container">
-            <div class="header-left d-none d-sm-block">
-                <p class="top-message text-uppercase">FREE Returns. Standard Shipping Orders $99+</p>
-            </div>
-            <!-- End .header-left -->
+@php
+    $currentLang = app()->getLocale() ?? auth()->user()->langue ?? 'fr';
+@endphp
 
-            <div class="header-right header-dropdowns ml-0 ml-sm-auto w-sm-100">
-                <div class="header-dropdown">
-                    <a href="#"><i class="flag-fr flag"></i>FRA</a>
-                    <div class="header-menu">
-                        <ul>
-                        <li><a href="#"><i class="flag-fr flag mr-2"></i>Français</a></li>
-                        <li><a href="#"><i class="flag-us flag mr-2"></i>English</a></li>
-                        <li><a href="#"><i class="flag-ao flag mr-2"></i>Português</a></li>
-                        </ul>
-                    </div>
-                    <!-- End .header-menu -->
-                </div>
-                <!-- End .header-dropown -->
-
-                <span class="separator"></span>
-
-                <div class="social-icons">
-                    <a href="#" class="social-icon social-facebook icon-facebook" target="_blank"></a>
-                    <a href="#" class="social-icon social-twitter icon-twitter" target="_blank"></a>
-                    <a href="#" class="social-icon social-instagram icon-instagram" target="_blank"></a>
-                </div>
-                <!-- End .social-icons -->
-            </div>
-            <!-- End .header-right -->
-        </div>
-        <!-- End .container -->
-    </div>
-    <!-- End .header-top -->
-
-    <div class="header-middle sticky-header" data-sticky-options="{'mobile': true}">
-        <div class="container">
-            <div class="header-left col-lg-2 w-auto pl-0">
-                <button class="mobile-menu-toggler text-danger mr-2" type="button">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{{ route('home') }}" class="logo">
-                    <img src="{{ asset('assets/images/logo.png') }}" width="111" height="44" alt="Moke Logo">
-                </a>
-            </div>
-            <!-- End .header-left -->
-
-            <div class="header-right w-lg-max">
-                <div
-                    class="header-icon header-search header-search-inline header-search-category w-lg-max text-right mt-0">
-                    <a href="#" class="search-toggle" role="button"><i class="icon-search-3"></i></a>
-                    <form action="{{ route('shop.index') }}" method="get">
-                        <div class="header-search-wrapper border border-secondary">
-                            <input type="search" class="form-control" name="q" id="q"  placeholder="Recherche..." required>
-                            <div class="select-custom">
-                                <select id="cat" name="cat">
-                                <option value="">Tout</option>
-                                <option value="book">Livres</option>
-                                <option value="comic">Bande dessinnée</option>
-                                <option value="clothing">Vêtements</option>
-                                </select>
+<!-- Main Header -->
+<header class="main-header fixed-header border {{ auth() ? 'header-dashboard': '' }}">
+    <!-- Header Lower -->
+    <div class="header-lower">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="inner-header">
+                    <div class="inner-header-left">
+                        <div class="flex logo-box">
+                            <div class="logo">
+                                <a href="{{ route('home') }}">
+                                    <img src="{{ asset('assets/images/logo/logo%402x.png') }}" alt="logo" width="166"
+                                        height="48">
+                                </a>
                             </div>
-                            <!-- End .select-custom -->
-                            <button class="btn icon-magnifier p-0" title="search" type="submit"></button>
+
+                            @auth
+                            <div class="button-show-hide">
+                                <span class="icon icon-categories"></span>
+                            </div>
+                            @endauth
                         </div>
-                        <!-- End .header-search-wrapper -->
-                    </form>
-                </div>
-                <!-- End .header-search -->
 
-                <div class="header-contact d-none d-lg-flex pl-4 pr-4">
-                    <img alt="phone" src="{{ asset('assets/images/phone.png') }}" width="30" height="30" class="pb-1">
-                    <h6><span>Appelez-nous maintenant</span><a href="tel:{{ $phone }}" class="text-dark font1">{{ $phone }}</a></h6>
-                </div>
+                        {{-- @guest --}}
+                            <div class="flex nav-outer align-center">
+                                <!-- Main Menu -->
+                                <nav class="main-menu show navbar-expand-md">
+                                    <div class="clearfix navbar-collapse collapse" id="navbarSupportedContent">
+                                        <ul class="clearfix navigation">
+                                            <li class="home {{ request()->routeIs('home') ? 'current': '' }}"><a href="{{ route('home') }}">{{ __('ui.nav.home') }}</a></li>
+                                            <li class="property {{ request()->routeIs('properties.index') ? 'current' : '' }}"><a href="{{ route('properties.index') }}">{{ __('ui.nav.properties') }}</a></li>
+                                            <li class="service {{ request()->routeIs('services.index') ? 'current': '' }}"><a href="{{ route('services.index') }}">{{ __('ui.nav.services') }}</a></li>
+                                            <li class="partner {{ request()->routeIs('partners.index') ? 'current': '' }}"><a href="{{ route('partners.index') }}">{{ __('ui.nav.partners') }}</a></li>
+                                            <li class="pret {{ request()->routeIs('financing.index') ? 'current': '' }}"><a href="{{ route('financing.index') }}">{{ __('ui.nav.financing') }}</a></li>
+                                        </ul>
+                                    </div>
+                                </nav>
+                                <!-- Main Menu End-->
+                            </div>
+                        {{-- @endguest --}}
+                    </div>
 
-            <div class="dropdown cart-dropdown d-md-none">
-                <a href="{{ route('cart.index') }}" title="Cart" class="dropdown-toggle dropdown-arrow cart-toggle" role="button"  aria-haspopup="true" aria-expanded="false" data-display="static">
-                    <i class="minicart-icon"></i>
-                    <span class="cart-count badge-circle" data-cart-count>{{ $cartCount }}</span>
+                    <div class="header-account inner-header-right" style="display: flex !important;">
+                        <div class="dropdown">
+                            <div class="box-avatar dropdown-toggle" data-bs-toggle="dropdown">
+                                <div class="avatar avt-34 round">
+                                    @if($currentLang == 'en')
+                                        <img src="{{ asset('assets/images/flags/flag1.png') }}"
+                                            class="w-24 h-24 object-fit-cover rounded-circle">
+                                    @else
+                                        <img src="{{ asset('assets/images/flags/flag3.png') }}"
+                                            class="w-24 h-24 object-fit-cover rounded-circle">
+                                    @endif
+                                </div>
+                                <p class="name">
+                                    @if($currentLang == 'en')
+                                        EN
+                                    @else
+                                        FR
+                                    @endif
+                                    <span class="icon icon-arr-down"></span>
+                                </p>
+                            </div>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{{ route(Route::currentRouteName(), array_merge(request()->route()->parameters(), ['locale' => 'fr'])) }}">FR</a>
+                                <a class="dropdown-item" href="{{ route(Route::currentRouteName(), array_merge(request()->route()->parameters(), ['locale' => 'en'])) }}">EN</a>
+                            </div>
+                        </div>
+
+                        @auth
+                            <div class="dropdown">
+                                <div class="box-avatar dropdown-toggle" data-bs-toggle="dropdown">
+                                    <div class="avatar avt-34 round">
+                                        <img src="{{ asset('assets/images/avatar/avt-5.jpg') }}" alt="avt">
+                                    </div>
+                                    <p class="name">{{ auth()->user()->name }}<span class="icon icon-arr-down"></span></p>
+                                </div>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="{{ route('account.index') }}">{{ auth()->user()->name }}</a>
+                                    <a class="dropdown-item" href="{{ route('account.profile') }}">{{ __('ui.nav.profile') }}</a>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button class="dropdown-item" type="submit">{{ __('ui.nav.logout') }}</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endauth
+
+                        @guest
+                            <div class="header-account inner-header-right">
+                                <a href="#modalLogin" data-bs-toggle="modal" class="p-0 tf-btn btn-line btn-login">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                                        xmlns="../www.w3.org/2000/svg.html">
+                                        <path
+                                            d="M13.1251 5C13.1251 5.8288 12.7959 6.62366 12.2099 7.20971C11.6238 7.79576 10.8289 8.125 10.0001 8.125C9.17134 8.125 8.37649 7.79576 7.79043 7.20971C7.20438 6.62366 6.87514 5.8288 6.87514 5C6.87514 4.1712 7.20438 3.37634 7.79043 2.79029C8.37649 2.20424 9.17134 1.875 10.0001 1.875C10.8289 1.875 11.6238 2.20424 12.2099 2.79029C12.7959 3.37634 13.1251 4.1712 13.1251 5ZM3.75098 16.765C3.77776 15.1253 4.44792 13.5618 5.61696 12.4117C6.78599 11.2616 8.36022 10.6171 10.0001 10.6171C11.6401 10.6171 13.2143 11.2616 14.3833 12.4117C15.5524 13.5618 16.2225 15.1253 16.2493 16.765C14.2888 17.664 12.1569 18.1279 10.0001 18.125C7.77014 18.125 5.65348 17.6383 3.75098 16.765Z"
+                                            stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    {{ __('ui.nav.login') }}
+                                </a>
+                            </div>
+                        @endguest
+                    </div>
+
+
+                    <div class="mobile-nav-toggler mobile-button"><span></span></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Header Lower -->
+
+    <!-- Mobile Menu  -->
+    <div class="close-btn"><span class="icon flaticon-cancel-1"></span></div>
+
+    <div class="mobile-menu">
+        <div class="menu-backdrop"></div>
+        <nav class="menu-box">
+            <div class="nav-logo">
+                <a href="{{ route('home') }}">
+                    <img src="{{ asset('assets/images/logo/logo%402x.png') }}" alt="nav-logo" width="174" height="44">
                 </a>
             </div>
-            <!-- End .dropdown -->
-            </div>
-            <!-- End .header-right -->
-        </div>
-        <!-- End .container -->
-    </div>
-    <!-- End .header-middle -->
-
-    <div class="header-bottom sticky-header d-none d-lg-block" data-sticky-options="{'mobile': false}">
-        <div class="container">
-            <nav class="main-nav w-100">
-                <ul class="menu">
-                    <li class="{{ request()->routeIs('home') ? 'active' : '' }}"><a  href="{{ route('home') }}">Accueil</a></li>
-                    <li class="{{ request()->routeIs('shop.index') ? 'active' : '' }}"><a href="{{ route('shop.index') }}">Boutique</a></li>
-                    <li class="{{ request()->routeIs('portfolio.index') ? 'active' : '' }}"><a href="{{ route('portfolio.index') }}">Portfolio</a></li>
-                    @auth
-                        <li class="{{ request()->routeIs('customer.orders') ? 'active' : '' }}">
-                            <a href="{{ route('customer.orders') }}">Mes commandes</a>
-                        </li>
-                        <li class="{{ request()->routeIs('customer.account*') ? 'active' : '' }}">
-                            <a href="{{ route('customer.account') }}">Mon compte</a>
-                        </li>
-                    @endauth
-                    {{-- <li><a href="">Contact</a></li> --}}
-                    <li class="float-right">
-                    {{-- <a href="#" rel="noopener" class="badge badge-dark px-3 text-white">News !</a> --}}
-                    <div class="dropdown cart-dropdown">
-                        <a href="{{ route('cart.index') }}" title="Cart" class="dropdown-toggle dropdown-arrow cart-toggle" role="button"  aria-haspopup="true" aria-expanded="false" data-display="static">
-                            <i class="minicart-icon"></i>
-                            <span class="cart-count badge-circle" data-cart-count>{{ $cartCount }}</span>
-                        </a>
-                        <!-- End .dropdown-menu -->
+            <div class="bottom-canvas">
+                @guest
+                <div class="flex login-box align-center">
+                    <a href="#modalLogin" data-bs-toggle="modal">{{ __('ui.nav.login') }}</a>
+                    <span>/</span>
+                    <a href="#modalRegister" data-bs-toggle="modal">{{ __('ui.nav.register') }}</a>
+                </div>
+                @endguest
+                <div class="menu-outer"></div>
+                <div class="mobi-icon-box">
+                    <div class="box d-flex align-items-center">
+                        <span class="icon icon-phone2"></span>
+                        <div>+243 819 429 904</div>
                     </div>
-                </li>
-                </ul>
-            </nav>
-        </div>
-        <!-- End .container -->
+                    <div class="box d-flex align-items-center">
+                        <span class="icon icon-phone2"></span>
+                        <div>+1 206 372 9574</div>
+                    </div>
+                    <div class="box d-flex align-items-center">
+                        <span class="icon icon-mail"></span>
+                        <div>themesflat@gmail.com</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
     </div>
-    <!-- End .header-bottom -->
+    <!-- End Mobile Menu -->
+
 </header>
-<!-- End .header -->
+<!-- End Main Header -->
+
+@auth
+    @include('layouts.sidebar')
+@endauth

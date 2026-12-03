@@ -8,4 +8,9 @@ return [
     'inactive_account' => 'Ce compte est désactivé.',
     'property_unpublished' => 'Annonce dépubliée.',
     'financing_created' => 'Demande de financement envoyée.',
+    'viewing_request_sent' => 'Demande de visite envoyée.',
+    'viewing_agent_unavailable' => 'Ce bien n’a pas d’agent actif affecté.',
+    'viewing_request_not_pending' => 'Seules les demandes de visite en attente peuvent être modifiées.',
+    'viewing_request_cancelled' => 'Demande de visite annulée.',
+    'viewing_request_updated' => 'Demande de visite mise à jour.',
 ];

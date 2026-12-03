@@ -9,7 +9,7 @@ return new class extends Migration {
     {
         Schema::create('partners', function (Blueprint $table) {
             $table->id();
-            $table->string('type', 30)->index(); // partner | service_provider
+            $table->enum('type', ['partner', 'service_provider'])->index(); // partner | service_provider
             $table->string('name');
             $table->text('description')->nullable();
             $table->string('phone', 30)->nullable();

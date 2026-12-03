@@ -16,11 +16,11 @@ class BRealtyDemoSeeder extends Seeder
         $this->call([
             DemoUsersSeeder::class,
             PartnersSeeder::class,
-            FinancialInstitutionsSeeder::class,
             PropertiesSeeder::class,
             PropertyFeaturesSeeder::class,
             PropertyMediaSeeder::class,
             FavoritesSeeder::class,
+            PropertyViewingRequestsSeeder::class,
             FinancingApplicationsSeeder::class,
             PersonalAccessTokensSeeder::class,
         ]);

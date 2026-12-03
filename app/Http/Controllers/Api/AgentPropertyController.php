@@ -90,8 +90,8 @@ class AgentPropertyController extends Controller
             'features.lot_size' => ['nullable', 'numeric', 'min:0'],
             'features.year_built' => ['nullable', 'integer', 'min:1800', 'max:'.now()->year],
             'features.parking_spaces' => ['nullable', 'integer', 'min:0'],
-            'features.amenities' => ['nullable', 'array'],
-            'features.amenities.*' => ['string', 'max:100'],
+            'features.equipements' => ['nullable', 'array'],
+            'features.equipements.*' => ['string', 'max:100'],
             'images' => ['sometimes', 'array', 'max:20'],
             'images.*' => ['image', 'max:10240'],
         ]);

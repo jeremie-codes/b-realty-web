@@ -54,6 +54,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Favorite::class);
     }
 
+    public function viewingRequestsAsClient(): HasMany
+    {
+        return $this->hasMany(PropertyViewingRequest::class, 'client_id');
+    }
+
+    public function viewingRequestsAsAgent(): HasMany
+    {
+        return $this->hasMany(PropertyViewingRequest::class, 'agent_id');
+    }
+
     public function financingApplications(): HasMany
     {
         return $this->hasMany(FinancingApplication::class);

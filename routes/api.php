@@ -3,10 +3,10 @@
 use App\Http\Controllers\Api\AgentPropertyController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FavoriteController;
-use App\Http\Controllers\Api\FinancialInstitutionController;
 use App\Http\Controllers\Api\FinancingApplicationController;
 use App\Http\Controllers\Api\PartnerController;
 use App\Http\Controllers\Api\PropertyController;
+use App\Http\Controllers\Api\PropertyViewingRequestController;
 use App\Http\Middleware\SetApiLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -25,8 +25,6 @@ Route::prefix('v1')->middleware(SetApiLocale::class)->group(function () {
     Route::get('/properties/{property}', [PropertyController::class, 'show']);
     Route::get('/partners', [PartnerController::class, 'index']);
     Route::get('/partners/{partner}', [PartnerController::class, 'show']);
-    Route::get('/financial-institutions', [FinancialInstitutionController::class, 'index']);
-    Route::get('/financial-institutions/{financialInstitution}', [FinancialInstitutionController::class, 'show']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/favorites', [FavoriteController::class, 'index']);
@@ -36,6 +34,12 @@ Route::prefix('v1')->middleware(SetApiLocale::class)->group(function () {
         Route::get('/financing-applications', [FinancingApplicationController::class, 'index']);
         Route::post('/financing-applications', [FinancingApplicationController::class, 'store']);
         Route::get('/financing-applications/{financingApplication}', [FinancingApplicationController::class, 'show']);
+
+        Route::get('/viewing-requests', [PropertyViewingRequestController::class, 'clientIndex']);
+        Route::post('/properties/{property}/viewing-requests', [PropertyViewingRequestController::class, 'store']);
+        Route::patch('/viewing-requests/{propertyViewingRequest}/cancel', [PropertyViewingRequestController::class, 'cancel']);
+        Route::get('/agent/viewing-requests', [PropertyViewingRequestController::class, 'agentIndex']);
+        Route::patch('/agent/viewing-requests/{propertyViewingRequest}', [PropertyViewingRequestController::class, 'updateStatus']);
 
         Route::get('/agent/properties', [AgentPropertyController::class, 'index']);
         Route::post('/agent/properties', [AgentPropertyController::class, 'store']);

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -48,6 +49,11 @@ class Property extends Model implements HasMedia
     public function favorites()
     {
         return $this->hasMany(Favorite::class);
+    }
+
+    public function viewingRequests(): HasMany
+    {
+        return $this->hasMany(PropertyViewingRequest::class);
     }
 
     public function registerMediaCollections(): void

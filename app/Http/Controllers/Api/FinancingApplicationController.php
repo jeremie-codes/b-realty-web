@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FinancingApplication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class FinancingApplicationController extends Controller
 {
@@ -13,15 +14,14 @@ class FinancingApplicationController extends Controller
     {
         $this->ensureClient($request);
 
-        return response()->json($request->user()->financingApplications()->with(['institution', 'property'])->latest()->paginate(20));
+        return response()->json($request->user()->financingApplications()->with('property')->latest()->paginate(20));
     }
 
     public function store(Request $request): JsonResponse
     {
         $this->ensureClient($request);
         $data = $request->validate([
-            'financial_institution_id' => ['nullable', 'integer', 'exists:financial_institutions,id'],
-            'property_id' => ['nullable', 'integer', 'exists:properties,id'],
+            'property_id' => ['nullable', 'integer', Rule::exists('properties', 'id')->where('published', true)],
             'requested_amount' => ['required', 'numeric', 'gt:0'],
             'currency' => ['sometimes', 'string', 'size:3'],
             'monthly_income' => ['nullable', 'numeric', 'min:0'],
@@ -30,9 +30,12 @@ class FinancingApplicationController extends Controller
             'message' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $application = FinancingApplication::create([...$data, 'user_id' => $request->user()->id]);
+        $application = FinancingApplication::create([...$data, 'user_id' => $request->user()->id, 'status' => 'pending']);
 
-        return response()->json(['message' => __('messages.financing_created'), 'data' => $application->load(['institution', 'property'])], 201);
+        return response()->json([
+            'message' => __('messages.financing_created'),
+            'data' => $application->load('property'),
+        ], 201);
     }
 
     public function show(Request $request, FinancingApplication $financingApplication): JsonResponse
@@ -40,7 +43,7 @@ class FinancingApplicationController extends Controller
         $this->ensureClient($request);
         abort_unless($financingApplication->user_id === $request->user()->id, 404);
 
-        return response()->json(['data' => $financingApplication->load(['institution', 'property'])]);
+        return response()->json(['data' => $financingApplication->load('property')]);
     }
 
     private function ensureClient(Request $request): void

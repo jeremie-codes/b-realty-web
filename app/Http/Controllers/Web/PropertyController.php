@@ -11,18 +11,59 @@ class PropertyController extends Controller
 {
     public function index(Request $request): View
     {
-        $properties = Property::where('published', true)
+        $filters = $request->validate([
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'city' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'type' => ['sometimes', 'nullable', 'string', 'max:40'],
+            'listing_type' => ['sometimes', 'nullable', 'in:sale,rent'],
+            'min_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'max_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'bedrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
+            'bathrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
+            'sort' => ['sometimes', 'nullable', 'in:newest,oldest,price_asc,price_desc'],
+        ]);
+
+        $query = Property::where('published', true)
             ->with(['features', 'media'])
-            ->when($request->filled('city'), fn ($query) => $query->where('city', $request->string('city')))
-            ->latest()->paginate(12)->withQueryString();
+            ->when(auth()->check(), fn ($query) => $query->withExists([
+                'favorites as is_favorite' => fn ($favorites) => $favorites->where('user_id', auth()->id()),
+            ]));
+        if (! empty($filters['search'])) {
+            $term = '%' . $filters['search'] . '%';
+            $query->where(fn ($q) => $q->where('title', 'like', $term)->orWhere('description', 'like', $term));
+        }
+        if (! empty($filters['city'])) {
+            $term = '%' . $filters['city'] . '%';
+            $query->where(fn ($q) => $q->where('city', 'like', $term)->orWhere('neighborhood', 'like', $term)->orWhere('address', 'like', $term));
+        }
+        foreach (['type', 'listing_type'] as $field) {
+            if (! empty($filters[$field])) $query->where($field, $filters[$field]);
+        }
+        foreach (['min_price' => '>=', 'max_price' => '<='] as $field => $operator) {
+            if (isset($filters[$field]) && $filters[$field] !== '') $query->where('price', $operator, $filters[$field]);
+        }
+        foreach (['bedrooms', 'bathrooms'] as $feature) {
+            if (isset($filters[$feature]) && $filters[$feature] !== '') {
+                $query->whereHas('features', fn ($q) => $q->where($feature, '>=', $filters[$feature]));
+            }
+        }
 
-        return view('b-realty.properties.index', compact('properties'));
+        match ($filters['sort'] ?? 'newest') {
+            'oldest' => $query->oldest(),
+            'price_asc' => $query->orderBy('price'),
+            'price_desc' => $query->orderByDesc('price'),
+            default => $query->latest(),
+        };
+
+        $properties = $query->paginate(12)->withQueryString();
+        $propertyTypes = Property::where('published', true)->distinct()->orderBy('type')->pluck('type');
+
+        return view('properties.index', compact('properties', 'propertyTypes'));
     }
-
-    public function show(Property $property): View
+    public function show(string $locale, Property $property): View
     {
         abort_unless($property->published, 404);
 
-        return view('b-realty.properties.show', ['property' => $property->load(['features', 'media', 'agent'])]);
+        return view('properties.show', ['property' => $property->load(['features', 'media', 'agent'])]);
     }
 }

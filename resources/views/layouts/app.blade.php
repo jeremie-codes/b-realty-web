@@ -9,7 +9,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-    <title> @yield('title') | Moke</title>
+    <title> @yield('title') | B-realty</title>
 
     @include('layouts::head')
 
@@ -17,27 +17,41 @@
 
 </head>
 
-<body>
-    <div class="page-wrapper">
-        @include('layouts::header')
+<body class="body counter-scroll">
 
-        @yield('body')
-
-        @include('layouts::footer')
-    </div>
-
-    @include("layouts::mobilemenu")
-
-    {{-- Cart Mini Popup when an item is added to the cart --}}
-    <div class="cart-mini-popup" data-cart-mini-popup role="status" aria-live="polite" aria-atomic="true" hidden>
-        <a data-cart-mini-popup-link href="#" tabindex="-1">
-            <img class="cart-mini-popup__image" data-cart-mini-popup-image src="" alt="">
-        </a>
-        <div class="cart-mini-popup__content">
-            <a class="cart-mini-popup__title" data-cart-mini-popup-title href="#"></a>
-            <p class="cart-mini-popup__message">a été ajouté à votre panier.</p>
+    <!-- preload -->
+    <div class="preload preload-container">
+        <div class="preload-logo">
+            <div class="spinner"></div>
+            <span class="icon icon-villa-fill"></span>
         </div>
-        <button class="cart-mini-popup__close" type="button" data-cart-mini-popup-close aria-label="Fermer">&times;</button>
+    </div>
+    <!-- /preload -->
+
+    <div id="wrapper">
+
+        <div id="page" class="clearfix">
+
+            <div class="layout-wrap">
+
+                @include('layouts::header')
+
+                @auth
+                <div class="main-content">
+                @endauth
+
+                    @yield('body')
+
+                    @include('layouts::footer')
+
+                @auth
+                </div>
+                @endauth
+
+            </div>
+
+        </div>
+
     </div>
 
     @include('layouts::script')
