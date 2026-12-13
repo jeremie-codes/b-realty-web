@@ -1,4 +1,4 @@
-@extends('layouts::realty-template')
+@extends('layouts::app')
 @section('title', app()->getLocale() === 'en' ? 'Find your next home' : 'Trouvez votre prochain logement')
 
 {{-- Nécessite @stack('styles') dans le <head> du layout. Sinon, mettez ces 2 lignes directement dans le layout. --}}

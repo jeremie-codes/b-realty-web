@@ -12,7 +12,7 @@ class WebAuthController extends Controller
 {
     public function show(): View
     {
-        return view('auth.realty-login');
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse

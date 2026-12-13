@@ -1,4 +1,4 @@
-@extends('layouts::realty-template')
+@extends('layouts::app')
 @section('title', $property->title)
 
 @push('styles')

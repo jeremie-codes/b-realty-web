@@ -1,4 +1,4 @@
-@extends('layouts::realty-template')
+@extends('layouts::app')
 @section('title', app()->getLocale()==='en'?'Sign in':'Connexion')
 @section('content')
 @php($locale=app()->getLocale())

@@ -11,7 +11,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        return view('home-realty', [
+        return view('home', [
             'featuredProperties' => Property::where('published', true)
                 ->with(['features', 'media'])
                 ->when(auth()->check(), fn ($query) => $query->withExists([
