@@ -1,0 +1,9 @@
+@extends('layouts::realty-template')
+@section('title', app()->getLocale()==='en'?'Sign in':'Connexion')
+@section('content')
+@php($locale=app()->getLocale())
+<section class="rt-wrap rt-auth"><div><span class="rt-kicker">B-Realty</span><h1 class="rt-title">{{ $locale==='en'?'Welcome back':'Content de vous revoir' }}</h1><p class="rt-lead">{{ $locale==='en'?'Access your favorites and property project requests.':'Accédez à vos favoris et au suivi de vos demandes immobilières.' }}</p><form class="rt-panel" method="POST" action="{{ route('login.store') }}">@csrf
+    @if($errors->any())<div class="rt-alert">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+    <div class="rt-field"><label for="email">E-mail</label><input class="rt-input" id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required autofocus></div><div class="rt-field"><label for="password">{{ $locale==='en'?'Password':'Mot de passe' }}</label><input class="rt-input" id="password" name="password" type="password" autocomplete="current-password" required></div><label style="display:flex;gap:8px;align-items:center;margin-bottom:18px"><input type="checkbox" name="remember" value="1">{{ $locale==='en'?'Remember me':'Se souvenir de moi' }}</label><button class="rt-button" style="width:100%" type="submit">{{ $locale==='en'?'Sign in':'Se connecter' }} →</button>
+    </form><p style="color:#666">{{ $locale==='en'?'Need an account? Contact our team.':'Besoin d’un compte ? Contactez notre équipe.' }} <a href="mailto:contact@b-realty.com" style="color:#a24a00">{{ $locale==='en'?'Get in touch':'Nous contacter' }}</a></p></div><div class="rt-auth-visual">{{ $locale==='en'?'A home for every new beginning':'Un chez-vous pour chaque nouveau départ' }}</div></section>
+@endsection

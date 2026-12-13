@@ -1,0 +1,126 @@
+/* B-Realty — carte de bien. À placer dans public/css/realty-card.css
+   Indépendant de .rh : la carte peut s'afficher sur n'importe quelle page. */
+.rh-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 22px;
+  padding: 12px;
+  overflow: hidden;
+  font-family: Montserrat, sans-serif;
+  color: #1E1E1E
+}
+
+.rh-card-img {
+  position: relative;
+  display: block;
+  height: 170px;
+  border-radius: 16px;
+  background: #E3ECEA;
+  overflow: hidden
+}
+
+.rh-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block
+}
+
+.rh-card-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: linear-gradient(135deg, #F47B0B, #FFB347);
+  color: #1E1E1E;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 0 16px 0 14px
+}
+
+.rh-card-ver {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #fff;
+  color: #0B4A2C;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px
+}
+
+.rh-card-title {
+  margin: 14px 0 6px;
+  font-size: 16px;
+  font-weight: 700
+}
+
+.rh-card-title a {
+  color: inherit;
+  text-decoration: none
+}
+
+.rh-card-loc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #5A5A5A
+}
+
+.rh-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0;
+  font-size: 12px;
+  min-height: 16px
+}
+
+.rh-card-specs span {
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+.rh-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin: auto -12px -12px 0
+}
+
+.rh-card-price {
+  margin: 0;
+  padding-bottom: 12px;
+  font-size: 19px;
+  font-weight: 700
+}
+
+.rh-card-price small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #5A5A5A
+}
+
+.rh-card-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  background: linear-gradient(135deg, #F47B0B, #FFB347);
+  color: #1E1E1E;
+  font: 700 13px Montserrat, sans-serif;
+  text-decoration: none;
+  border-radius: 16px 0 22px 0
+}
+
+.rh-card-btn:focus-visible,
+.rh-card-title a:focus-visible,
+.rh-card-img:focus-visible {
+  outline: 3px solid #1E1E1E;
+  outline-offset: 2px
+}

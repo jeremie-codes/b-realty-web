@@ -26,7 +26,7 @@ class AccountController extends Controller
                 'favorites as is_favorite' => fn ($favorites) => $favorites->where('user_id', $user->id),
             ])
             ->latest()
-            ->paginate(6);
+            ->paginate(3);
         $pendingVisits = $user->role === 'agent'
             ? $user->viewingRequestsAsAgent()->where('status', 'pending')->count()
             : $user->viewingRequestsAsClient()->where('status', 'pending')->count();

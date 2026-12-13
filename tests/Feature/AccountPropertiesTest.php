@@ -1,0 +1,176 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Property;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AccountPropertiesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_agent_can_create_edit_filter_and_unpublish_owned_properties(): void
+    {
+        $agent = User::factory()->create(['role' => 'agent']);
+        $anotherAgent = User::factory()->create(['role' => 'agent']);
+        $property = $agent->assignedProperties()->create([
+            'owner_id' => $agent->id,
+            'title' => 'Published apartment',
+            'description' => 'A property already listed.',
+            'type' => 'apartment',
+            'listing_type' => 'rent',
+            'price' => 750,
+            'city' => 'Kinshasa',
+            'published' => true,
+        ]);
+        $otherProperty = $anotherAgent->assignedProperties()->create([
+            'owner_id' => $anotherAgent->id,
+            'title' => 'Another agent property',
+            'description' => 'This listing belongs to a different agent.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 100000,
+            'city' => 'Goma',
+            'published' => true,
+        ]);
+        $listUrl = route('account.properties.index', ['locale' => 'en']);
+
+        $this->actingAs($agent)
+            ->get($listUrl)
+            ->assertOk()
+            ->assertSee('Published apartment')
+            ->assertDontSee('Another agent property');
+
+        $this->get(route('account.properties.create', ['locale' => 'en']))
+            ->assertOk()
+            ->assertSee('name="title"', false)
+            ->assertSee('name="images[]"', false);
+
+        $this->post(route('account.properties.store', ['locale' => 'en']), [
+            'title' => 'New family home',
+            'description' => 'A comfortable home with a garden.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 125000,
+            'currency' => 'USD',
+            'city' => 'Kinshasa',
+            'features' => [
+                'bedrooms' => 3,
+                'bathrooms' => 2,
+                'area' => 140,
+                'equipements' => 'Garden, Security',
+            ],
+        ])->assertRedirect($listUrl);
+
+        $newProperty = Property::where('title', 'New family home')->firstOrFail();
+        $this->assertSame($agent->id, $newProperty->agent_id);
+        $this->assertSame($agent->id, $newProperty->owner_id);
+        $this->assertFalse($newProperty->published);
+        $this->assertSame(['Garden', 'Security'], $newProperty->features->equipements);
+
+        $this->get(route('account.properties.edit', ['locale' => 'en', 'property' => $newProperty]))
+            ->assertOk()
+            ->assertSee('New family home');
+
+        $this->put(route('account.properties.update', ['locale' => 'en', 'property' => $newProperty]), [
+            'title' => 'Updated family home',
+            'description' => 'Updated description.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 130000,
+            'currency' => 'USD',
+            'city' => 'Kinshasa',
+            'features' => ['bedrooms' => 4],
+        ])->assertRedirect($listUrl);
+        $this->assertDatabaseHas('properties', ['id' => $newProperty->id, 'title' => 'Updated family home']);
+
+        $this->get($listUrl.'?status=published')
+            ->assertOk()
+            ->assertSee('Published apartment')
+            ->assertDontSee('Updated family home');
+        $this->delete(route('account.properties.destroy', ['locale' => 'en', 'property' => $property]))
+            ->assertRedirect($listUrl);
+        $this->assertDatabaseHas('properties', ['id' => $property->id, 'published' => false]);
+        $this->assertDatabaseHas('properties', ['id' => $otherProperty->id, 'published' => true]);
+    }
+
+    public function test_agent_cannot_edit_another_agents_property(): void
+    {
+        $agent = User::factory()->create(['role' => 'agent']);
+        $otherAgent = User::factory()->create(['role' => 'agent']);
+        $property = $otherAgent->assignedProperties()->create([
+            'owner_id' => $otherAgent->id,
+            'title' => 'Private listing',
+            'description' => 'Another agent owns this.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 100000,
+            'city' => 'Kinshasa',
+        ]);
+
+        $this->actingAs($agent)
+            ->get(route('account.properties.edit', ['locale' => 'en', 'property' => $property]))
+            ->assertNotFound();
+    }
+
+    public function test_agent_can_delete_only_an_image_attached_to_their_property(): void
+    {
+        Storage::fake('public');
+
+        $agent = User::factory()->create(['role' => 'agent']);
+        $anotherAgent = User::factory()->create(['role' => 'agent']);
+        $property = $agent->assignedProperties()->create([
+            'owner_id' => $agent->id,
+            'title' => 'Agent property',
+            'description' => 'A property with an image.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 100000,
+            'city' => 'Kinshasa',
+        ]);
+        $otherProperty = $anotherAgent->assignedProperties()->create([
+            'owner_id' => $anotherAgent->id,
+            'title' => 'Other agent property',
+            'description' => 'A property belonging to another agent.',
+            'type' => 'apartment',
+            'listing_type' => 'rent',
+            'price' => 500,
+            'city' => 'Goma',
+        ]);
+        $image = $property->addMedia(UploadedFile::fake()->image('home.jpg'))->toMediaCollection('images');
+        $otherImage = $otherProperty->addMedia(UploadedFile::fake()->image('other-home.jpg'))->toMediaCollection('images');
+
+        $this->actingAs($agent)
+            ->get(route('account.properties.edit', ['locale' => 'en', 'property' => $property]))
+            ->assertOk()
+            ->assertSee('form="delete-image-'.$image->id.'"', false)
+            ->assertSee(route('account.properties.images.destroy', [
+                'locale' => 'en',
+                'property' => $property,
+                'media' => $image,
+            ]), false);
+
+        $this->actingAs($agent)
+            ->delete(route('account.properties.images.destroy', [
+                'locale' => 'en',
+                'property' => $property,
+                'media' => $image,
+            ]))
+            ->assertRedirect(route('account.properties.edit', ['locale' => 'en', 'property' => $property]));
+
+        $this->assertDatabaseMissing('media', ['id' => $image->id]);
+        Storage::disk('public')->assertMissing($image->getPathRelativeToRoot());
+
+        $this->delete(route('account.properties.images.destroy', [
+            'locale' => 'en',
+            'property' => $property,
+            'media' => $otherImage,
+        ]))->assertNotFound();
+
+        $this->assertDatabaseHas('media', ['id' => $otherImage->id]);
+    }
+}

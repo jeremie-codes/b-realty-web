@@ -1,173 +1,129 @@
-@extends('layouts::app')
+@extends('layouts::realty-template')
+@section('title', app()->getLocale() === 'en' ? 'Properties' : 'Propriétés')
 
-@section('title', __('ui.nav.properties'))
+@push('styles')
+    <link href="{{ asset('assets/css/realty-properties.css') }}" rel="stylesheet">
+@endpush
 
-@section('body')
-@php($english = app()->getLocale() === 'en')
+@section('content')
+    @php($locale = app()->getLocale())
+    @php($t = fn($en, $fr) => $locale === 'en' ? $en : $fr)
+    @php($paginator = $properties->withQueryString())
+    @php($offer = request('listing_type'))
+    @php($chipUrl = fn($value) => route('properties.index', array_filter(array_merge(request()->except(['page', 'listing_type']), ['listing_type' => $value]), fn($v) => $v !== null && $v !== '')))
 
-<style>
-    .service-hero { background: linear-gradient(115deg, rgba(14, 32, 55, .88), rgba(21, 99, 223, .62)), url("{{ asset('assets/images/page-title/page-title-5.jpg') }}") center/cover; padding: 72px 0; }
-</style>
-
-<section class="service-hero">
-    <div class="container">
-        <div class="row align-items-center gy-4">
-            <div class="col-lg-7">
-                <span class="text-white-50 text-uppercase fw-6">{{ app()->getLocale() === 'en' ? 'List of properties' : 'Liste de propriétés' }}</span>
-                <h1 class="mt-2 mb-3 text-white">{{ __('ui.property.listing_title') }}</h1>
-                {{-- Liste de propriétés disponibles --}}
-                <p class="mb-0 text-white">{{ app()->getLocale() === 'en' ? 'Find properties available for sale or rent' : 'Trouvez des biens immobiliers disponibles pour la vente ou la location' }}</p>
+    <div class="rp" style="background: #f4f3f3; padding-bottom: 3rem;">
+        {{-- Bannière (image floutée : déposez public/images/banner-properties.jpg) --}}
+        <section class="rp-banner">
+            <div class="rp-banner-img" style="background-image:url('{{ asset('images/banner-properties.jpg') }}')"></div>
+            <div class="rp-banner-veil"></div>
+            <div class="rp-wrap rp-banner-in">
+                <nav class="rp-crumbs" aria-label="{{ $t('Breadcrumb', 'Fil d’Ariane') }}">
+                    <a href="{{ route('home') }}">{{ $t('Home', 'Accueil') }}</a> /
+                    <span>{{ $t('Properties', 'Propriétés') }}</span>
+                </nav>
+                <h1>
+                    @if ($locale === 'en')
+                        <span class="rp-grey">Properties</span> for sale and rent
+                    @else
+                        Nos <span class="rp-grey">propriétés</span> à vendre et à louer
+                    @endif
+                </h1>
+                <p>{{ $t('Browse published properties and find the right place for your plans.', 'Parcourez les biens publiés et trouvez celui qui correspond à votre projet.') }}
+                </p>
             </div>
-        </div>
-    </div>
-</section>
+        </section>
 
-<section class="flat-section flat-recommended flat-sidebar">
-    <div class="container">
-        <div class="py-3 my-0 box-title-listing d-flex justify-content-end align-items-center">
-            <div class="box-left">
-                <p>{{ __('ui.property.results', ['count' => $properties->total()]) }}</p>
-            </div>
+        <div class="rp-wrap">
+            {{-- Filtres --}}
+            <form class="rp-filters" id="rp-filters" method="GET" action="{{ route('properties.index') }}">
+                <input type="hidden" name="listing_type" value="{{ $offer }}">
+                <input class="rp-field" type="search" name="search" value="{{ request('search') }}"
+                    placeholder="{{ $t('Keyword', 'Mot-clé') }}" aria-label="{{ $t('Keyword', 'Mot-clé') }}">
+                <input class="rp-field" type="text" name="city" value="{{ request('city') }}"
+                    placeholder="{{ $t('City', 'Ville') }}" aria-label="{{ $t('City', 'Ville') }}">
+                <select class="rp-field" name="type" aria-label="{{ $t('Property type', 'Type de bien') }}">
+                    <option value="">{{ $t('All types', 'Tous les types') }}</option>
+                    @foreach ($propertyTypes as $type)
+                        <option value="{{ $type }}" @selected(request('type') === $type)>{{ __('ui.types.' . $type) }}
+                        </option>
+                    @endforeach
+                </select>
+                <input class="rp-field" type="number" min="0" name="min_price" value="{{ request('min_price') }}"
+                    placeholder="{{ $t('Min price', 'Prix min.') }}" aria-label="{{ $t('Min price', 'Prix min.') }}">
+                <input class="rp-field" type="number" min="0" name="max_price" value="{{ request('max_price') }}"
+                    placeholder="{{ $t('Max price', 'Prix max.') }}" aria-label="{{ $t('Max price', 'Prix max.') }}">
+                <button class="rp-btn" type="submit">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="M21 21l-5-5" />
+                    </svg>
+                    {{ $t('Search', 'Rechercher') }}
+                </button>
+            </form>
 
-            <div class="box-filter-tab">
-                <ul class="nav-tab-filter" role="tablist">
-                    <li class="nav-tab-item" role="presentation">
-                        <a href="#filter" class="nav-link-item active d-flex d-md-none" data-bs-toggle="collapse" aria-expanded="false" aria-controls="filter" aria-label="{{ __('ui.property.filter') }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-funnel preview-icon"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></svg>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="row">
-            <div class="col-xl-4 col-lg-5 collapse d-md-block" id="filter">
-                <div class="widget-sidebar fixed-sidebar">
-                    <div class="flat-tab flat-tab-form widget-filter-search widget-box">
-                        <div class="box">
-                            <h5 class="pb-2 mb-0">{{ __('ui.property.filter') }}</h5>
-
-                            <form method="GET" action="{{ route('properties.index') }}">
-                                <div class="mb-3 form-style ">
-                                    <label class="form-label" for="filter-search">{{ __('ui.property.search') }}</label>
-                                    <input id="filter-search" class="form-control" name="search" value="{{ request('search') }}" placeholder="{{ __('ui.property.search') }}">
-                                </div>
-                                <div class="mb-3 form-style ">
-                                    <label class="form-label" for="filter-city">{{ __('ui.property.city') }}</label>
-                                    <input id="filter-city" class="form-control" name="city" value="{{ request('city') }}" placeholder="{{ __('ui.property.city') }}">
-                                </div>
-                                <div class="mb-3 form-style ">
-                                    <label class="form-label" for="filter-offer">{{ __('ui.property.offer_type') }}</label>
-                                    <select id="filter-offer" name="listing_type" class="p-3 form-select">
-                                        <option value="">{{ __('ui.home.any') }}</option>
-                                        <option value="sale" @selected(request('listing_type')==='sale' )>{{ __('ui.property.sale') }}</option>
-                                        <option value="rent" @selected(request('listing_type')==='rent' )>{{ __('ui.property.rent') }}</option>
-                                    </select>
-                                </div>
-                                <div class="mb-3 form-style ">
-                                    <label class="form-label" for="filter-type">{{ __('ui.property.property_type') }}</label>
-                                    <select id="filter-type" name="type" class="p-3 form-select">
-                                        <option value="">{{ __('ui.home.any') }}</option>
-
-                                        @foreach($propertyTypes as $type)
-                                        <option value="{{ $type }}" @selected(request('type')===$type)>
-                                            {{ __('ui.types.' . $type) }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="mb-3 form-style row g-2">
-                                    <div class="col-6">
-                                        <label class="form-label" for="filter-min">{{ __('ui.property.minimum_price') }}</label>
-                                        <input id="filter-min" class="form-control" type="number" min="0" name="min_price" value="{{ request('min_price') }}">
-                                    </div>
-                                    <div class="col-6">
-                                        <label class="form-label" for="filter-max">{{ __('ui.property.maximum_price') }}</label>
-                                        <input id="filter-max" class="form-control" type="number" min="0" name="max_price" value="{{ request('max_price') }}">
-                                    </div>
-                                </div>
-                                <div class="mb-3 form-style row g-2">
-                                    <div class="col-6">
-                                        <label class="form-label" for="filter-bedrooms">{{ __('ui.property.bedrooms') }}</label>
-                                        <input id="filter-bedrooms" class="form-control" type="number" min="0" name="bedrooms" value="{{ request('bedrooms') }}">
-                                    </div>
-                                    <div class="col-6">
-                                        <label class="form-label" for="filter-bathrooms">{{ __('ui.property.bathrooms') }}</label>
-                                        <input id="filter-bathrooms" class="form-control" type="number" min="0" name="bathrooms" value="{{ request('bathrooms') }}">
-                                    </div>
-                                </div>
-                                <div class="mb-3 form-style ">
-                                    <label class="form-label" for="filter-sort">{{ __('ui.property.sort') }}</label>
-                                    <select id="filter-sort" class="p-3 form-select" name="sort">
-                                        <option value="newest" @selected(request('sort', 'newest' )==='newest' )>{{ __('ui.property.newest') }}</option>
-                                        <option value="oldest" @selected(request('sort')==='oldest' )>{{ __('ui.property.oldest') }}</option>
-                                        <option value="price_asc" @selected(request('sort')==='price_asc' )>{{ __('ui.property.price_low') }}</option>
-                                        <option value="price_desc" @selected(request('sort')==='price_desc' )>{{ __('ui.property.price_high') }}</option>
-                                    </select>
-                                </div>
-                                <button type="submit" class="tf-btn btn-view primary hover-btn-view w-100">
-                                    {{ __('ui.property.apply') }}
-                                    <span class="icon icon-arrow-right2"></span>
-                                </button>
-
-                                <a href="{{ route('properties.index') }}" class="mt-3 text-center d-block">
-                                    {{ __('ui.property.reset') }}
-                                </a>
-                            </form>
-                        </div>
-                    </div>
+            {{-- Offre + tri --}}
+            <div class="rp-bar">
+                <div class="rp-chips" role="group" aria-label="{{ $t('Offer', 'Offre') }}">
+                    <a class="rp-chip {{ !$offer ? 'is-on' : '' }}" href="{{ $chipUrl(null) }}"
+                        @if (!$offer) aria-current="true" @endif>{{ $t('All', 'Tous') }}</a>
+                    <a class="rp-chip {{ $offer === 'sale' ? 'is-on' : '' }}" href="{{ $chipUrl('sale') }}"
+                        @if ($offer === 'sale') aria-current="true" @endif>{{ $t('For sale', 'À vendre') }}</a>
+                    <a class="rp-chip {{ $offer === 'rent' ? 'is-on' : '' }}" href="{{ $chipUrl('rent') }}"
+                        @if ($offer === 'rent') aria-current="true" @endif>{{ $t('For rent', 'À louer') }}</a>
+                </div>
+                <div class="rp-sort">
+                    <strong>{{ $paginator->total() }} {{ $t('results', 'résultats') }}</strong>
+                    <select class="rp-field" name="sort" form="rp-filters" aria-label="{{ $t('Sort', 'Trier') }}"
+                        onchange="document.getElementById('rp-filters').submit()">
+                        <option value="newest">{{ $t('Newest', 'Plus récents') }}</option>
+                        <option value="price_asc" @selected(request('sort') === 'price_asc')>
+                            {{ $t('Price: low to high', 'Prix croissant') }}</option>
+                        <option value="price_desc" @selected(request('sort') === 'price_desc')>
+                            {{ $t('Price: high to low', 'Prix décroissant') }}</option>
+                    </select>
                 </div>
             </div>
 
-            <div class="col-xl-8 col-lg-7 flat-animate-tab">
-                <div class="tab-content">
-                    <div class="tab-pane active show" id="gridLayout" role="tabpanel">
-                        <div class="row">
-                            @forelse($properties as $property)
+            {{-- Résultats --}}
+            <div class="rp-grid">
+                @forelse ($paginator as $property)
+                    @include('properties._card', ['property' => $property, 'locale' => $locale])
+                @empty
+                    <div class="rp-empty">
+                        {{ $t('No properties match these filters.', 'Aucun bien ne correspond à ces critères.') }}</div>
+                @endforelse
+            </div>
 
-                            @include('properties._card', ['property' => $property])
+            {{-- Pagination --}}
+            @if ($paginator->hasPages())
+                @php($current = $paginator->currentPage())
+                @php($last = $paginator->lastPage())
+                <nav class="rp-pages" aria-label="Pagination">
+                    @if ($paginator->onFirstPage())
+                        <span class="rp-page is-off" aria-hidden="true">←</span>
+                    @else
+                        <a class="rp-page" href="{{ $paginator->previousPageUrl() }}" rel="prev"
+                            aria-label="{{ $t('Previous page', 'Page précédente') }}">←</a>
+                    @endif
 
-                            @empty
-                            <div class="col-12">
-                                <p class="py-5 text-center">{{ __('ui.property.empty') }}</p>
-                            </div>
-                            @endforelse
-                        </div>
-
-                        @if($properties->hasPages())
-                        <ul class="mt-20 wd-navigation">
-                            @if(!$properties->onFirstPage())
-                            <li>
-                                <a href="{{ $properties->previousPageUrl() }}" class="nav-item">
-                                    <i class="icon icon-arr-l"></i>
-                                </a>
-                            </li>
-                            @endif
-
-                            @foreach($properties->getUrlRange(max(1, $properties->currentPage() - 2), min($properties->lastPage(), $properties->currentPage() + 2)) as $page => $url)
-                            <li>
-                                <a href="{{ $url }}" class="nav-item {{ $page === $properties->currentPage() ? 'active' : '' }}">
-                                    {{ $page }}
-                                </a>
-                            </li>
-                            @endforeach
-
-                            @if($properties->hasMorePages())
-                            <li>
-                                <a href="{{ $properties->nextPageUrl() }}" class="nav-item">
-                                    <i class="icon icon-arr-r"></i>
-                                </a>
-                            </li>
-                            @endif
-                        </ul>
+                    @foreach ($paginator->getUrlRange(max(1, $current - 2), min($last, $current + 2)) as $page => $url)
+                        @if ($page === $current)
+                            <span class="rp-page is-on" aria-current="page">{{ $page }}</span>
+                        @else
+                            <a class="rp-page" href="{{ $url }}">{{ $page }}</a>
                         @endif
-                    </div>
-                </div>
+                    @endforeach
 
-            </div>
+                    @if ($paginator->hasMorePages())
+                        <a class="rp-page" href="{{ $paginator->nextPageUrl() }}" rel="next"
+                            aria-label="{{ $t('Next page', 'Page suivante') }}">→</a>
+                    @else
+                        <span class="rp-page is-off" aria-hidden="true">→</span>
+                    @endif
+                </nav>
+            @endif
         </div>
-
     </div>
-</section>
-
 @endsection

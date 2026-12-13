@@ -26,7 +26,7 @@ class DemoUsersSeeder extends Seeder
                 'phone2' => '+243900000202',
                 'language' => 'en',
                 'role' => 'agent',
-                'password' => 'Demo1234',
+                'password' => 'demo1234',
             ],
         ];
 

@@ -1,0 +1,227 @@
+/* B-Realty — page Propriétés. À placer dans public/css/realty-properties.css
+   Les cartes utilisent realty-card.css (déjà chargé dans le layout). */
+.rp {
+  font-family: Montserrat, sans-serif;
+  color: #1E1E1E
+}
+
+.rp h1,
+.rp p {
+  margin: 0
+}
+
+.rp-wrap {
+  max-width: 1264px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box
+}
+
+.rp-grey {
+  color: #6B6B6B
+}
+
+/* Bannière pleine largeur, image floutée */
+.rp-banner {
+  position: relative;
+  overflow: hidden;
+  background: #DADADA;
+  padding: 56px 0;
+  margin-bottom: 40px
+}
+
+.rp-banner-img {
+  position: absolute;
+  inset: 0;
+  background: #BFC6C5 center/cover no-repeat;
+  filter: blur(8px);
+  transform: scale(1.1)
+}
+
+.rp-banner-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(222, 222, 222, .85)
+}
+
+.rp-banner-in {
+  position: relative
+}
+
+.rp-crumbs {
+  font-size: 13px;
+  color: #2E2E2E;
+  margin-bottom: 12px
+}
+
+.rp-crumbs a {
+  color: #2E2E2E
+}
+
+.rp-banner h1 {
+  font-size: 40px;
+  line-height: 1.15;
+  font-weight: 800
+}
+
+.rp-banner p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #2E2E2E;
+  margin-top: 12px;
+  max-width: 620px
+}
+
+/* Filtres */
+.rp-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #DADADA;
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 28px
+}
+
+.rp-field {
+  flex: 1;
+  min-width: 150px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0 12px;
+  font: 500 13px Montserrat, sans-serif;
+  color: #3A3A3A;
+  box-sizing: border-box
+}
+
+.rp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1E1E1E, #4A4A4A);
+  color: #fff;
+  font: 600 14px Montserrat, sans-serif;
+  cursor: pointer
+}
+
+.rp-field:focus-visible,
+.rp-btn:focus-visible,
+.rp-chip:focus-visible,
+.rp-page:focus-visible {
+  outline: 3px solid #1E1E1E;
+  outline-offset: 2px
+}
+
+/* Offre + tri */
+.rp-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px
+}
+
+.rp-chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap
+}
+
+.rp-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 99px;
+  background: #fff;
+  color: #1E1E1E;
+  font: 600 13px Montserrat, sans-serif;
+  text-decoration: none
+}
+
+.rp-chip.is-on {
+  background: linear-gradient(135deg, #1E1E1E, #4A4A4A);
+  color: #fff
+}
+
+.rp-sort {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px
+}
+
+.rp-sort .rp-field {
+  flex: none;
+  min-width: 180px;
+  background: #fff;
+  border: 1px solid #D6D6D6
+}
+
+/* Grille */
+.rp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px
+}
+
+.rp-empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 48px 24px;
+  background: #fff;
+  border-radius: 22px;
+  color: #4A4A4A
+}
+
+/* Pagination */
+.rp-pages {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 36px 0 64px
+}
+
+.rp-page {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #1E1E1E;
+  font: 700 13px Montserrat, sans-serif;
+  text-decoration: none
+}
+
+.rp-page.is-on {
+  background: linear-gradient(135deg, #F47B0B, #FFB347)
+}
+
+.rp-page.is-off {
+  opacity: .4
+}
+
+@media (max-width:700px) {
+  .rp-banner {
+    padding: 36px 0
+  }
+
+  .rp-banner h1 {
+    font-size: 30px
+  }
+
+  .rp-sort {
+    width: 100%;
+    justify-content: space-between
+  }
+}

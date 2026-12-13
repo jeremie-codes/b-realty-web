@@ -1,0 +1,271 @@
+/* B-Realty — header. À placer dans public/assets/css/realty-header.css
+   Autonome : aucune dépendance à Bootstrap ni au JS du thème. */
+.rh-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  background: #F6F6F6;
+  border-bottom: 1px solid #D6D6D6;
+  font-family: Montserrat, sans-serif;
+  color: #1E1E1E
+}
+
+.rh-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 48px;
+  width: 120px;
+  height: 10px;
+  background: linear-gradient(135deg, #F47B0B, #FFB347);
+  border-radius: 0 0 12px 12px
+}
+
+.rh-header * {
+  box-sizing: border-box
+}
+
+.rh-in {
+  max-width: 1264px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px
+}
+
+.rh-logo img {
+  display: block;
+  height: 44px;
+  width: auto
+}
+
+/* Menu */
+.rh-menu {
+  flex: 1;
+  display: flex;
+  justify-content: center
+}
+
+.rh-nav {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0
+}
+
+.rh-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #1E1E1E;
+  font: 600 14px/1.2 Montserrat, sans-serif;
+  text-decoration: none;
+  border-bottom: 2px solid transparent
+}
+
+.rh-nav a:hover,
+.rh-nav .current a {
+  border-bottom-color: #F47B0B
+}
+
+/* Droite */
+.rh-right {
+  display: flex;
+  align-items: center;
+  gap: 16px
+}
+
+.rh-lang,
+.rh-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: #fff;
+  border: 0;
+  border-radius: 99px;
+  color: #1E1E1E;
+  cursor: pointer;
+  font: 600 13px Montserrat, sans-serif
+}
+
+.rh-lang {
+  padding: 0 10px
+}
+
+.rh-lang img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block
+}
+
+.rh-user {
+  padding: 0 12px 0 6px;
+  gap: 8px
+}
+
+.rh-user img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover
+}
+
+.rh-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #1E1E1E, #4A4A4A);
+  color: #fff;
+  font: 600 14px Montserrat, sans-serif;
+  text-decoration: none
+}
+
+/* Menus déroulants */
+.rh-dd {
+  position: relative
+}
+
+.rh-dd-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 70;
+  min-width: 160px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12)
+}
+
+.rh-dd.is-open .rh-dd-menu {
+  display: block
+}
+
+.rh-dd.is-open .rh-dd-btn svg {
+  transform: rotate(180deg)
+}
+
+.rh-dd-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  font: 600 13px Montserrat, sans-serif;
+  color: #1E1E1E;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer
+}
+
+.rh-dd-item:hover,
+.rh-dd-item.active-lang {
+  background: #F2F2F2
+}
+
+/* Burger + menu mobile */
+.rh-burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px
+}
+
+.rh-burger span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: #1E1E1E;
+  border-radius: 2px
+}
+
+.rh-mobile {
+  display: none;
+  border-top: 1px solid #D6D6D6;
+  background: #F6F6F6;
+  padding: 8px 24px 16px
+}
+
+.rh-mobile a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: #1E1E1E;
+  font: 600 15px Montserrat, sans-serif;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  padding-left: 12px
+}
+
+.rh-mobile a.current {
+  border-left-color: #F47B0B
+}
+
+.rh-header.is-menu-open .rh-mobile {
+  display: block
+}
+
+.rh-header a:focus-visible,
+.rh-header button:focus-visible {
+  outline: 3px solid #1E1E1E;
+  outline-offset: 2px
+}
+
+@media (max-width:991px) {
+  .rh-in {
+    height: 72px
+  }
+
+  .rh-menu {
+    display: none
+  }
+
+  .rh-logo {
+    margin-right: auto
+  }
+
+  .rh-user span,
+  .rh-login span {
+    display: none
+  }
+
+  .rh-login {
+    padding: 0 14px
+  }
+
+  .rh-burger {
+    display: flex
+  }
+
+  .rh-header::before {
+    right: 16px
+  }
+}
+
+@media (min-width:992px) {
+  .rh-mobile {
+    display: none !important
+  }
+}

@@ -10,9 +10,9 @@ use Illuminate\View\View;
 
 class WebAuthController extends Controller
 {
-    public function show(): RedirectResponse
+    public function show(): View
     {
-        return redirect()->route('home')->with('auth_modal', 'modalLogin');
+        return view('auth.realty-login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -43,7 +43,7 @@ class WebAuthController extends Controller
                 ->with('auth_modal', 'modalLogin');
         }
 
-        return redirect()->intended(route('properties.index'));
+        return redirect()->intended(route('account.index'));
     }
 
     public function logout(Request $request): RedirectResponse

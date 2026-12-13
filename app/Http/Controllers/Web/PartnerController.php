@@ -13,14 +13,14 @@ class PartnerController extends Controller
     {
         $partners = $this->directoryQuery($request, 'partner')->paginate(9)->withQueryString();
 
-        return view('partners.index', compact('partners'));
+        return view('directories.realty', ['items' => $partners, 'directoryType' => 'partner']);
     }
 
     public function services(Request $request): View
     {
         $services = $this->directoryQuery($request, 'service_provider')->paginate(9)->withQueryString();
 
-        return view('services.index', compact('services'));
+        return view('directories.realty', ['items' => $services, 'directoryType' => 'service_provider']);
     }
 
     private function directoryQuery(Request $request, string $type)

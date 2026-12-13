@@ -10,15 +10,16 @@
             <section class="pt-4 flat-section">
                 <div class="px-3 container-fluid px-lg-4">
                     <div class="flex-wrap gap-3 mb-4 d-flex justify-content-between align-items-center">
-                        <div><span class="text-subtitle text-primary">{{ $english ? 'Welcome back' : 'Bon retour'
-                                }}</span>
+                        <div><span class="text-subtitle text-primary">{{ $english ? 'Welcome back' : 'Bon retour' }}</span>
                             <h1 class="mt-2 mb-0 h3">{{ $user->name }}</h1>
                         </div>
                         {{-- <a class="tf-btn primary" href="{{ route('account.profile') }}">{{ $english ? 'Manage my
                             profile' : 'Gérer
                             mon profil' }} <i class="icon icon-arrow-right2 ms-2"></i></a> --}}
                     </div>
+
                     @if(session('status'))<div class="alert alert-success">{{ session('status') }}</div>@endif
+
                     <div class="mb-4 row g-3 ">
                         @foreach([
                         [$english ? 'My properties' : 'Mes biens', $propertyCount, 'icon-listing'],
@@ -27,8 +28,7 @@
                         [$english ? 'Financing requests' : 'Demandes de financement', $financingCount, 'icon-review'],
                         ] as [$label, $number, $icon])
                         <div class="col-6 col-xl-3">
-                            <div
-                                class="p-3 bg-white border counter-box h-100 d-flex justify-content-between align-items-center rounded-4">
+                            <div class="p-3 bg-white border counter-box h-100 d-flex justify-content-between align-items-center rounded-4">
                                 <div class="content-box">
                                     <div class="title-count text-variant-1">{{ $label }}</div>
                                     <div class="box-count">
@@ -41,7 +41,7 @@
                         @endforeach
                     </div>
 
-                    <div class="widget-box-2 wd-listing">
+                    <div class="border widget-box-2 wd-listing ">
                         <div class="flex-wrap gap-2 mb-3 d-flex justify-content-between align-items-center">
                             <div>
                                 <h2 class="mb-1 h5">{{ $english ? 'Recent properties' : 'Biens récents' }}</h2>
@@ -56,8 +56,7 @@
                         @if($recentProperties->isNotEmpty())
                         <div class="row g-4">
                             @foreach($recentProperties as $property)
-                            @include('properties._card', ['property' => $property, 'columnClass' => 'col-12 col-md-6
-                            col-xl-3'])
+                            @include('properties._card', ['property' => $property, 'columnClass' => 'col-12 col-md-6 col-xl-4'])
                             @endforeach
                         </div>
                         @if($recentProperties->hasPages())<div class="mt-4">{{ $recentProperties->links() }}</div>@endif

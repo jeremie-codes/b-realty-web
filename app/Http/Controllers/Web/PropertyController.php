@@ -58,12 +58,16 @@ class PropertyController extends Controller
         $properties = $query->paginate(12)->withQueryString();
         $propertyTypes = Property::where('published', true)->distinct()->orderBy('type')->pluck('type');
 
-        return view('properties.index', compact('properties', 'propertyTypes'));
+        return view('properties.index-realty', compact('properties', 'propertyTypes'));
     }
     public function show(string $locale, Property $property): View
     {
         abort_unless($property->published, 404);
 
-        return view('properties.show', ['property' => $property->load(['features', 'media', 'agent'])]);
+        if (auth()->check()) {
+            $property->loadExists(['favorites as is_favorite' => fn ($query) => $query->where('user_id', auth()->id())]);
+        }
+
+        return view('properties.show-realty', ['property' => $property->load(['features', 'media', 'agent'])]);
     }
 }

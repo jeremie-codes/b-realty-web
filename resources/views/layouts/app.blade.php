@@ -1,62 +1,29 @@
 <!doctype html>
-<html class="no-js" lang="zxx">
-
-
-<!-- Mirrored from html.vecurosoft.com/ebukz/demo/index.html by HTTrack Website Copier/3.x [XR&CO'2014], Thu, 23 Apr 2026 23:46:25 GMT -->
+<html lang="{{ app()->getLocale() }}">
 
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    @include('layouts.head')
 
-    <title> @yield('title') | B-realty</title>
-
-    @include('layouts::head')
-
-    @yield('style')
-
+    @stack('styles')
 </head>
 
-<body class="body counter-scroll">
+<body class="rt-body">
 
-    <!-- preload -->
-    <div class="preload preload-container">
-        <div class="preload-logo">
-            <div class="spinner"></div>
-            <span class="icon icon-villa-fill"></span>
-        </div>
-    </div>
-    <!-- /preload -->
+    @php
+        $locale = app()->getLocale();
+        $currentLang = $locale === 'en' ? 'en' : 'fr';
+        $loginUrl = Route::has('login') ? route('login') : url($locale . '/login');
+    @endphp
 
-    <div id="wrapper">
+    @include('layouts.header', ['locale' => $locale, 'currentLang' => $currentLang, 'loginUrl' => $loginUrl])
 
-        <div id="page" class="clearfix">
+    <main class="rt-main">
+        @yield('content')
+    </main>
 
-            <div class="layout-wrap">
-
-                @include('layouts::header')
-
-                @auth
-                <div class="main-content">
-                @endauth
-
-                    @yield('body')
-
-                    @include('layouts::footer')
-
-                @auth
-                </div>
-                @endauth
-
-            </div>
-
-        </div>
-
-    </div>
-
-    @include('layouts::script')
-
-    @yield('script')
+    @include('layouts.footer')
+    
+    @include('layouts.scripts')
 </body>
 
 </html>

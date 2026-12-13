@@ -1,169 +1,124 @@
-@extends('layouts::app')
+@extends('layouts::realty-template')
+@section('title', app()->getLocale() === 'en' ? 'Find your next home' : 'Trouvez votre prochain logement')
 
-@section('title', __('ui.nav.home'))
+{{-- Nécessite @stack('styles') dans le <head> du layout. Sinon, mettez ces 2 lignes directement dans le layout. --}}
+@push('styles')
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/realty-home.css') }}" />
+@endpush
 
-@section('body')
+@section('content')
+    @php($locale = app()->getLocale())
+    @php($t = fn ($en, $fr) => $locale === 'en' ? $en : $fr)
 
-<!-- Slider -->
-<section class="flat-slider home-3">
-    <div class="container position-relative z-1">
-        <div class="row position-relative">
-            <div class="col-xl-8 col-lg-7">
-                <div class="slider-content">
-                    <div class="heading">
-                        <h1 class="text-white title-large title animationtext clip">
-                            {{ __('ui.home.title') }}
-                            <br>
-                            <span class="tf-text s1 cd-words-wrapper">
-                                <span class="item-text is-visible">{{ app()->getLocale() === 'en' ? 'Your next home' : 'Votre futur chez-vous' }}</span>
-                                <span class="item-text is-hidden">{{ app()->getLocale() === 'en' ? 'A new beginning' : 'Un nouveau départ' }}</span>
-                            </span>
-                        </h1>
-                        <p class="text-white subtitle body-2 wow fadeInUp" data-wow-delay=".2s">{{ __('ui.home.subtitle') }}</p>
-                    </div>
-                    <a href="{{ route('financing.index') }}" class="tf-btn btn-view primary size-1 hover-btn-view">{{ __('ui.home.contact') }}
-                        <span class="icon icon-arrow-right2"></span></a>
-                </div>
-
-            </div>
-            <div class="col-xl-4 col-lg-5">
-                <div class="flat-tab flat-tab-form">
-                    <div class="tab-content">
-                        <div class="tab-pane fade active show" role="tabpanel">
-                            <div class="form-sl flat-filter-form">
-                                <form method="GET" action="{{ route('properties.index') }}" class="home-property-search">
-                                    <div class="row g-2">
-                                        <div class="col-12"><label class="visually-hidden" for="home-search">{{ __('ui.home.keyword') }}</label><input id="home-search" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('ui.home.keyword') }}"></div>
-                                        <div class="col-12"><label class="visually-hidden" for="home-city">{{ __('ui.home.location') }}</label><input id="home-city" name="city" value="{{ request('city') }}" class="form-control" placeholder="{{ __('ui.home.location') }}"></div>
-                                        <div class="col-12 col-sm-6"><select class="form-select" name="listing_type"><option value="">{{ __('ui.home.offer') }}</option><option value="sale" @selected(request('listing_type') === 'sale')>{{ __('ui.property.sale') }}</option><option value="rent" @selected(request('listing_type') === 'rent')>{{ __('ui.property.rent') }}</option></select></div>
-                                        <div class="col-12 col-sm-6"><select class="form-select" name="type"><option value="">{{ __('ui.home.property_type') }}</option>@foreach($propertyTypes as $type)<option value="{{ $type }}" @selected(request('type') === $type)>{{ __('ui.types.' . $type) }}</option>@endforeach</select></div>
-                                        <div class="col-12 col-sm-6"><input type="number" min="0" name="min_price" value="{{ request('min_price') }}" class="form-control" placeholder="{{ __('ui.home.minimum') }}"></div>
-                                        <div class="col-12 col-sm-6"><input type="number" min="0" name="max_price" value="{{ request('max_price') }}" class="form-control" placeholder="{{ __('ui.home.maximum') }}"></div>
-                                        <div class="col-12"><button type="submit" class="tf-btn btn-search primary w-100">{{ __('ui.home.search') }} <i class="icon icon-search"></i></button></div>
-                                    </div>
-                                </form>
-
-                            </div>
-                        </div>
-
+    <div class="rh">
+        {{-- 1. Bannière d'accueil --}}
+        <div class="rh-wrap">
+            <section class="rh-hero">
+                <div class="rh-hero-text">
+                    <h1><i class="rh-bar"></i>{{ $t('Find the', 'Trouvez la') }} <span class="rh-grey">{{ $t('right home', 'maison idéale') }}</span> {{ $t('with confidence', 'en toute confiance') }}</h1>
+                    <p>{{ $t('Verified listings and trusted support, whether you are buying, renting or selling.', 'Des annonces vérifiées et un accompagnement de confiance, que vous achetiez, louiez ou vendiez.') }}</p>
+                    <div class="rh-actions">
+                        <a class="rh-btn" href="{{ route('properties.index') }}">{{ $t('Browse properties', 'Parcourir les biens') }}</a>
+                        <a class="rh-link" href="{{ route('financing.index') }}">{{ $t('Financing advice', 'Conseil financement') }}</a>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="overlay"></div>
-</section>
-<!-- /Slider -->
 
-<!-- Categories -->
-<section class="flat-section flat-categories">
-    <div class="container">
-        <div class="box-title style-1 wow fadeInUp">
-            <div class="text-subtitle text-primary">{{ __('ui.home.categories') }}</div>
-            <h3 class="mt-4 title">{{ __('ui.home.category_subtitle') }}</h3>
+                {{-- Déposez votre image dans public/images/home-hero.jpg --}}
+                <div class="rh-photo" role="img" aria-label="{{ $t('Featured property', 'Bien immobilier à la une') }}"
+                    style="background-image:url('{{ asset('images/home-hero.jpg') }}')"></div>
+
+                <form class="rh-search" method="GET" action="{{ route('properties.index') }}">
+                    <label class="rh-search-field">
+                        <input name="city" value="{{ request('city') }}" aria-label="{{ $t('City', 'Ville') }}"
+                            placeholder="{{ $t('Neighborhood, city…', 'Quartier, commune, ville…') }}">
+                        <button class="rh-round" type="submit" aria-label="{{ $t('Search', 'Rechercher') }}">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>
+                        </button>
+                    </label>
+                    <div class="rh-tabs">
+                        <label><input type="radio" name="listing_type" value="sale" @checked(request('listing_type') === 'sale')><span>{{ $t('Buy', 'Acheter') }}</span></label>
+                        <label><input type="radio" name="listing_type" value="rent" @checked(request('listing_type') === 'rent')><span>{{ $t('Rent', 'Louer') }}</span></label>
+                    </div>
+                </form>
+            </section>
         </div>
-        <div class="wrap-categories-sw wow fadeInUp" data-wow-delay=".2s">
-            <div dir="ltr" class="swiper tf-sw-categories sw-over" data-preview="6" data-tablet="4" data-mobile-sm="3"
-                data-mobile="2" data-space="15" data-space-md="30" data-space-lg="30">
-                <div class="swiper-wrapper">
-                    @foreach($propertyTypeCounts as $type => $total)
-                        <div class="swiper-slide"><a href="{{ route('properties.index', ['type' => $type]) }}" class="homelengo-categories">
-                            <div class="icon-box"><span class="icon {{ ['apartment' => 'icon-apartment1', 'house' => 'icon-villa-line', 'land' => 'icon-commercial', 'commercial' => 'icon-office1'][$type] ?? 'icon-house-line' }}"></span></div>
-                            <div class="text-center content"><h6>{{ __('ui.types.' . $type) }}</h6><p class="mt-4 text-variant-1">{{ $total }} {{ __('ui.home.properties') }}</p></div>
-                        </a></div>
+
+        {{-- 2. Parcours --}}
+        <div class="rh-wrap">
+            <section class="rh-feat">
+                <div class="rh-feat-l">
+                    <h2 class="rh-h2"><span class="rh-grey">{{ $t('Every step', 'Chaque étape') }}</span> {{ $t('of your journey,', 'de votre parcours,') }} <span class="rh-grey">{{ $t('made simple', 'simplifiée') }}</span></h2>
+                    <p class="rh-lead">{{ $t('A simpler way to buy, rent and finance: checked listings, online viewing requests and financing applications followed from start to finish.', 'Une façon plus simple d’acheter, de louer et de financer : annonces contrôlées, visites planifiées en ligne et demandes de financement suivies de bout en bout.') }}</p>
+                </div>
+                <div class="rh-feat-r">
+                    <div class="rh-feature"><span class="rh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><strong>{{ $t('Trusted agents', 'Agents de confiance') }}</strong><span>{{ $t('Local experts guide you.', 'Des experts locaux vous guident.') }}</span></div></div>
+                    <div class="rh-feature"><span class="rh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><div><strong>{{ $t('Tailored services', 'Services sur mesure') }}</strong><span>{{ $t('Support for buyers and renters.', 'Pour acheter ou louer.') }}</span></div></div>
+                    <div class="rh-feature"><span class="rh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><div><strong>{{ $t('A clear process', 'Un processus simple') }}</strong><span>{{ $t('From viewing to closing.', 'De la visite à la signature.') }}</span></div></div>
+                    <div class="rh-feature"><span class="rh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.100-4.400-4.300 6.100-.9z"/></svg></span><div><strong>{{ $t('Trusted partners', 'Partenaires fiables') }}</strong><span>{{ $t('Professionals for your project.', 'Des professionnels pour votre projet.') }}</span></div></div>
+                </div>
+            </section>
+        </div>
+
+        {{-- 3. Biens à découvrir --}}
+        <div class="rh-wrap">
+            <div class="rh-tab"></div>
+            <section class="rh-panel">
+                <h2 class="rh-h2 rh-center"><span class="rh-grey">{{ $t('Properties', 'Biens') }}</span> {{ $t('to discover', 'à découvrir') }}</h2>
+                <p class="rh-sub">{{ $t('A selection of verified properties that match your lifestyle.', 'Une sélection de biens vérifiés qui correspondent à votre style de vie.') }}</p>
+
+                {{-- Adaptez les noms des champs à ceux attendus par PropertyController@index --}}
+                <form class="rh-filters" method="GET" action="{{ route('properties.index') }}">
+                    <select name="property_type" aria-label="{{ $t('Property type', 'Type de bien') }}">
+                        <option value="">{{ $t('Property type', 'Type de bien') }}</option>
+                        <option value="house" @selected(request('property_type') === 'house')>{{ $t('House / Villa', 'Maison / Villa') }}</option>
+                        <option value="apartment" @selected(request('property_type') === 'apartment')>{{ $t('Apartment', 'Appartement') }}</option>
+                        <option value="land" @selected(request('property_type') === 'land')>{{ $t('Land', 'Terrain') }}</option>
+                        <option value="office" @selected(request('property_type') === 'office')>{{ $t('Office', 'Bureau') }}</option>
+                    </select>
+                    <input type="number" name="min_price" value="{{ request('min_price') }}" min="0" placeholder="{{ $t('Min price', 'Prix min') }}" aria-label="{{ $t('Min price', 'Prix min') }}">
+                    <input type="number" name="max_price" value="{{ request('max_price') }}" min="0" placeholder="{{ $t('Max price', 'Prix max') }}" aria-label="{{ $t('Max price', 'Prix max') }}">
+                    <input type="text" name="city" value="{{ request('city') }}" placeholder="{{ $t('City', 'Ville') }}" aria-label="{{ $t('City', 'Ville') }}">
+                    <button class="rh-btn" type="submit">{{ $t('Search', 'Rechercher') }}</button>
+                </form>
+
+                <div class="rh-grid">
+                    @forelse($featuredProperties as $property)
+                        @include('properties._card', ['property' => $property, 'locale' => $locale])
+                    @empty
+                        <div class="rh-empty">{{ $t('New verified properties are coming soon.', 'De nouveaux biens vérifiés seront bientôt disponibles.') }}</div>
+                    @endforelse
+                </div>
+            </section>
+            <a class="rh-all" href="{{ route('properties.index') }}">{{ $t('View all', 'Tout voir') }}</a>
+        </div>
+
+        {{-- 4. Partenaires (passez $partners depuis le contrôleur, sinon 6 tuiles vides s'affichent) --}}
+        <div class="rh-wrap">
+            <section class="rh-panel rh-partners">
+                <h2 class="rh-h2 rh-center">{{ $t('Our', 'Nos') }} <span class="rh-grey">{{ $t('partners', 'partenaires') }}</span> {{ $t('you can trust', 'de confiance') }}</h2>
+                <p class="rh-sub">{{ $t('Banks, notaries, insurers and providers who support you at every step.', 'Banques, notaires, assureurs et prestataires qui vous accompagnent à chaque étape.') }}</p>
+                <div class="rh-logos">
+                    @foreach (($partners ?? collect())->take(6) as $partner)
+                        <div class="rh-logo">{{ $partner->name }}</div>
                     @endforeach
+                    @for ($i = ($partners ?? collect())->take(6)->count(); $i < 6; $i++)
+                        <div class="rh-logo" aria-hidden="true"></div>
+                    @endfor
                 </div>
-                <div class="text-center sw-pagination sw-pagination-category"></div>
-            </div>
+                <a class="rh-btn" href="{{ url($locale . '/partners') }}">{{ $t('See all partners', 'Voir tous les partenaires') }}</a>
+            </section>
         </div>
-    </div>
-</section>
-<!-- End Categories -->
 
-<!-- Recommended -->
-<section class="pt-0 flat-section flat-recommended">
-    <div class="container">
-        <div class="text-center box-title wow fadeInUp">
-            <div class="text-subtitle text-primary">{{ __('ui.home.featured') }}</div>
-            <h3 class="mt-4 title">{{ __('ui.home.recommended') }}</h3>
-        </div>
-        <div class="flat-tab-recommended flat-animate-tab wow fadeInUp" data-wow-delay=".2s">
-            <ul class="nav-tab-recommended" role="tablist">
-                <li class="nav-tab-item" role="presentation"><a href="#homeAll" class="nav-link-item active" data-bs-toggle="tab">Tous</a></li>
-                @foreach($propertyTypes as $type)
-                    <li class="nav-tab-item" role="presentation"><a href="#homeType{{ $loop->index }}" class="nav-link-item" data-bs-toggle="tab">{{ ucfirst($type) }}</a></li>
-                @endforeach
-            </ul>
-            <div class="tab-content">
-                <div class="tab-pane active show" id="homeAll" role="tabpanel">
-                    <div class="row">
-                        @forelse($featuredProperties as $property)
-                            @include('properties._card', ['property' => $property, 'columnClass' => 'col-xl-4 col-lg-4 col-md-6'])
-                        @empty
-                            <div class="col-12"><p class="py-5 text-center">Aucun bien publié pour le moment.</p></div>
-                        @endforelse
-                    </div>
+        {{-- 5. Appel à l'action --}}
+        <div class="rh-wrap rh-last">
+            <section class="rh-cta">
+                <div>
+                    <h2>{{ $t('Plan a viewing or financing request', 'Planifiez une visite ou demandez un financement') }}</h2>
+                    <p>{{ $t('Our team answers within 24 hours.', 'Notre équipe vous répond sous 24 h.') }}</p>
                 </div>
-                @foreach($propertyTypes as $type)
-                    <div class="tab-pane" id="homeType{{ $loop->index }}" role="tabpanel">
-                        <div class="row">
-                            @forelse($featuredProperties->where('type', $type) as $property)
-                                @include('properties._card', ['property' => $property, 'columnClass' => 'col-xl-4 col-lg-4 col-md-6'])
-                            @empty
-                                <div class="col-12"><p class="py-5 text-center">Aucun bien dans cette catégorie.</p></div>
-                            @endforelse
-                        </div>
-                    </div>
-                @endforeach
-                <div class="text-center"><a href="{{ route('properties.index') }}" class="tf-btn btn-view primary size-1 hover-btn-view">{{ __('ui.home.view_all') }}<span class="icon icon-arrow-right2"></span></a></div>
-            </div>
-        </div>
-
-    </div>
-</section>
-<!-- End Recommended -->
-
-<!-- banner -->
-<section class="pt-0 flat-section flat-banner wow fadeInUpSmall" data-wow-delay=".2s" data-wow-duration="2000ms">
-    <div class="container">
-        <div class="wrap-banner bg-primary-new">
-            <div class="box-left">
-                <div class="box-title">
-                    <h3 class="mt-4 fw-8">{{ __('ui.home.invest') }}</h3>
-                    <div class="text-subtitle">{{ __('ui.home.invest_text') }}</div>
-                </div>
-                <a href="{{ route('financing.index') }}" class="tf-btn btn-view primary size-1 hover-btn-view">
-                    {{ __('ui.home.contact') }}
-                    <span class="icon icon-arrow-right2"></span>
-                </a>
-            </div>
-            <div class="box-right">
-                <img src="{{ asset('assets/images/banner/banner.png') }}" alt="image">
-            </div>
+                <a class="rh-btn" href="{{ route('financing.index') }}">{{ $t('Talk to our team', 'Parler à notre équipe') }}</a>
+            </section>
         </div>
     </div>
-</section>
-<!-- end banner -->
-
-<!-- partner -->
-<section class="pt-0 flat-section">
-    <div class="container2">
-        <h6 class="mb-20 text-center text-capitalize text-black-4">{{ __('ui.nav.partners') }}</h6>
-        <div dir="ltr" class="swiper tf-sw-partner" data-preview="6" data-tablet="4" data-mobile-sm="3" data-mobile="2"
-            data-space="15" data-space-md="30" data-space-lg="30">
-            <div class="swiper-wrapper">
-                @forelse($homePartners as $partner)
-                    <div class="swiper-slide"><a href="{{ route('partners.index') }}" class="partner-item d-flex flex-column align-items-center justify-content-center text-center p-3 rounded-3 bg-white h-100">
-                        <span class="fw-7 text-black-2">{{ $partner->name }}</span>
-                        @if($partner->city)<span class="caption-2 text-variant-1 mt-1">{{ $partner->city }}</span>@endif
-                    </a></div>
-                @empty
-                    <div class="swiper-slide"><div class="partner-item text-center p-3">{{ __('ui.home.no_partners') }}</div></div>
-                @endforelse
-            </div>
-        </div>
-    </div>
-</section>
-<!-- End partner -->
-
 @endsection

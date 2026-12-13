@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Web\AccountPropertyController;
 use App\Http\Controllers\Web\FinancingApplicationController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PartnerController;
@@ -28,6 +29,13 @@ Route::prefix('{locale}')
 
         Route::middleware('auth')->prefix('account')->name('account.')->group(function (): void {
             Route::get('/', [AccountController::class, 'index'])->name('index');
+            Route::get('/properties', [AccountPropertyController::class, 'index'])->name('properties.index');
+            Route::get('/properties/create', [AccountPropertyController::class, 'create'])->name('properties.create');
+            Route::post('/properties', [AccountPropertyController::class, 'store'])->name('properties.store');
+            Route::get('/properties/{property}/edit', [AccountPropertyController::class, 'edit'])->name('properties.edit');
+            Route::put('/properties/{property}', [AccountPropertyController::class, 'update'])->name('properties.update');
+            Route::delete('/properties/{property}/images/{media}', [AccountPropertyController::class, 'destroyImage'])->name('properties.images.destroy');
+            Route::delete('/properties/{property}', [AccountPropertyController::class, 'destroy'])->name('properties.destroy');
             Route::get('/favorites', [AccountController::class, 'favorites'])->name('favorites');
             Route::post('/favorites/{property}', [AccountController::class, 'addFavorite'])->name('favorites.store');
             Route::delete('/favorites/{property}', [AccountController::class, 'removeFavorite'])->name('favorites.destroy');
