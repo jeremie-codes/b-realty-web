@@ -15,7 +15,7 @@
     <div class="rp" style="background: #f4f3f3; padding-bottom: 3rem;">
         {{-- Bannière (image floutée : déposez public/images/banner-properties.jpg) --}}
         <section class="rp-banner">
-            <div class="rp-banner-img" style="background-image:url('{{ asset('images/banner-properties.jpg') }}')"></div>
+            <div class="rp-banner-img" style="background-image:url('{{ asset('assets/images/page-title/page-title-7.jpg') }}')"></div>
             <div class="rp-banner-veil"></div>
             <div class="rp-wrap rp-banner-in">
                 <nav class="rp-crumbs" aria-label="{{ $t('Breadcrumb', 'Fil d’Ariane') }}">

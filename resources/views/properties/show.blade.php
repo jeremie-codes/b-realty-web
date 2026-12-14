@@ -2,7 +2,7 @@
 @section('title', $property->title)
 
 @push('styles')
-    <link href="{{ asset('css/realty-property.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/realty-property.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')
@@ -17,7 +17,7 @@
     @php($waText = rawurlencode($t('I am interested in this property: ', 'Je suis intéressé par le bien : ') . $property->title))
     @php($dash = '—')
 
-    <div class="rd">
+    <div class="rd" style="background: #f3f3f3; padding-bottom: 3rem;">
         <div class="rd-wrap">
             <nav class="rd-crumbs" aria-label="{{ $t('Breadcrumb', 'Fil d’Ariane') }}">
                 <a href="{{ route('home') }}">{{ $t('Home', 'Accueil') }}</a> /
