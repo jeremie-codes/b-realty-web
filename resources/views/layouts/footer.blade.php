@@ -1,23 +1,42 @@
-<footer class="rt-footer">
-    <div class="rt-wrap rt-footer-inner">
-        <div><a class="rt-brand" href="{{ route('home') }}">⌂ B-REALTY</a>
-            <p>{{ $locale === 'en' ? 'Verified real estate for buying, renting and financing.' : 'Des biens vérifiés pour acheter, louer et financer votre projet.' }}
-            </p>
+@php($locale = $locale ?? app()->getLocale())
+@php($t = fn ($en, $fr) => $locale === 'en' ? $en : $fr)
+
+<footer class="rf">
+    <div class="rf-in">
+        <div class="rf-brand">
+            <a href="{{ route('home') }}" aria-label="B-Realty">
+                <img src="{{ asset('assets/images/logo/icon.png') }}" alt="B-Realty" width="166" height="48">
+            </a>
+            <p>{{ $t('Verified real estate for buying, renting and financing.', 'Des biens vérifiés pour acheter, louer et financer votre projet.') }}</p>
         </div>
-        <div><strong>{{ $locale === 'en' ? 'Explore' : 'Explorer' }}</strong>
-            <p><a href="{{ route('properties.index') }}">{{ $locale === 'en' ? 'Properties' : 'Propriétés' }}</a>
-            </p>
-            <p><a href="{{ route('services.index') }}">Services</a></p>
-            <p><a href="{{ route('partners.index') }}">{{ $locale === 'en' ? 'Partners' : 'Partenaires' }}</a>
-            </p>
-            <p><a href="{{ route('financing.index') }}">{{ $locale === 'en' ? 'Financing' : 'Prêts' }}</a></p>
+
+        <nav class="rf-col" aria-label="{{ $t('Quick links', 'Liens rapides') }}">
+            <strong>{{ $t('Quick links', 'Liens rapides') }}</strong>
+            <a href="{{ route('home') }}">{{ $t('Home', 'Accueil') }}</a>
+            <a href="{{ route('properties.index') }}">{{ $t('Properties', 'Propriétés') }}</a>
+            <a href="{{ route('services.index') }}">Services</a>
+            <a href="{{ route('partners.index') }}">{{ $t('Partners', 'Partenaires') }}</a>
+            <a href="{{ route('financing.index') }}">{{ $t('Financing', 'Prêts') }}</a>
+        </nav>
+
+        <div class="rf-col">
+            <strong>{{ $t('My account', 'Mon compte') }}</strong>
+            @auth
+                <a href="{{ route('account.index') }}">{{ auth()->user()->name }}</a>
+                <a href="{{ route('account.profile') }}">{{ __('ui.nav.profile') }}</a>
+            @else
+                <a href="{{ $loginUrl ?? url($locale . '/login') }}">{{ __('ui.nav.login') }}</a>
+            @endauth
         </div>
-        <div><strong>Contact</strong>
-            <p>Kinshasa, RD Congo</p>
-            <p><a href="tel:+243819429904">+243 819 429 904</a></p>
+
+        <div class="rf-col">
+            <strong>Contact</strong>
+            <span>Kinshasa, RD Congo</span>
+            <a href="tel:+243819429904">+243 819 429 904</a>
         </div>
     </div>
-    <div class="rt-wrap" style="margin-top:32px;border-top:1px solid #454545;padding-top:16px;color:#bbb;font-size:12px">
-        ©
-        {{ date('Y') }} B-Realty</div>
+
+    <div class="rf-bottom">
+        <div class="rf-bottom-in">© {{ date('Y') }} B-Realty. {{ $t('All rights reserved.', 'Tous droits réservés.') }}</div>
+    </div>
 </footer>

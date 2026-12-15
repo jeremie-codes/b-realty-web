@@ -1,17 +1,11 @@
 @php($locale = $locale ?? app()->getLocale())
 @php($place = collect([$property->neighborhood, $property->city])->filter()->join(', '))
 
-@push('styles')
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/realty-home.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/realty-card.css') }}" />
-
-@endpush
-
 <article class="rh-card">
     <a class="rh-card-img" href="{{ route('properties.show', $property) }}" aria-label="{{ $property->title }}">
         @if ($image = $property->getFirstMediaUrl('images'))
-            <img src="{{ $image }}" alt="{{ $property->title }}" loading="lazy">
+            {{-- <img src="{{ $image }}" alt="{{ $property->title }}" loading="lazy"> --}}
+            <img src="{{ $image }}" alt="No image" loading="lazy">
         @endif
         @if ($property->verified)
             <span class="rh-card-ver">✓ {{ $locale === 'en' ? 'Verified' : 'Vérifié' }}</span>

@@ -1,10 +1,6 @@
 @extends('layouts::app')
 @section('title', app()->getLocale() === 'en' ? 'Properties' : 'Propriétés')
 
-@push('styles')
-    <link href="{{ asset('assets/css/realty-properties.css') }}" rel="stylesheet">
-@endpush
-
 @section('content')
     @php($locale = app()->getLocale())
     @php($t = fn($en, $fr) => $locale === 'en' ? $en : $fr)

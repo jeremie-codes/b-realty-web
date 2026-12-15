@@ -11,16 +11,32 @@ class PartnerController extends Controller
 {
     public function index(Request $request): View
     {
-        $partners = $this->directoryQuery($request, 'partner')->paginate(9)->withQueryString();
+        $partners = $this->directoryQuery($request, 'partner')
+            ->when($request->filled('specialty'), fn ($query) => $query->whereJsonContains('specialties', $request->input('specialty')))
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('directories.realty', ['items' => $partners, 'directoryType' => 'partner']);
+        $categories = Partner::query()
+            ->where('published', true)
+            ->where('type', 'partner')
+            ->get(['specialties'])
+            ->flatMap(fn (Partner $partner) => $partner->specialties ?? [])
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('partners.index', ['partners' => $partners, 'categories' => $categories]);
     }
 
     public function services(Request $request): View
     {
-        $services = $this->directoryQuery($request, 'service_provider')->paginate(9)->withQueryString();
+        $services = $this->directoryQuery($request, 'service_provider')
+            ->when($request->filled('specialty'), fn ($query) => $query->whereJsonContains('specialties', $request->input('specialty')))
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('directories.realty', ['items' => $services, 'directoryType' => 'service_provider']);
+        return view('services.index', ['services' => $services]);
     }
 
     private function directoryQuery(Request $request, string $type)

@@ -1,10 +1,6 @@
 @extends('layouts::app')
 @section('title', $property->title)
 
-@push('styles')
-    <link href="{{ asset('assets/css/realty-property.css') }}" rel="stylesheet">
-@endpush
-
 @section('content')
     @php($locale = app()->getLocale())
     @php($t = fn ($en, $fr) => $locale === 'en' ? $en : $fr)
@@ -68,10 +64,39 @@
 
                     {{-- Caractéristiques --}}
                     <div class="rd-tiles">
-                        <div class="rd-tile"><strong>{{ $features?->bedrooms ?? $dash }}</strong><span>{{ __('ui.property.beds') }}</span></div>
-                        <div class="rd-tile"><strong>{{ $features?->bathrooms ?? $dash }}</strong><span>{{ __('ui.property.baths') }}</span></div>
-                        <div class="rd-tile"><strong>{{ $features?->area ? number_format((float) $features->area, 0, ',', ' ') . ' m²' : $dash }}</strong><span>{{ __('ui.property.area') }}</span></div>
-                        <div class="rd-tile"><strong>{{ $property->type ? ucfirst($property->type) : $dash }}</strong><span>{{ __('ui.detail.type') }}</span></div>
+                        <div class="rd-tile">
+                            <strong>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/></svg>
+                                {{ $features?->bedrooms ?? $dash }}
+                            </strong>
+                            <span>{{ __('ui.property.beds') }}</span>
+                        </div>
+                        <div class="rd-tile">
+                            <strong>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/></svg>
+                                {{ $features?->bathrooms ?? $dash }}
+                            </strong>
+                            <span>{{ __('ui.property.baths') }}
+                            </span>
+                        </div>
+                        <div class="rd-tile">
+                            <strong>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                                {{ $features?->area ? number_format((float) $features->area, 0, ',', ' ') . ' m²' : $dash }}
+                            </strong>
+                            <span>{{ __('ui.property.area') }}
+                            </span>
+                        </div>
+                        <div class="rd-tile">
+                            <strong>
+                                <svg  xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" >
+                                    <path d="M12.71 2.29a.996.996 0 0 0-1.41 0l-9.01 9c-.29.29-.37.72-.22 1.09s.52.62.92.62h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1c.4 0 .77-.24.92-.62.15-.37.07-.8-.22-1.09zM18 20H6v-9.59l6-6 6 6z"></path>
+                                </svg>
+                                {{ $property->type ? ucfirst($property->type) : $dash }}
+                            </strong>
+                            <span>{{ __('ui.detail.type') }}
+                            </span>
+                        </div>
                     </div>
 
                     {{-- Description --}}
@@ -86,13 +111,50 @@
                     <section class="rd-block">
                         <h2>{{ __('ui.detail.overview') }}</h2>
                         <dl class="rd-facts">
-                            <div><dt>ID</dt><dd>{{ $property->id }}</dd></div>
-                            <div><dt>{{ __('ui.detail.type') }}</dt><dd>{{ $property->type ? ucfirst($property->type) : $dash }}</dd></div>
-                            <div><dt>{{ $t('Bedrooms', 'Chambres') }}</dt><dd>{{ $features?->bedrooms ?? $dash }}</dd></div>
-                            <div><dt>{{ $t('Bathrooms', 'Salles de bain') }}</dt><dd>{{ $features?->bathrooms ?? $dash }}</dd></div>
-                            <div><dt>{{ __('ui.detail.size') }}</dt><dd>{{ $features?->area ? $features->area . ' m²' : $dash }}</dd></div>
-                            <div><dt>{{ __('ui.detail.lot_size') }}</dt><dd>{{ $features?->lot_size ? $features->lot_size . ' m²' : $dash }}</dd></div>
-                            <div><dt>{{ __('ui.detail.year_built') }}</dt><dd>{{ $features?->year_built ?? $dash }}</dd></div>
+                            {{-- <div><dt>ID</dt><dd>{{ $property->id }}</dd></div> --}}
+                            <div>
+                                <dt>{{ __('ui.detail.type') }}</dt>
+                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
+                                    <svg  xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" >
+                                        <path d="M12.71 2.29a.996.996 0 0 0-1.41 0l-9.01 9c-.29.29-.37.72-.22 1.09s.52.62.92.62h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1c.4 0 .77-.24.92-.62.15-.37.07-.8-.22-1.09zM18 20H6v-9.59l6-6 6 6z"></path>
+                                    </svg>
+                                    {{ $property->type ? ucfirst($property->type) : $dash }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ $t('Bedrooms', 'Chambres') }}</dt>
+                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/></svg>
+                                    {{ $features?->bedrooms ?? $dash }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ $t('Bathrooms', 'Salles de bain') }}</dt>
+                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/></svg>
+                                    {{ $features?->bathrooms ?? $dash }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ __('ui.detail.size') }}</dt>
+                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                                    {{ $features?->area ? $features->area . ' m²' : $dash }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ __('ui.detail.lot_size') }}</dt>
+                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                                    {{ $features?->lot_size ? $features->lot_size . ' m²' : $dash }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ __('ui.detail.year_built') }}</dt>
+                                <dd>
+                                    {{ $features?->year_built ?? $dash }}
+                                </dd>
+                            </div>
                         </dl>
                     </section>
 
@@ -117,7 +179,7 @@
 
                         @if ($agent)
                             <div class="rd-agent">
-                                <span class="rd-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($agent->name, 0, 1)) }}</span>
+                                <div class="rd-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($agent->name, 0, 1)) }}</div>
                                 <div>
                                     <strong>{{ $agent->name }}</strong>
                                     @if ($phone)<span>{{ $phone }}</span>@endif
@@ -150,7 +212,7 @@
 
                         <hr>
                         <a class="rd-btn rd-loan" href="{{ route('financing.index', ['property_id' => $property->id]) }}">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg>
+                            {{-- <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg> --}}
                             {{ $t('Request financing for this property', 'Demander un financement pour ce bien') }}
                         </a>
                         <p class="rd-note">{{ $t('The financing request will be linked to this property.', 'La demande de financement sera liée à ce bien.') }}</p>

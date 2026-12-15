@@ -4,7 +4,6 @@
 {{-- Nécessite @stack('styles') dans le <head> du layout. Sinon, mettez ces 2 lignes directement dans le layout. --}}
 @push('styles')
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/realty-home.css') }}" />
 @endpush
 
 @section('content')

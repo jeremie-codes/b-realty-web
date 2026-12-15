@@ -1,7 +1,7 @@
 <header class="rh-header" id="rhHeader">
     <div class="rh-in">
         <a class="rh-logo" href="{{ route('home') }}">
-            <img src="{{ asset('assets/images/logo/logo%402x.png') }}" alt="B-Realty" width="166" height="48">
+            <img src="{{ asset('assets/images/logo/icon.png') }}" alt="B-Realty" width="166" height="48">
         </a>
 
         <nav class="rh-menu" aria-label="{{ __('ui.nav.home') }}">
