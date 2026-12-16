@@ -32,6 +32,7 @@
                                 <div class="rd-noimg">{{ $t('Photos coming soon', 'Photos à venir') }}</div>
                             @endif
                             <span class="rd-tag">{{ $property->listing_type === 'rent' ? $t('For rent', 'À louer') : $t('For sale', 'À vendre') }}</span>
+                            @include('properties._favorite-button', ['property' => $property, 'locale' => $locale, 'modifier' => 'rd'])
                         </div>
                         @if ($images->count() > 1)
                             <div class="rd-thumbs">
@@ -208,6 +209,43 @@
                             @endif
                         @else
                             <p class="rd-noagent">{{ $t('No agent assigned yet.', 'Aucun agent assigné pour le moment.') }}</p>
+                        @endif
+
+                        @if (auth()->check() && auth()->user()->role === 'client')
+                            <details class="rd-viewing" @if ($errors->has('preferred_at') || $errors->has('message') || $errors->has('viewing_request')) open @endif>
+                                <summary class="rd-btn rd-viewing-toggle">
+                                    {{ $t('Request a viewing', 'Demander une visite') }}
+                                </summary>
+                                <form class="rd-viewing-form" method="POST"
+                                    action="{{ route('properties.viewing-requests.store', $property) }}">
+                                    @csrf
+                                    <label for="preferred_at">{{ $t('Preferred date and time', 'Date et heure souhaitées') }}</label>
+                                    <input id="preferred_at" name="preferred_at" type="datetime-local"
+                                        min="{{ now()->format('Y-m-d\TH:i') }}" value="{{ old('preferred_at') }}" required>
+                                    @error('preferred_at')
+                                        <span class="rd-form-error">{{ $message }}</span>
+                                    @enderror
+                                    <label for="viewing_message">{{ $t('Message (optional)', 'Message (facultatif)') }}</label>
+                                    <textarea id="viewing_message" name="message" rows="3" maxlength="3000">{{ old('message') }}</textarea>
+                                    @error('message')
+                                        <span class="rd-form-error">{{ $message }}</span>
+                                    @enderror
+                                    @if ($errors->has('viewing_request'))
+                                        <span class="rd-form-error">{{ $errors->first('viewing_request') }}</span>
+                                    @endif
+                                    <button class="rd-btn rd-viewing-submit" type="submit">
+                                        {{ $t('Send request', 'Envoyer la demande') }}
+                                    </button>
+                                </form>
+                            </details>
+                        @elseif (!auth()->check())
+                            <a class="rd-btn rd-viewing-toggle" href="{{ route('login') }}">
+                                {{ $t('Request a viewing', 'Demander une visite') }}
+                            </a>
+                        @endif
+
+                        @if (session('status'))
+                            <p class="rd-status" role="status">{{ session('status') }}</p>
                         @endif
 
                         <hr>

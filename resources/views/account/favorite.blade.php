@@ -32,6 +32,8 @@
                                 <img class="ra-property-image" src="{{ $image }}" alt="{{ $property->title }}"
                                     loading="lazy">
                             </a>
+                            @php($property->setAttribute('is_favorite', true))
+                            @include('properties._favorite-button', ['property' => $property, 'locale' => $english ? 'en' : 'fr', 'modifier' => 'ra'])
                             <div class="ra-property-body">
                                 <div class="ra-card-tags">
                                     @if ($property->verified)
@@ -69,23 +71,6 @@
                                             <small>{{ __('ui.property.monthly') }}</small>
                                         @endif
                                     </p>
-                                    <form method="POST" action="{{ route('account.favorites.destroy', $property) }}"
-                                        onsubmit="return confirm('{{ $english ? 'Remove this property from favorites?' : 'Retirer ce bien des favoris ?' }}')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="ra-remove-button" type="submit">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                                aria-hidden="true">
-                                                <path d="M10 11v6" />
-                                                <path d="M14 11v6" />
-                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                                <path d="M3 6h18" />
-                                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                            </svg>
-                                            {{ $english ? 'Remove' : 'Retirer' }}
-                                        </button>
-                                    </form>
                                 </div>
                             </div>
                         </article>

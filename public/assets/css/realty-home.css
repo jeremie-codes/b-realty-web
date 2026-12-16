@@ -347,8 +347,7 @@
   display: flex;
   overflow-x: auto;
   gap: 16px;
-  margin-bottom: 28px
-  ;
+  margin-bottom: 28px;
   padding: 4px 2px 14px;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;

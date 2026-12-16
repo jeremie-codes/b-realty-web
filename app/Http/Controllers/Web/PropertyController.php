@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Property;
+use App\Models\PropertyViewingRequest;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PropertyController extends Controller
@@ -69,5 +71,34 @@ class PropertyController extends Controller
         }
 
         return view('properties.show', ['property' => $property->load(['features', 'media', 'agent'])]);
+    }
+
+    public function requestViewing(Request $request, string $locale, Property $property): RedirectResponse
+    {
+        $client = $request->user();
+        abort_unless($client->role === 'client' && $client->status === 'active', 403);
+        abort_unless($property->published, 404);
+
+        $agent = $property->agent;
+        if (! $agent || $agent->role !== 'agent' || $agent->status !== 'active') {
+            return back()->withErrors([
+                'viewing_request' => __('messages.viewing_agent_unavailable'),
+            ]);
+        }
+
+        $data = $request->validate([
+            'preferred_at' => ['required', 'date', 'after:now'],
+            'message' => ['nullable', 'string', 'max:3000'],
+        ]);
+
+        PropertyViewingRequest::create([
+            ...$data,
+            'property_id' => $property->id,
+            'client_id' => $client->id,
+            'agent_id' => $agent->id,
+            'status' => 'pending',
+        ]);
+
+        return back()->with('status', __('messages.viewing_request_sent'));
     }
 }

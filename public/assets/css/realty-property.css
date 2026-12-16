@@ -48,6 +48,10 @@
   background: #E3ECEA
 }
 
+.rd-favorite-form {
+  top: 52px
+}
+
 .rd-hero img {
   width: 100%;
   height: 100%;
@@ -322,6 +326,66 @@
   text-decoration: none;
   text-align: center;
   box-sizing: border-box
+}
+
+.rd-viewing {
+  margin-top: 16px
+}
+
+.rd-viewing-toggle {
+  background: linear-gradient(135deg, #1E1E1E, #4A4A4A);
+  color: #fff;
+  cursor: pointer;
+  list-style: none
+}
+
+.rd-viewing-toggle::-webkit-details-marker {
+  display: none
+}
+
+.rd-viewing-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px
+}
+
+.rd-viewing-form label {
+  font-size: 12px;
+  font-weight: 600
+}
+
+.rd-viewing-form input,
+.rd-viewing-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #D6D6D6;
+  border-radius: 10px;
+  font: 400 13px Montserrat, sans-serif
+}
+
+.rd-viewing-form textarea {
+  resize: vertical
+}
+
+.rd-viewing-submit {
+  margin-top: 6px;
+  border: 0;
+  background: linear-gradient(135deg, #F47B0B, #FFB347);
+  color: #1E1E1E;
+  cursor: pointer
+}
+
+.rd-form-error {
+  color: #b42318;
+  font-size: 12px
+}
+
+.rd-status {
+  margin: 14px 0;
+  color: #0B4A2C;
+  font-size: 13px
 }
 
 .rd-wa {

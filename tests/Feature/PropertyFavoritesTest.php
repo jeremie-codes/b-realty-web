@@ -58,4 +58,34 @@ class PropertyFavoritesTest extends TestCase
             ->assertSee('icon-heart')
             ->assertDontSee('icon-trash');
     }
+
+    public function test_favorite_button_is_hidden_from_guests_and_shown_on_property_details_for_signed_in_users(): void
+    {
+        $owner = User::factory()->create(['role' => 'agent']);
+        $property = Property::create([
+            'owner_id' => $owner->id,
+            'title' => 'A property to save',
+            'description' => 'A published property.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 100000,
+            'city' => 'Paris',
+            'published' => true,
+        ]);
+        $listingUrl = route('properties.index', ['locale' => 'en']);
+        $detailUrl = route('properties.show', ['locale' => 'en', 'property' => $property]);
+
+        $this->get($listingUrl)
+            ->assertOk()
+            ->assertDontSee('icon-heart');
+        $this->get($detailUrl)
+            ->assertOk()
+            ->assertDontSee('icon-heart');
+
+        $this->actingAs(User::factory()->create())
+            ->get($detailUrl)
+            ->assertOk()
+            ->assertSee('icon-heart')
+            ->assertSee('Add to favorites');
+    }
 }

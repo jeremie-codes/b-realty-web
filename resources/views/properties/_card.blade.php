@@ -2,16 +2,18 @@
 @php($place = collect([$property->neighborhood, $property->city])->filter()->join(', '))
 
 <article class="rh-card">
-    <a class="rh-card-img" href="{{ route('properties.show', $property) }}" aria-label="{{ $property->title }}">
-        @if ($image = $property->getFirstMediaUrl('images'))
-            {{-- <img src="{{ $image }}" alt="{{ $property->title }}" loading="lazy"> --}}
-            <img src="{{ $image }}" alt="No image" loading="lazy">
-        @endif
-        @if ($property->verified)
-            <span class="rh-card-ver">✓ {{ $locale === 'en' ? 'Verified' : 'Vérifié' }}</span>
-        @endif
-        <span class="rh-card-tag">{{ $property->listing_type === 'rent' ? ($locale === 'en' ? 'For rent' : 'À louer') : ($locale === 'en' ? 'For sale' : 'À vendre') }}</span>
-    </a>
+    <div class="rh-card-img">
+        <a class="rh-card-image-link" href="{{ route('properties.show', $property) }}" aria-label="{{ $property->title }}">
+            @if ($image = $property->getFirstMediaUrl('images'))
+                <img src="{{ $image }}" alt="{{ $property->title }}" loading="lazy">
+            @endif
+            @if ($property->verified)
+                <span class="rh-card-ver">✓ {{ $locale === 'en' ? 'Verified' : 'Vérifié' }}</span>
+            @endif
+            <span class="rh-card-tag">{{ $property->listing_type === 'rent' ? ($locale === 'en' ? 'For rent' : 'À louer') : ($locale === 'en' ? 'For sale' : 'À vendre') }}</span>
+        </a>
+        @include('properties._favorite-button', ['property' => $property, 'locale' => $locale, 'modifier' => 'rh'])
+    </div>
 
     <h3 class="rh-card-title"><a href="{{ route('properties.show', $property) }}">{{ $property->title }}</a></h3>
 
