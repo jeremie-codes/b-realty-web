@@ -173,4 +173,63 @@ class AccountPropertiesTest extends TestCase
 
         $this->assertDatabaseHas('media', ['id' => $otherImage->id]);
     }
+
+    public function test_property_image_limit_counts_existing_and_new_images_together(): void
+    {
+        Storage::fake('public');
+        $agent = User::factory()->create(['role' => 'agent']);
+        $property = $agent->assignedProperties()->create([
+            'owner_id' => $agent->id,
+            'title' => 'Five image limit',
+            'description' => 'A property with existing images.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 100000,
+            'city' => 'Kinshasa',
+        ]);
+
+        foreach (range(1, 4) as $number) {
+            $property->addMedia(UploadedFile::fake()->image("existing-{$number}.jpg"))
+                ->toMediaCollection('images');
+        }
+
+        $this->actingAs($agent)
+            ->get(route('account.properties.edit', ['locale' => 'en', 'property' => $property]))
+            ->assertOk()
+            ->assertSee('data-max-new="1"', false);
+
+        $this->actingAs($agent)
+            ->from(route('account.properties.edit', ['locale' => 'en', 'property' => $property]))
+            ->put(route('account.properties.update', ['locale' => 'en', 'property' => $property]), [
+                'title' => $property->title,
+                'description' => $property->description,
+                'type' => $property->type,
+                'listing_type' => $property->listing_type,
+                'price' => $property->price,
+                'currency' => 'USD',
+                'city' => $property->city,
+                'images' => [
+                    UploadedFile::fake()->image('new-one.jpg'),
+                    UploadedFile::fake()->image('new-two.jpg'),
+                ],
+            ])
+            ->assertSessionHasErrors('images');
+
+        $this->assertSame(4, $property->getMedia('images')->count());
+
+        $this->actingAs($agent)
+            ->put(route('account.properties.update', ['locale' => 'en', 'property' => $property]), [
+                'title' => $property->title,
+                'description' => $property->description,
+                'type' => $property->type,
+                'listing_type' => $property->listing_type,
+                'price' => $property->price,
+                'currency' => 'USD',
+                'city' => $property->city,
+                'images' => [UploadedFile::fake()->image('fifth-image.jpg')],
+            ])
+            ->assertRedirect(route('account.properties.index', ['locale' => 'en']));
+
+        $this->assertSame(5, $property->fresh()->getMedia('images')->count());
+    }
 }

@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class AccountPropertyController extends Controller
@@ -100,7 +101,7 @@ class AccountPropertyController extends Controller
     {
         $this->ensureAgent($request);
         $this->authorizeProperty($request, $property);
-        $data = $this->validateProperty($request);
+        $data = $this->validateProperty($request, $property);
         $features = $data['features'] ?? [];
         $images = $data['images'] ?? [];
         unset($data['features'], $data['images']);
@@ -129,8 +130,22 @@ class AccountPropertyController extends Controller
             ->with('status', $this->message('Property unpublished.', 'Bien retiré de la publication.'));
     }
 
-    private function validateProperty(Request $request): array
+    private function validateProperty(Request $request, ?Property $property = null): array
     {
+        $existingImageCount = $property
+            ? $property->media()->where('collection_name', 'images')->count()
+            : 0;
+        if ($existingImageCount > 5) {
+            throw ValidationException::withMessages([
+                'images' => $this->message(
+                    'This property already exceeds the five-image limit. Delete images before saving.',
+                    'Ce bien dépasse déjà la limite de cinq images. Supprimez des images avant d’enregistrer.'
+                ),
+            ]);
+        }
+
+        $maxNewImages = max(0, 5 - $existingImageCount);
+
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
@@ -149,7 +164,7 @@ class AccountPropertyController extends Controller
             'features.year_built' => ['nullable', 'integer', 'min:1800', 'max:'.now()->year],
             'features.parking_spaces' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'features.equipements' => ['sometimes', 'nullable', 'string', 'max:1000'],
-            'images' => ['sometimes', 'array', 'max:10'],
+            'images' => ['sometimes', 'array', 'max:'.$maxNewImages],
             'images.*' => ['image', 'max:10240'],
         ]);
     }

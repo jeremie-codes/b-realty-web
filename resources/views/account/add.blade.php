@@ -3,6 +3,8 @@
 @php
     $english = app()->getLocale() === 'en';
     $property = $property ?? null;
+    $existingImageCount = $property?->getMedia('images')->count() ?? 0;
+    $remainingImageSlots = max(0, 5 - $existingImageCount);
 @endphp
 
 @section('title', $property
@@ -48,25 +50,48 @@
             <h5 class="title">{{ $english ? 'Upload Media' : 'Photos du bien' }}</h5>
             <div class="box-uploadfile text-center">
                 <div class="uploadfile">
-                    <label class="btn-upload tf-btn primary">
-                        {{ $english ? 'Select photos' : 'Choisir des photos' }}
-                        <input id="images" name="images[]" type="file" class="ip-file" accept="image/*" multiple>
+                    <label class="ra-image-picker {{ $remainingImageSlots === 0 ? 'is-disabled' : '' }}"
+                        aria-label="{{ $english ? 'Add property images' : 'Ajouter des images au bien' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
                     </label>
+                    <input id="images" name="images[]" type="file" class="ip-file" accept="image/*" multiple
+                        data-max-new="{{ $remainingImageSlots }}"
+                        data-existing-count="{{ $existingImageCount }}"
+                        data-count-singular="{{ $english ? 'image used out of 5' : 'photo utilisée sur 5' }}"
+                        data-count-plural="{{ $english ? 'images used out of 5' : 'photos utilisées sur 5' }}"
+                        data-limit-message="{{ $english ? 'The total limit is 5 images. Remove a selected image before adding another.' : 'Le maximum est de 5 images au total. Supprimez une image sélectionnée avant d’en ajouter une autre.' }}"
+                        data-remove-label="{{ $english ? 'Remove image' : 'Retirer l’image' }}"
+                        @disabled($remainingImageSlots === 0)>
                     <p class="file-name fw-5">
-                        {{ $english ? 'or drag photos here' : 'ou déposer les photos ici' }}<br>
-                        <span>{{ $english ? '(Up to 10 photos, 10 MB each)' : '(Maximum 10 photos, 10 Mo chacune)' }}</span>
+                        {{ $english ? 'Add photos' : 'Ajouter des photos' }}<br>
+                        <span>{{ $english ? '(Maximum 5 photos total, 10 MB each)' : '(Maximum 5 photos au total, 10 Mo chacune)' }}</span>
                     </p>
                 </div>
             </div>
+            <p id="image-count-label" class="ra-image-count" aria-live="polite"></p>
+            <div id="image-selection-status" class="ra-image-selection-status" role="status" aria-live="polite"></div>
+            <div id="selected-image-previews" class="ra-selected-images" aria-label="{{ $english ? 'New images' : 'Nouvelles images' }}" hidden></div>
             @if($property?->getMedia('images')->isNotEmpty())
                 <div class="box-img-upload">
                     @foreach($property->getMedia('images') as $image)
                         <div class="item-upload file-delete">
                             <img src="{{ $image->getUrl() }}" alt="{{ $property->title }}">
-                            <button type="submit" class="icon icon-trash"
+                            <button type="submit" class="ra-image-remove-button"
                                 form="delete-image-{{ $image->id }}"
                                 aria-label="{{ $english ? 'Delete image' : 'Supprimer l’image' }}"
-                                title="{{ $english ? 'Delete image' : 'Supprimer l’image' }}"></button>
+                                title="{{ $english ? 'Delete image' : 'Supprimer l’image' }}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M3 6h18" />
+                                    <path d="M8 6V4h8v2" />
+                                    <path d="m19 6-1 14H6L5 6" />
+                                    <path d="M10 11v5M14 11v5" />
+                                </svg>
+                            </button>
                         </div>
                     @endforeach
                 </div>
@@ -208,4 +233,86 @@
         @endforeach
     @endif
 </div>
+<script>
+    (function() {
+        var input = document.getElementById('images');
+        var previews = document.getElementById('selected-image-previews');
+        if (!input || !previews) return;
+
+        var status = document.getElementById('image-selection-status');
+        var countLabel = document.getElementById('image-count-label');
+        var selectedFiles = [];
+        var previewUrls = [];
+        var maxFiles = Number(input.dataset.maxNew);
+
+        function syncInputFiles() {
+            var transfer = new DataTransfer();
+            selectedFiles.forEach(function(file) {
+                transfer.items.add(file);
+            });
+            input.files = transfer.files;
+        }
+
+        function renderPreviews() {
+            previewUrls.forEach(function(url) {
+                URL.revokeObjectURL(url);
+            });
+            previewUrls = [];
+            previews.replaceChildren();
+
+            selectedFiles.forEach(function(file, index) {
+                var url = URL.createObjectURL(file);
+                previewUrls.push(url);
+
+                var item = document.createElement('div');
+                item.className = 'ra-selected-image';
+
+                var image = document.createElement('img');
+                image.src = url;
+                image.alt = file.name;
+                image.title = file.name;
+
+                var removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'ra-image-remove-button';
+                removeButton.setAttribute('aria-label', input.dataset.removeLabel);
+                removeButton.title = input.dataset.removeLabel;
+                removeButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+                removeButton.addEventListener('click', function() {
+                    selectedFiles.splice(index, 1);
+                    status.textContent = '';
+                    syncInputFiles();
+                    renderPreviews();
+                });
+
+                item.appendChild(image);
+                item.appendChild(removeButton);
+                previews.appendChild(item);
+            });
+
+            previews.hidden = selectedFiles.length === 0;
+            var totalCount = Number(input.dataset.existingCount) + selectedFiles.length;
+            countLabel.textContent = totalCount + ' ' + (
+                totalCount === 1 ? input.dataset.countSingular : input.dataset.countPlural
+            );
+        }
+
+        input.addEventListener('change', function() {
+            var files = Array.prototype.filter.call(input.files, function(file) {
+                return file.type.indexOf('image/') === 0;
+            });
+
+            var availableSlots = maxFiles - selectedFiles.length;
+            selectedFiles = selectedFiles.concat(files.slice(0, availableSlots));
+            syncInputFiles();
+            renderPreviews();
+
+            status.textContent = files.length > availableSlots
+                ? input.dataset.limitMessage
+                : '';
+        });
+
+        renderPreviews();
+    })();
+</script>
 @endsection

@@ -597,9 +597,141 @@
 }
 
 .ra-main .box-uploadfile {
+  position: relative;
   border: 1px dashed #d1d1d1;
   border-radius: 14px;
-  background: #fafafa
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ra-image-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #e8e8e8;
+  border-radius: 50%;
+  background: #fff;
+  color: #b45309;
+  cursor: pointer
+}
+
+.ra-image-picker svg {
+  width: 24px;
+  height: 24px
+}
+
+.ra-image-picker.is-disabled {
+  opacity: .5;
+  cursor: not-allowed
+}
+
+.ra-image-picker:focus-within {
+  outline: 3px solid #1e1e1e;
+  outline-offset: 3px
+}
+
+.ip-file {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer
+}
+
+.ra-selected-images:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px
+}
+
+.ra-selected-image {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  background: #f1f1f1
+}
+
+.ra-selected-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+.ra-main .box-img-upload {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  overflow: visible
+}
+
+.ra-main .box-img-upload .item-upload {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3
+}
+
+.ra-image-remove-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #b42318;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+  cursor: pointer
+}
+
+.ra-image-remove-button svg {
+  display: block;
+  width: 100%;
+  height: 100%
+}
+
+.ra-image-remove-button:hover {
+  background: #b42318;
+  color: #fff
+}
+
+.ra-image-remove-button:focus-visible {
+  outline: 3px solid #1e1e1e;
+  outline-offset: 2px
+}
+
+.ra-image-selection-status {
+  margin-top: 8px;
+  color: #b42318;
+  font-size: 12px
+}
+
+.ra-image-count {
+  margin-top: 8px;
+  color: #3e3d3d;
+  font-size: 12px
 }
 
 .ra-main .uploadfile .file-name {
@@ -613,7 +745,10 @@
 }
 
 .ra-main .box-img-upload .item-upload img {
-  border-radius: 10px
+  border: 1px solid #f1f1f1;
+  border-radius: 10px;
+  width: 100%;
+  object-fit: contain;
 }
 
 .ra-pagination {
