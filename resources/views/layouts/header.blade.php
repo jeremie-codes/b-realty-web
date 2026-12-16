@@ -41,8 +41,9 @@
 
             @auth
                 <div class="rh-dd">
-                    <button type="button" class="rh-user rh-dd-btn" aria-haspopup="true" aria-expanded="false">
-                        <img src="{{ asset('assets/images/avatar/avt-5.jpg') }}" alt="">
+                    <button type="button" class="rh-user rh-dd-btn" aria-haspopup="true" aria-expanded="false"
+                        aria-label="{{ auth()->user()->name }}">
+                        <span class="rh-user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(trim(auth()->user()->name), 0, 1)) }}</span>
                         <span>{{ auth()->user()->name }}</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -50,7 +51,7 @@
                         </svg>
                     </button>
                     <div class="rh-dd-menu">
-                        <a class="rh-dd-item" href="{{ route('account.index') }}">{{ auth()->user()->name }}</a>
+                        <a class="rh-dd-item" href="{{ route('account.index') }}">Mon compte</a>
                         <a class="rh-dd-item" href="{{ route('account.profile') }}">{{ __('ui.nav.profile') }}</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -90,8 +91,31 @@
             href="{{ route('partners.index') }}">{{ __('ui.nav.partners') }}</a>
         <a class="{{ request()->routeIs('financing.*') ? 'current' : '' }}"
             href="{{ route('financing.index') }}">{{ __('ui.nav.financing') }}</a>
-        @guest
+        @auth
+            <div class="rh-mobile-account">
+                <div class="rh-mobile-account-heading">
+                    <span class="rh-mobile-account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(trim(auth()->user()->name), 0, 1)) }}</span>
+                    <span>{{ auth()->user()->name }}</span>
+                </div>
+                <a class="{{ request()->routeIs('account.index') ? 'current' : '' }}"
+                    href="{{ route('account.index') }}">{{ $locale === 'en' ? 'Dashboard' : 'Tableau de bord' }}</a>
+                <a class="{{ request()->routeIs('account.profile') ? 'current' : '' }}"
+                    href="{{ route('account.profile') }}">{{ __('ui.nav.profile') }}</a>
+                <a class="{{ request()->routeIs('account.favorites*') ? 'current' : '' }}"
+                    href="{{ route('account.favorites') }}">{{ $locale === 'en' ? 'Favorites' : 'Mes favoris' }}</a>
+                @if (auth()->user()->role === 'agent')
+                    <a class="{{ request()->routeIs('account.properties.index', 'account.properties.edit') ? 'current' : '' }}"
+                        href="{{ route('account.properties.index') }}">{{ $locale === 'en' ? 'My properties' : 'Mes biens' }}</a>
+                    <a class="{{ request()->routeIs('account.properties.create') ? 'current' : '' }}"
+                        href="{{ route('account.properties.create') }}">{{ $locale === 'en' ? 'Add a property' : 'Ajouter un bien' }}</a>
+                @endif
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="rh-mobile-account-logout" type="submit">{{ __('ui.nav.logout') }}</button>
+                </form>
+            </div>
+        @else
             <a href="{{ $loginUrl }}">{{ __('ui.nav.login') }}</a>
-        @endguest
+        @endauth
     </nav>
 </header>

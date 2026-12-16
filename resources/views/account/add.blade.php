@@ -9,24 +9,32 @@
     ? ($english ? 'Edit Property' : 'Modifier un bien')
     : ($english ? 'Add Property' : 'Ajouter un bien'))
 
-@section('body')
-<div class="main-content-inner">
-    <div class="button-show-hide show-mb">
-        <span class="body-1">{{ $english ? 'Show Dashboard' : 'Afficher le tableau de bord' }}</span>
-    </div>
+@section('content')
+<div class="ra-page">
+    <header class="ra-page-header">
+        <div>
+            <span class="ra-eyebrow">{{ $english ? 'Property management' : 'Gestion immobilière' }}</span>
+            <h1 class="ra-page-title">
+                {{ $property ? ($english ? 'Edit property' : 'Modifier le bien') : ($english ? 'Add a property' : 'Ajouter un bien') }}
+            </h1>
+            <p class="ra-page-description">
+                {{ $english ? 'Complete the details below to keep your listing accurate and up to date.' : 'Renseignez les informations ci-dessous pour créer ou mettre à jour votre annonce.' }}
+            </p>
+        </div>
+    </header>
 
     <form method="POST"
         action="{{ $property ? route('account.properties.update', $property) : route('account.properties.store') }}"
-        enctype="multipart/form-data">
+        enctype="multipart/form-data" class="ra-property-form">
         @csrf
         @if($property) @method('PUT') @endif
 
         @if(session('status'))
-            <div class="alert alert-success" role="status">{{ session('status') }}</div>
+            <div class="ra-alert" role="status">{{ session('status') }}</div>
         @endif
 
         @if($errors->any())
-            <div class="alert alert-danger" role="alert">
+            <div class="ra-alert ra-alert-error" role="alert">
                 <p class="mb-1">{{ $english ? 'Please correct the following errors:' : 'Veuillez corriger les erreurs suivantes :' }}</p>
                 <ul class="mb-0">
                     @foreach($errors->all() as $error)
@@ -36,7 +44,7 @@
             </div>
         @endif
 
-        <div class="widget-box-2 mb-20 border">
+        <div class="widget-box-2">
             <h5 class="title">{{ $english ? 'Upload Media' : 'Photos du bien' }}</h5>
             <div class="box-uploadfile text-center">
                 <div class="uploadfile">
@@ -65,67 +73,67 @@
             @endif
         </div>
 
-        <div class="widget-box-2 mb-20 border">
+        <div class="widget-box-2">
             <h5 class="title">{{ $english ? 'Information' : 'Informations' }}</h5>
             <div class="box-info-property">
-                <fieldset class="box box-fieldset">
+                <div class="box box-fieldset">
                     <label for="title">{{ $english ? 'Title' : 'Titre' }}:<span>*</span></label>
                     <input id="title" name="title" type="text" class="form-control" required maxlength="255"
                         value="{{ old('title', $property?->title) }}"
                         placeholder="{{ $english ? 'Enter the property title' : 'Saisir le titre du bien' }}">
-                </fieldset>
-                <fieldset class="box box-fieldset">
+                </div>
+                <div class="box box-fieldset">
                     <label for="description">{{ $english ? 'Description' : 'Description' }}:<span>*</span></label>
                     <textarea id="description" name="description" class="textarea" required
                         placeholder="{{ $english ? 'Describe the property' : 'Décrire le bien' }}">{{ old('description', $property?->description) }}</textarea>
-                </fieldset>
-                <fieldset class="box box-fieldset">
+                </div>
+                <div class="box box-fieldset">
                     <label for="address">{{ $english ? 'Full Address' : 'Adresse complète' }}:</label>
                     <input id="address" name="address" type="text" maxlength="255" class="form-control"
                         value="{{ old('address', $property?->address) }}"
                         placeholder="{{ $english ? 'Enter the property address' : 'Saisir l’adresse du bien' }}">
-                </fieldset>
+                </div>
                 <div class="box grid-2 gap-30">
-                    <fieldset class="box-fieldset">
+                    <div class="box-fieldset">
                         <label for="city">{{ $english ? 'City' : 'Ville' }}:<span>*</span></label>
                         <input id="city" name="city" type="text" maxlength="100" class="form-control" required
                             value="{{ old('city', $property?->city) }}">
-                    </fieldset>
-                    <fieldset class="box-fieldset">
+                    </div>
+                    <div class="box-fieldset">
                         <label for="neighborhood">{{ $english ? 'Neighborhood' : 'Quartier' }}:</label>
                         <input id="neighborhood" name="neighborhood" type="text" maxlength="100" class="form-control"
                             value="{{ old('neighborhood', $property?->neighborhood) }}">
-                    </fieldset>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="widget-box-2 mb-20 border">
+        <div class="widget-box-2">
             <h5 class="title">{{ $english ? 'Price' : 'Prix' }}</h5>
             <div class="box-price-property">
                 <div class="box grid-2 gap-30">
-                    <fieldset class="box-fieldset">
+                    <div class="box-fieldset">
                         <label for="price">{{ $english ? 'Price' : 'Prix' }}:<span>*</span></label>
                         <input id="price" name="price" type="number" min="0" step="0.01"
                             class="form-control" required value="{{ old('price', $property?->price) }}"
                             placeholder="{{ $english ? 'Enter the price' : 'Saisir le prix' }}">
-                    </fieldset>
-                    <fieldset class="box-fieldset">
+                    </div>
+                    <div class="box-fieldset">
                         <label for="currency">{{ $english ? 'Currency' : 'Devise' }}:<span>*</span></label>
                         <select id="currency" name="currency" class="select_js" required>
                             @foreach(['USD', 'CDF', 'EUR'] as $currency)
                                 <option value="{{ $currency }}" @selected(old('currency', $property?->currency ?? 'USD') === $currency)>{{ $currency }}</option>
                             @endforeach
                         </select>
-                    </fieldset>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="widget-box-2 mb-20 border">
+        <div class="widget-box-2">
             <h5 class="title">{{ $english ? 'Additional Information' : 'Informations complémentaires' }}</h5>
             <div class="box grid-2 gap-30">
-                <fieldset class="box-fieldset">
+                <div class="box-fieldset">
                     <label for="type">{{ $english ? 'Property Type' : 'Type de bien' }}:<span>*</span></label>
                     <select id="type" name="type" class="select_js" required>
                         <option value="">{{ $english ? 'Choose a type' : 'Choisir un type' }}</option>
@@ -133,18 +141,18 @@
                             <option value="{{ $value }}" @selected(old('type', $property?->type) === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
                         @endforeach
                     </select>
-                </fieldset>
-                <fieldset class="box-fieldset">
+                </div>
+                <div class="box-fieldset">
                     <label for="listing_type">{{ $english ? 'Listing Type' : 'Type d’offre' }}:<span>*</span></label>
                     <select id="listing_type" name="listing_type" class="select_js" required>
                         <option value="sale" @selected(old('listing_type', $property?->listing_type) === 'sale')>{{ $english ? 'For sale' : 'À vendre' }}</option>
                         <option value="rent" @selected(old('listing_type', $property?->listing_type) === 'rent')>{{ $english ? 'For rent' : 'À louer' }}</option>
                     </select>
-                </fieldset>
+                </div>
             </div>
         </div>
 
-        <div class="widget-box-2 mb-20 border">
+        <div class="widget-box-2">
             <h5 class="title">{{ $english ? 'Property Features' : 'Caractéristiques du bien' }}</h5>
             <div class="box grid-3 gap-30">
                 @foreach([
@@ -155,25 +163,25 @@
                     'year_built' => [$english ? 'Year Built' : 'Année de construction', 'number'],
                     'parking_spaces' => [$english ? 'Parking Spaces' : 'Places de parking', 'number'],
                 ] as $field => $fieldData)
-                    <fieldset class="box-fieldset">
+                    <div class="box-fieldset">
                         <label for="features-{{ $field }}">{{ $fieldData[0] }}:</label>
                         <input id="features-{{ $field }}" name="features[{{ $field }}]" type="{{ $fieldData[1] }}"
                             min="0" @if(in_array($field, ['area', 'lot_size'], true)) step="0.01" @endif
                             class="form-control"
                             value="{{ old('features.'.$field, $property?->features?->{$field}) }}">
-                    </fieldset>
+                    </div>
                 @endforeach
             </div>
         </div>
 
-        <div class="widget-box-2 mb-20 border">
+        <div class="widget-box-2">
             <h5 class="title">{{ $english ? 'Amenities' : 'Équipements' }}</h5>
-            <fieldset class="box-fieldset">
+            <div class="box-fieldset">
                 <label for="equipements">{{ $english ? 'Separate amenities with commas' : 'Séparer les équipements par des virgules' }}:</label>
                 <input id="equipements" name="features[equipements]" type="text" class="form-control"
                     value="{{ old('features.equipements', implode(', ', $property?->features?->equipements ?? [])) }}"
                     placeholder="{{ $english ? 'Garden, parking, security' : 'Jardin, parking, sécurité' }}">
-            </fieldset>
+            </div>
         </div>
 
         <p class="text-variant-1 text-center">

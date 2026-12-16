@@ -5,6 +5,9 @@
     @include('layouts.head')
 
     @stack('styles')
+    @if (auth()->check() && request()->routeIs('account.*'))
+        <link rel="stylesheet" href="{{ asset('assets/css/realty-account.css') }}">
+    @endif
 </head>
 
 <body class="rt-body">
@@ -17,9 +20,18 @@
 
     @include('layouts.header', ['locale' => $locale, 'currentLang' => $currentLang, 'loginUrl' => $loginUrl])
 
-    <main class="rt-main">
-        @yield('content')
-    </main>
+    @if (auth()->check() && request()->routeIs('account.*'))
+        <div class="ra-layout">
+            @include('layouts.account-sidebar', ['locale' => $locale])
+            <main class="rt-main ra-main">
+                @yield('content')
+            </main>
+        </div>
+    @else
+        <main class="rt-main">
+            @yield('content')
+        </main>
+    @endif
 
     @include('layouts.footer')
     

@@ -33,17 +33,6 @@
                     style="background-image:url('{{ asset('assets/images/banner/img-w-text1.jpg') }}')"></div>
 
                 <form class="rh-search" method="GET" action="{{ route('properties.index') }}">
-                    <label class="rh-search-field">
-                        <input name="city" value="{{ request('city') }}" aria-label="{{ $t('City', 'Ville') }}"
-                            placeholder="{{ $t('Neighborhood, city…', 'Quartier, commune, ville…') }}">
-                        <button class="rh-round" type="submit" aria-label="{{ $t('Search', 'Rechercher') }}">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="7" />
-                                <path d="M21 21l-5-5" />
-                            </svg>
-                        </button>
-                    </label>
                     <div class="rh-tabs">
                         <label>
                             <input type="radio" name="listing_type" value="sale" @checked(request('listing_type') === 'sale')>
@@ -54,6 +43,18 @@
                             <span>{{ $t('Rent', 'Louer') }}</span>
                         </label>
                     </div>
+
+                    <label class="rh-search-field">
+                        <input name="city" value="{{ request('city') }}" aria-label="{{ $t('City', 'Ville') }}" 
+                            placeholder="{{ $t('Neighborhood, city…', 'Quartier, commune, ville…') }}">
+                        <button class="rh-round" type="submit" aria-label="{{ $t('Search', 'Rechercher') }}">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-5-5" />
+                            </svg>
+                        </button>
+                    </label>
                 </form>
             </section>
         </div>
@@ -167,7 +168,7 @@
             <a class="rh-all" href="{{ route('properties.index') }}">{{ $t('View all', 'Tout voir') }}</a>
         </div>
 
-        {{-- 4. Partenaires (passez $partners depuis le contrôleur, sinon 6 tuiles vides s'affichent) --}}
+        {{-- 4. Partenaires --}}
         <div class="rh-wrap">
             <section class="rh-panel rh-partners">
                 <h2 class="rh-h2 rh-center">{{ $t('Our', 'Nos') }} <span
@@ -176,14 +177,34 @@
                 <p class="rh-sub">
                     {{ $t('Banks, notaries, insurers and providers who support you at every step.', 'Banques, notaires, assureurs et prestataires qui vous accompagnent à chaque étape.') }}
                 </p>
-                <div class="rh-logos">
-                    @foreach (($partners ?? collect())->take(6) as $partner)
-                        <div class="rh-logo">{{ $partner->name }}</div>
-                    @endforeach
-                    @for ($i = ($partners ?? collect())->take(6)->count(); $i < 6; $i++)
-                        <div class="rh-logo" aria-hidden="true"></div>
-                    @endfor
-                </div>
+                @if ($homePartners->isNotEmpty())
+                    <div class="rh-partner-controls">
+                        <button class="rh-partner-arrow" type="button" data-partner-direction="previous"
+                            aria-label="{{ $t('Previous partners', 'Partenaires précédents') }}" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m15 18-6-6 6-6" />
+                            </svg>
+                        </button>
+                        <button class="rh-partner-arrow" type="button" data-partner-direction="next"
+                            aria-label="{{ $t('Next partners', 'Partenaires suivants') }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="rh-logos" data-partner-slider role="region" tabindex="0"
+                        aria-label="{{ $t('Our trusted partners', 'Nos partenaires de confiance') }}">
+                        @foreach ($homePartners as $partner)
+                            <div class="rh-partner-card">{{ $partner->name }}</div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="rh-partner-empty">
+                        {{ $t('Our partners will be listed here soon.', 'Nos partenaires seront bientôt affichés ici.') }}
+                    </p>
+                @endif
                 <a class="rh-btn"
                     href="{{ url($locale . '/partners') }}">{{ $t('See all partners', 'Voir tous les partenaires') }}</a>
             </section>
@@ -202,4 +223,41 @@
             </section>
         </div>
     </div>
+    
+    <script>
+        (function() {
+            var slider = document.querySelector('[data-partner-slider]');
+            if (!slider) return;
+
+            var previous = document.querySelector('[data-partner-direction="previous"]');
+            var next = document.querySelector('[data-partner-direction="next"]');
+
+            function updateControls() {
+                previous.disabled = slider.scrollLeft <= 1;
+                next.disabled = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 1;
+            }
+
+            function moveSlider(direction) {
+                var card = slider.querySelector('.rh-partner-card');
+                if (!card) return;
+
+                var gap = parseFloat(window.getComputedStyle(slider).columnGap) || 0;
+                var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                slider.scrollBy({
+                    left: direction * (card.getBoundingClientRect().width + gap),
+                    behavior: reducedMotion ? 'auto' : 'smooth'
+                });
+            }
+
+            previous.addEventListener('click', function() {
+                moveSlider(-1);
+            });
+            next.addEventListener('click', function() {
+                moveSlider(1);
+            });
+            slider.addEventListener('scroll', updateControls, { passive: true });
+            window.addEventListener('resize', updateControls);
+            updateControls();
+        })();
+    </script>
 @endsection

@@ -182,7 +182,7 @@
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 8px
+  margin-bottom: 8px
 }
 
 .rh-tabs label {
@@ -193,6 +193,7 @@
 .rh-tabs input {
   position: absolute;
   opacity: 0;
+  cursor: pointer;
   inset: 0
 }
 
@@ -201,7 +202,9 @@
   align-items: center;
   min-height: 44px;
   padding: 0 20px;
+  border: 1px solid #E8E8E8;
   border-radius: 99px;
+  cursor: pointer;
   font: 600 13px Montserrat, sans-serif
 }
 
@@ -341,22 +344,76 @@
 }
 
 .rh-logos {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  display: flex;
+  overflow-x: auto;
   gap: 16px;
   margin-bottom: 28px
+  ;
+  padding: 4px 2px 14px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch
 }
 
-.rh-logo {
+.rh-logos::-webkit-scrollbar {
+  display: none
+}
+
+.rh-partner-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: -12px 0 12px
+}
+
+.rh-partner-arrow {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #D6D6D6;
+  border-radius: 50%;
+  background: #fff;
+  color: #1E1E1E;
+  cursor: pointer
+}
+
+.rh-partner-arrow:disabled {
+  opacity: .4;
+  cursor: not-allowed
+}
+
+.rh-partner-arrow:focus-visible,
+.rh-logos:focus-visible {
+  outline: 3px solid #1E1E1E;
+  outline-offset: 3px
+}
+
+.rh-partner-arrow svg {
+  width: 20px;
+  height: 20px
+}
+
+.rh-partner-card {
+  flex: 0 0 calc((100% - 64px) / 5);
+  min-width: 0;
   background: #fff;
   border-radius: 20px;
-  height: 110px;
+  height: 100px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 14px;
-  padding: 0 12px
+  padding: 0 12px;
+  box-shadow: 0 2px 15px #0000001a;
+  scroll-snap-align: start
+}
+
+.rh-partner-empty {
+  color: #4A4A4A;
+  margin: 0 0 28px
 }
 
 /* Appel à l'action */
@@ -433,13 +490,19 @@
     padding: 32px 20px
   }
 
-  .rh-logos {
-    grid-template-columns: repeat(3, 1fr)
+  .rh-partner-card {
+    flex-basis: calc((100% - 32px) / 3)
   }
 
   .rh-cta {
     flex-direction: column;
     align-items: flex-start;
     padding: 32px 24px
+  }
+}
+
+@media (max-width:600px) {
+  .rh-partner-card {
+    flex-basis: 78%
   }
 }

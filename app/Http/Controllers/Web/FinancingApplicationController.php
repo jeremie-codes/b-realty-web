@@ -17,7 +17,7 @@ class FinancingApplicationController extends Controller
         $properties = Property::where('published', true)->orderBy('title')->get(['id', 'title', 'city', 'price', 'currency']);
         $selectedPropertyId = $request->integer('property_id');
 
-        return view('financing.realty', compact('properties', 'selectedPropertyId'));
+        return view('financing.index', compact('properties', 'selectedPropertyId'));
     }
 
     public function store(Request $request): RedirectResponse

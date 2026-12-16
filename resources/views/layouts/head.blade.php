@@ -6,7 +6,7 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+{{-- <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}"> --}}
 <link rel="stylesheet" href="{{ asset('assets/css/realty-template.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/realty-header.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/realty-card.css') }}">
