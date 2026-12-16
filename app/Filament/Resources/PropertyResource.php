@@ -3,6 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PropertyResource\Pages\ListProperties;
+use App\Filament\Resources\PropertyResource\Pages\EditProperty;
+use App\Filament\Resources\PropertyResource\RelationManagers\FeaturesRelationManager;
 use App\Models\Property;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -101,23 +103,6 @@ class PropertyResource extends Resource
                         ->relationship('agent', 'name', modifyQueryUsing: fn (Builder $query) => $query->where('role', 'agent'))
                         ->searchable()
                 ]),
-            Section::make('Caractéristiques')
-                ->relationship('features')
-                ->columns(3)
-                ->schema([
-                    TextInput::make('bedrooms')->label('Chambres')->numeric()->minValue(0),
-                    TextInput::make('bathrooms')->label('Salles de bain')->numeric()->minValue(0),
-                    TextInput::make('area')->label('Surface habitable (m²)')->numeric()->minValue(0),
-                    TextInput::make('lot_size')->label('Surface du terrain (m²)')->numeric()->minValue(0),
-                    TextInput::make('year_built')->label('Année de construction')->numeric()->minValue(1800)->maxValue(now()->year),
-                    TextInput::make('parking_spaces')->label('Places de parking')->numeric()->minValue(0),
-                    TextInput::make('equipements')
-                        ->label('Équipements (séparés par des virgules)')
-                        ->helperText('Ex. : Jardin, parking, sécurité')
-                        ->formatStateUsing(fn (?array $state): string => implode(', ', $state ?? []))
-                        ->dehydrateStateUsing(fn (?string $state): array => array_values(array_filter(array_map('trim', explode(',', $state ?? '')))))
-                        ->columnSpanFull(),
-                ]),
             Section::make('Photos')
                 ->description('Cinq photos maximum par bien. Chaque fichier ne doit pas dépasser 10 Mo.')
                 ->schema([
@@ -164,15 +149,25 @@ class PropertyResource extends Resource
             ->headerActions([CreateAction::make()->label('Ajouter un bien')])
             ->recordActions([
                 ViewAction::make()->label('Consulter'),
-                EditAction::make()->label('Modifier'),
+                EditAction::make()
+                    ->label('Modifier')
+                    ->url(fn (Property $record): string => static::getUrl('edit', ['record' => $record])),
                 DeleteAction::make()->label('Supprimer')
                     ->visible(fn (Property $record): bool => ! $record->viewingRequests()->exists()),
             ])
             ->defaultSort('created_at', 'desc');
     }
 
+    public static function getRelations(): array
+    {
+        return [FeaturesRelationManager::class];
+    }
+
     public static function getPages(): array
     {
-        return ['index' => ListProperties::route('/')];
+        return [
+            'index' => ListProperties::route('/'),
+            'edit' => EditProperty::route('/{record}/edit'),
+        ];
     }
 }

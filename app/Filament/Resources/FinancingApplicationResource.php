@@ -24,6 +24,8 @@ class FinancingApplicationResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Suivi des demandes';
+
     public static function getNavigationLabel(): string
     {
         return 'Demandes de financement';
