@@ -42,12 +42,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AdminOverviewStats::class,
                 AccountWidget::class,
                 FilamentInfoWidget::class,
             ])
             ->middleware([
-                SetFilamentLocale::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
@@ -61,7 +59,7 @@ class AdminPanelProvider extends PanelProvider
             // ->theme('dark')
             ->brandLogo(asset('assets/images/logo/icon-white.png'))
             ->brandLogoHeight('40px')
-            ->favicon(asset('assets/images/logo/icon-white.png'))
+            ->favicon(asset('assets/images/logo/favico.png'))
             ->authMiddleware([
                 Authenticate::class,
             ]);

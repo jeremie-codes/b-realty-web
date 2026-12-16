@@ -15,9 +15,14 @@ class AdminOverviewStats extends StatsOverviewWidget
 {
     protected static ?bool $isLazyLoaded = false;
 
-    protected static ?int $sort = -2;
+    protected int | string | array $columnSpan = 'full';
 
     protected ?string $heading = 'Vue d’ensemble';
+
+    protected function getColumns(): int
+    {
+        return 2;
+    }
 
     protected function getStats(): array
     {
@@ -32,16 +37,6 @@ class AdminOverviewStats extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-globe-alt')
                 ->color('success')
                 ->url(PropertyResource::getUrl('index', panel: 'admin')),
-            Stat::make('Visites en attente', PropertyViewingRequest::query()->where('status', 'pending')->count())
-                ->description('Demandes à traiter')
-                ->descriptionIcon('heroicon-m-calendar-days')
-                ->color('warning')
-                ->url(PropertyViewingRequestResource::getUrl('index', panel: 'admin')),
-            Stat::make('Financements en attente', FinancingApplication::query()->where('status', 'pending')->count())
-                ->description('Demandes à examiner')
-                ->descriptionIcon('heroicon-m-banknotes')
-                ->color('warning')
-                ->url(FinancingApplicationResource::getUrl('index', panel: 'admin')),
         ];
     }
 }
