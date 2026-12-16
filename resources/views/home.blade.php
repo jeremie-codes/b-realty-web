@@ -219,7 +219,7 @@
                     <p>{{ $t('Our team answers within 24 hours.', 'Notre équipe vous répond sous 24 h.') }}</p>
                 </div>
                 <a class="rh-btn"
-                    href="{{ route('financing.index') }}">{{ $t('Talk to our team', 'Parler à notre équipe') }}</a>
+                    href="{{ route('properties.index') }}">{{ $t('Browse properties', 'Parcourir les biens') }}</a>
             </section>
         </div>
     </div>

@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\EditAdminProfile;
+use App\Http\Middleware\SetFilamentLocale;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,8 +31,9 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
+            ->profile(EditAdminProfile::class)
             ->colors([
-                'primary' => "#d42322",
+                'primary' => "#fead41",
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -43,6 +46,7 @@ class AdminPanelProvider extends PanelProvider
                 FilamentInfoWidget::class,
             ])
             ->middleware([
+                SetFilamentLocale::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
@@ -53,10 +57,10 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            //->theme('dark')
-            ->brandLogo(asset('assets/images/logo.png'))
+            // ->theme('dark')
+            ->brandLogo(asset('assets/images/logo/icon-white.png'))
             ->brandLogoHeight('40px')
-            ->favicon(asset('assets/images/logo.png'))
+            ->favicon(asset('assets/images/logo/icon-white.png'))
             ->authMiddleware([
                 Authenticate::class,
             ]);
