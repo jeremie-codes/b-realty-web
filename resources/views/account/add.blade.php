@@ -178,6 +178,70 @@
         </div>
 
         <div class="widget-box-2">
+            <h5 class="title">{{ $english ? 'Construction and property details' : 'Construction et détails du bien' }}</h5>
+            <div class="box grid-2 gap-30">
+                <div class="box-fieldset">
+                    <label for="property_condition">{{ $english ? 'Condition' : 'État général' }}:</label>
+                    <input id="property_condition" name="property_condition" type="text" maxlength="100" class="form-control"
+                        value="{{ old('property_condition', $property?->property_condition) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="floors">{{ $english ? 'Floors' : 'Nombre d’étages' }}:</label>
+                    <input id="floors" name="floors" type="number" min="0" max="65535" class="form-control"
+                        value="{{ old('floors', $property?->floors) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="heating">{{ $english ? 'Heating' : 'Chauffage' }}:</label>
+                    <input id="heating" name="heating" type="text" maxlength="100" class="form-control"
+                        value="{{ old('heating', $property?->heating) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="air_conditioning">{{ $english ? 'Air conditioning' : 'Climatisation' }}:</label>
+                    <input id="air_conditioning" name="air_conditioning" type="text" maxlength="100" class="form-control"
+                        value="{{ old('air_conditioning', $property?->air_conditioning) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="flooring">{{ $english ? 'Flooring' : 'Type de sol' }}:</label>
+                    <input id="flooring" name="flooring" type="text" maxlength="100" class="form-control"
+                        value="{{ old('flooring', $property?->flooring) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="roof_type">{{ $english ? 'Roof' : 'Toiture' }}:</label>
+                    <input id="roof_type" name="roof_type" type="text" maxlength="100" class="form-control"
+                        value="{{ old('roof_type', $property?->roof_type) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="water_source">{{ $english ? 'Water source' : 'Source d’eau' }}:</label>
+                    <input id="water_source" name="water_source" type="text" maxlength="100" class="form-control"
+                        value="{{ old('water_source', $property?->water_source) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="hoa_fee">{{ $english ? 'Monthly HOA fee' : 'Charges mensuelles' }}:</label>
+                    <input id="hoa_fee" name="hoa_fee" type="number" min="0" step="0.01" class="form-control"
+                        value="{{ old('hoa_fee', $property?->hoa_fee) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="interior_details">{{ $english ? 'Interior details' : 'Détails intérieurs' }}:</label>
+                    <textarea id="interior_details" name="interior_details" class="textarea" maxlength="5000">{{ old('interior_details', $property?->interior_details) }}</textarea>
+                </div>
+                <div class="box-fieldset">
+                    <label for="exterior_details">{{ $english ? 'Exterior details' : 'Détails extérieurs' }}:</label>
+                    <textarea id="exterior_details" name="exterior_details" class="textarea" maxlength="5000">{{ old('exterior_details', $property?->exterior_details) }}</textarea>
+                </div>
+                <div class="box-fieldset">
+                    <label for="appliances">{{ $english ? 'Included appliances' : 'Appareils inclus' }}:</label>
+                    <input id="appliances" name="appliances" type="text" maxlength="1000" class="form-control"
+                        value="{{ old('appliances', implode(', ', $property?->appliances ?? [])) }}"
+                        placeholder="{{ $english ? 'Refrigerator, oven, washing machine' : 'Réfrigérateur, cuisinière, machine à laver' }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="ownership_clarity">{{ $english ? 'Ownership clarity' : 'Clarté de propriété' }}:</label>
+                    <textarea id="ownership_clarity" name="ownership_clarity" class="textarea" maxlength="5000">{{ old('ownership_clarity', $property?->ownership_clarity) }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="widget-box-2">
             <h5 class="title">{{ $english ? 'Property Features' : 'Caractéristiques du bien' }}</h5>
             <div class="box grid-3 gap-30">
                 @foreach([

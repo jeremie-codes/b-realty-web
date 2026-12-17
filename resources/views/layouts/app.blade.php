@@ -10,7 +10,7 @@
     @endif
 </head>
 
-<body class="rt-body">
+<body class="rt-body {{ request()->routeIs('home', 'properties.index', 'services.index', 'partners.index', 'financing.index') ? 'br-public-pages' : '' }}">
 
     @php
         $locale = app()->getLocale();

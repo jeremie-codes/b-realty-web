@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -17,7 +17,10 @@ class Property extends Model implements HasMedia
     protected $fillable = [
         'owner_id', 'agent_id', 'title', 'description', 'type', 'listing_type',
         'price', 'currency', 'address', 'city', 'neighborhood', 'latitude',
-        'longitude', 'title_status', 'verified', 'published',
+        'longitude', 'title_status', 'property_condition', 'floors', 'heating',
+        'air_conditioning', 'flooring', 'interior_details', 'roof_type',
+        'exterior_details', 'water_source', 'hoa_fee', 'appliances',
+        'ownership_clarity', 'verified', 'published',
     ];
 
     protected function casts(): array
@@ -26,6 +29,9 @@ class Property extends Model implements HasMedia
             'price' => 'decimal:2',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'hoa_fee' => 'decimal:2',
+            'appliances' => 'array',
+            'floors' => 'integer',
             'verified' => 'boolean',
             'published' => 'boolean',
         ];
@@ -54,6 +60,11 @@ class Property extends Model implements HasMedia
     public function viewingRequests(): HasMany
     {
         return $this->hasMany(PropertyViewingRequest::class);
+    }
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class);
     }
 
     public function registerMediaCollections(): void

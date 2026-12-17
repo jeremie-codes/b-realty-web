@@ -53,6 +53,7 @@ class AccountPropertyController extends Controller
         $images = $data['images'] ?? [];
         unset($data['features'], $data['images']);
         $features = $this->normalizeFeatures($features);
+        $data = $this->normalizePropertyDetails($data);
 
         DB::transaction(function () use ($request, $data, $features, $images): void {
             $property = $request->user()->assignedProperties()->create([
@@ -106,6 +107,7 @@ class AccountPropertyController extends Controller
         $images = $data['images'] ?? [];
         unset($data['features'], $data['images']);
         $features = $this->normalizeFeatures($features);
+        $data = $this->normalizePropertyDetails($data);
 
         DB::transaction(function () use ($property, $data, $features, $images): void {
             $property->update($data);
@@ -156,6 +158,18 @@ class AccountPropertyController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:100'],
             'neighborhood' => ['nullable', 'string', 'max:100'],
+            'property_condition' => ['nullable', 'string', 'max:100'],
+            'floors' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'heating' => ['nullable', 'string', 'max:100'],
+            'air_conditioning' => ['nullable', 'string', 'max:100'],
+            'flooring' => ['nullable', 'string', 'max:100'],
+            'interior_details' => ['nullable', 'string', 'max:5000'],
+            'roof_type' => ['nullable', 'string', 'max:100'],
+            'exterior_details' => ['nullable', 'string', 'max:5000'],
+            'water_source' => ['nullable', 'string', 'max:100'],
+            'hoa_fee' => ['nullable', 'numeric', 'min:0'],
+            'appliances' => ['nullable', 'string', 'max:1000'],
+            'ownership_clarity' => ['nullable', 'string', 'max:5000'],
             'features' => ['sometimes', 'array'],
             'features.bedrooms' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'features.bathrooms' => ['nullable', 'integer', 'min:0', 'max:65535'],
@@ -194,5 +208,17 @@ class AccountPropertyController extends Controller
         }
 
         return $features;
+    }
+
+    private function normalizePropertyDetails(array $data): array
+    {
+        if (isset($data['appliances'])) {
+            $data['appliances'] = array_values(array_filter(
+                array_map('trim', explode(',', $data['appliances'])),
+                fn (string $appliance): bool => $appliance !== ''
+            ));
+        }
+
+        return $data;
     }
 }

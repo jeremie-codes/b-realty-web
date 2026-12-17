@@ -1,6 +1,6 @@
 @extends('layouts::app')
 
-@section('title', app()->getLocale() === 'en' ? 'Financing request' : 'Demande de financement')
+@section('title', app()->getLocale() === 'en' ? 'Credit calculator' : 'Calculateur de crédit')
 
 @push('styles')
     <style>
@@ -293,39 +293,92 @@
                 style="background-image:url('{{ asset('assets/images/page-title/page-title-7.jpg') }}')"></div>
             <div class="rp-banner-veil"></div>
             <div class="financing-wrap">
-                <nav class="financing-crumbs" aria-label="{{ $t('Breadcrumb', 'Fil d’Ariane') }}">
-                    <a href="{{ route('home') }}">{{ $t('Home', 'Accueil') }}</a> /
-                    <span>{{ $t('Financing', 'Financement') }}</span>
-                </nav>
-                <h1>
-                    @if ($locale === 'en')
-                        Finance your <span>property project</span>
-                    @else
-                        Financez votre <span>projet immobilier</span>
-                    @endif
-                </h1>
-                <p>{{ $t('Tell us about your plans. Our team will review your request and contact you about the next steps.', 'Présentez-nous votre projet. Notre équipe étudiera votre demande et vous contactera pour discuter des prochaines étapes.') }}</p>
+                <h1>{{ $t('Credit Calculator', 'Calculateur de Crédit') }}</h1>
+                <p>{{ $t('Estimate your monthly payments and borrowing capacity', 'Estimez vos mensualités et votre capacité d’emprunt') }}</p>
             </div>
         </section>
 
         <div class="financing-wrap financing-content">
-            <section class="financing-steps" aria-label="{{ $t('How it works', 'Comment ça marche') }}">
-                <article class="financing-step">
-                    <span class="financing-step-number">01</span>
-                    <h2>{{ $t('Tell us about your project', 'Présentez votre projet') }}</h2>
-                    <p>{{ $t('Share the property and amount you are considering.', 'Indiquez le bien et le montant que vous envisagez.') }}</p>
-                </article>
-                <article class="financing-step">
-                    <span class="financing-step-number">02</span>
-                    <h2>{{ $t('We review your request', 'Nous étudions votre demande') }}</h2>
-                    <p>{{ $t('Our team reviews the information you provide.', 'Notre équipe examine les informations transmises.') }}</p>
-                </article>
-                <article class="financing-step">
-                    <span class="financing-step-number">03</span>
-                    <h2>{{ $t('We get back to you', 'Nous revenons vers vous') }}</h2>
-                    <p>{{ $t('We contact you to discuss the next steps.', 'Nous vous contactons pour discuter des prochaines étapes.') }}</p>
-                </article>
+            <section class="br-loan-simulator" data-loan-calculator>
+                <div class="br-loan-settings">
+                    <h2>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg>
+                        {{ $t('Loan settings', 'Paramètres du prêt') }}
+                    </h2>
+
+                    <label class="br-loan-control">
+                        <span class="br-loan-control-heading">
+                            <span>{{ $t('Property price', 'Prix du bien') }}</span>
+                            <output id="loan-price-output">$150,000</output>
+                        </span>
+                        <input id="loan-price" type="range" min="50000" max="1000000" step="5000" value="150000">
+                        <small id="loan-price-cdf">≈ 375,000,000 CDF</small>
+                    </label>
+
+                    <label class="br-loan-control">
+                        <span class="br-loan-control-heading">
+                            <span>{{ $t('Down payment', 'Apport personnel') }}</span>
+                            <output id="loan-down-output">20%</output>
+                        </span>
+                        <input id="loan-down" type="range" min="0" max="80" step="1" value="20">
+                        <small id="loan-down-amount">$30,000</small>
+                    </label>
+
+                    <label class="br-loan-control">
+                        <span class="br-loan-control-heading">
+                            <span>{{ $t('Interest rate', 'Taux d’intérêt') }}</span>
+                            <output id="loan-rate-output">8%</output>
+                        </span>
+                        <input id="loan-rate" type="range" min="1" max="20" step="0.1" value="8">
+                    </label>
+
+                    <label class="br-loan-control">
+                        <span class="br-loan-control-heading">
+                            <span>{{ $t('Term (years)', 'Durée (années)') }}</span>
+                            <output id="loan-years-output">20 {{ $t('years', 'ans') }}</output>
+                        </span>
+                        <input id="loan-years" type="range" min="5" max="30" step="1" value="20">
+                    </label>
+                </div>
+
+                <div class="br-loan-results">
+                    <section class="br-loan-payment">
+                        <p>{{ $t('Estimated monthly payment', 'Mensualité estimée') }}</p>
+                        <strong id="loan-monthly-output">$1,004</strong>
+                        <span id="loan-monthly-cdf">≈ 2,509,320 CDF / mois</span>
+                    </section>
+
+                    <dl class="br-loan-breakdown">
+                        <div>
+                            <dt>{{ $t('Loan amount', 'Montant emprunté') }}</dt>
+                            <dd id="loan-amount-output">$120,000</dd>
+                        </div>
+                        <div>
+                            <dt>{{ $t('Down payment', 'Apport personnel') }}</dt>
+                            <dd id="loan-down-result">$30,000</dd>
+                        </div>
+                        <div>
+                            <dt>{{ $t('Total interest', 'Total des intérêts') }}</dt>
+                            <dd id="loan-interest-output">$120,872</dd>
+                        </div>
+                        <div>
+                            <dt>{{ $t('Total cost', 'Coût total') }}</dt>
+                            <dd id="loan-total-output">$240,872</dd>
+                        </div>
+                    </dl>
+
+                    <a class="br-loan-apply" href="#financing-request">
+                        {{ $t('Apply for a loan', 'Faire une demande de prêt') }}
+                    </a>
+
+                    <aside class="br-loan-warning">
+                        <strong>{{ $t('⚠️ Disclaimer', '⚠️ Avertissement') }}</strong>
+                        <p>{{ $t('This simulation is indicative. Actual rates and terms may vary. Consult a financial advisor for a personalized estimate. Exchange rate: 1 USD ≈ 2,500 CDF.', 'Cette simulation est indicative. Les taux et conditions réels peuvent varier. Consultez un conseiller financier pour une estimation personnalisée. Taux de change: 1 USD ≈ 2 500 CDF.') }}</p>
+                    </aside>
+                </div>
             </section>
+
+            <div class="br-financing-request" id="financing-request">
 
             @if (session('status'))
                 <div class="financing-alert financing-alert-success" role="status">{{ session('status') }}</div>
@@ -427,6 +480,57 @@
                     <a class="financing-login" href="{{ route('login') }}">{{ $t('Sign in', 'Se connecter') }}</a>
                 </section>
             @endauth
+            </div>
         </div>
     </div>
+
+    <script>
+        (function() {
+            var calculator = document.querySelector('[data-loan-calculator]');
+            if (!calculator) return;
+
+            var price = calculator.querySelector('#loan-price');
+            var down = calculator.querySelector('#loan-down');
+            var rate = calculator.querySelector('#loan-rate');
+            var years = calculator.querySelector('#loan-years');
+            var locale = @json($locale);
+            var format = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'fr-FR', {
+                maximumFractionDigits: 0
+            });
+
+            function money(value) {
+                return '$' + format.format(Math.round(value));
+            }
+
+            function updateCalculator() {
+                var propertyPrice = Number(price.value);
+                var downPayment = propertyPrice * Number(down.value) / 100;
+                var amount = propertyPrice - downPayment;
+                var monthCount = Number(years.value) * 12;
+                var monthlyRate = Number(rate.value) / 100 / 12;
+                var monthlyPayment = monthlyRate === 0 || amount === 0
+                    ? amount / monthCount
+                    : amount * monthlyRate / (1 - Math.pow(1 + monthlyRate, -monthCount));
+                var interest = Math.max(0, monthlyPayment * monthCount - amount);
+
+                calculator.querySelector('#loan-price-output').textContent = money(propertyPrice);
+                calculator.querySelector('#loan-price-cdf').textContent = '≈ ' + format.format(propertyPrice * 2500) + ' CDF';
+                calculator.querySelector('#loan-down-output').textContent = down.value + '%';
+                calculator.querySelector('#loan-down-amount').textContent = money(downPayment);
+                calculator.querySelector('#loan-rate-output').textContent = rate.value + '%';
+                calculator.querySelector('#loan-years-output').textContent = years.value + (locale === 'en' ? ' years' : ' ans');
+                calculator.querySelector('#loan-monthly-output').textContent = money(monthlyPayment);
+                calculator.querySelector('#loan-monthly-cdf').textContent = '≈ ' + format.format(monthlyPayment * 2500) + ' CDF / mois';
+                calculator.querySelector('#loan-amount-output').textContent = money(amount);
+                calculator.querySelector('#loan-down-result').textContent = money(downPayment);
+                calculator.querySelector('#loan-interest-output').textContent = money(interest);
+                calculator.querySelector('#loan-total-output').textContent = money(amount + interest);
+            }
+
+            [price, down, rate, years].forEach(function(input) {
+                input.addEventListener('input', updateCalculator);
+            });
+            updateCalculator();
+        })();
+    </script>
 @endsection

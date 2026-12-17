@@ -4,21 +4,27 @@
 @section('content')
     @php($locale = app()->getLocale())
     @php($t = fn ($en, $fr) => $locale === 'en' ? $en : $fr)
+    @php($titleStatus = match ($property->title_status) {
+        'verified' => $t('Title verified', 'Titre vérifié'),
+        'pending_review', 'under_review' => $t('Title in review', 'Titre en cours'),
+        default => null,
+    })
     @php($images = $property->getMedia('images'))
     @php($place = collect([$property->address, $property->neighborhood, $property->city])->filter()->join(', '))
+    @php($hasCoordinates = $property->latitude !== null && $property->longitude !== null)
     @php($features = $property->features)
+    @php($equipments = collect($features?->equipements ?? [])->filter())
     @php($agent = $property->agent)
     @php($phone = $agent?->phone)
     @php($phoneDigits = preg_replace('/\D/', '', $phone ?? ''))
     @php($waText = rawurlencode($t('I am interested in this property: ', 'Je suis intéressé par le bien : ') . $property->title))
+    @php($formattedPrice = ($property->currency === 'USD' ? '$' : $property->currency) . ' ' . number_format((float) $property->price, 0, ',', ' '))
     @php($dash = '—')
 
-    <div class="rd" style="background: #f3f3f3; padding-bottom: 3rem;">
+    <div class="rd" style="background: #f8f7f4; padding-bottom: 3rem;">
         <div class="rd-wrap">
             <nav class="rd-crumbs" aria-label="{{ $t('Breadcrumb', 'Fil d’Ariane') }}">
-                <a href="{{ route('home') }}">{{ $t('Home', 'Accueil') }}</a> /
-                <a href="{{ route('properties.index') }}">{{ $t('Properties', 'Propriétés') }}</a> /
-                <span>{{ $property->title }}</span>
+                <a href="{{ route('properties.index') }}">← {{ $t('Back to properties', 'Retour aux propriétés') }}</a>
             </nav>
 
             <div class="rd-cols">
@@ -49,9 +55,15 @@
                     {{-- Titre, lieu, prix --}}
                     <div class="rd-head">
                         <div>
-                            @if ($property->verified)
-                                <span class="rd-ver">✓ {{ $t('Verified', 'Vérifié') }}</span>
-                            @endif
+                            <div class="rd-badges">
+                                <span class="rd-property-type">{{ __('ui.types.' . $property->type) }}</span>
+                                @if ($property->verified)
+                                    <span class="rd-ver">✓ {{ $t('Verified', 'Vérifié') }}</span>
+                                @endif
+                                @if ($titleStatus)
+                                    <span class="rd-ver">{{ $titleStatus }}</span>
+                                @endif
+                            </div>
                             <h1>{{ $property->title }}</h1>
                             @if ($place)
                                 <div class="rd-loc">
@@ -60,7 +72,6 @@
                                 </div>
                             @endif
                         </div>
-                        <div class="rd-price">{{ number_format((float) $property->price, 0, ',', ' ') }} {{ $property->currency }}@if ($property->listing_type === 'rent') <small>{{ __('ui.property.monthly') }}</small>@endif</div>
                     </div>
 
                     {{-- Caractéristiques --}}
@@ -88,95 +99,201 @@
                             <span>{{ __('ui.property.area') }}
                             </span>
                         </div>
-                        <div class="rd-tile">
-                            <strong>
-                                <svg  xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" >
-                                    <path d="M12.71 2.29a.996.996 0 0 0-1.41 0l-9.01 9c-.29.29-.37.72-.22 1.09s.52.62.92.62h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1c.4 0 .77-.24.92-.62.15-.37.07-.8-.22-1.09zM18 20H6v-9.59l6-6 6 6z"></path>
-                                </svg>
-                                {{ $property->type ? ucfirst($property->type) : $dash }}
-                            </strong>
-                            <span>{{ __('ui.detail.type') }}
-                            </span>
-                        </div>
                     </div>
 
                     {{-- Description --}}
                     @if ($property->description)
-                        <section class="rd-block">
+                        <section class="rd-block rd-description">
                             <h2>{{ __('ui.detail.description') }}</h2>
                             <p>{!! nl2br(e($property->description)) !!}</p>
                         </section>
                     @endif
 
-                    {{-- Aperçu --}}
-                    <section class="rd-block">
-                        <h2>{{ __('ui.detail.overview') }}</h2>
-                        <dl class="rd-facts">
-                            {{-- <div><dt>ID</dt><dd>{{ $property->id }}</dd></div> --}}
-                            <div>
-                                <dt>{{ __('ui.detail.type') }}</dt>
-                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
-                                    <svg  xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" >
-                                        <path d="M12.71 2.29a.996.996 0 0 0-1.41 0l-9.01 9c-.29.29-.37.72-.22 1.09s.52.62.92.62h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1c.4 0 .77-.24.92-.62.15-.37.07-.8-.22-1.09zM18 20H6v-9.59l6-6 6 6z"></path>
-                                    </svg>
-                                    {{ $property->type ? ucfirst($property->type) : $dash }}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>{{ $t('Bedrooms', 'Chambres') }}</dt>
-                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/></svg>
-                                    {{ $features?->bedrooms ?? $dash }}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>{{ $t('Bathrooms', 'Salles de bain') }}</dt>
-                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/></svg>
-                                    {{ $features?->bathrooms ?? $dash }}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>{{ __('ui.detail.size') }}</dt>
-                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-                                    {{ $features?->area ? $features->area . ' m²' : $dash }}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>{{ __('ui.detail.lot_size') }}</dt>
-                                <dd style="display: flex; align-items: center; column-gap: 0.5rem;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-                                    {{ $features?->lot_size ? $features->lot_size . ' m²' : $dash }}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>{{ __('ui.detail.year_built') }}</dt>
-                                <dd>
-                                    {{ $features?->year_built ?? $dash }}
-                                </dd>
-                            </div>
-                        </dl>
-                    </section>
+                    @if (filled($property->property_condition) || filled($property->floors) || ($features && ($features->year_built || $features->lot_size || $features->parking_spaces)))
+                        <section class="rd-block rd-feature-section">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg>
+                                {{ $t('Construction & Land', 'Construction & terrain') }}
+                            </h2>
+                            <dl class="rd-facts">
+                                @if (filled($property->property_condition))
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>{{ $t('Condition', 'État') }}</dt>
+                                        <dd>{{ $property->property_condition }}</dd>
+                                    </div>
+                                @endif
+                                @if ($features?->year_built)
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>{{ __('ui.detail.year_built') }}</dt>
+                                        <dd>{{ $features->year_built }}</dd>
+                                    </div>
+                                @endif
+                                @if (filled($property->floors))
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4v18M19 21V11l-7-4"/><path d="M8 9v.01M8 12v.01M8 15v.01M15 13v.01M15 17v.01"/></svg>{{ $t('Floors', 'Étages') }}</dt>
+                                        <dd>{{ $property->floors }}</dd>
+                                    </div>
+                                @endif
+                                @if ($features?->lot_size)
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>{{ __('ui.detail.lot_size') }}</dt>
+                                        <dd>{{ number_format((float) $features->lot_size, 0, ',', ' ') }} m²</dd>
+                                    </div>
+                                @endif
+                                @if ($features?->parking_spaces)
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l1-5-2-5H6l-2 5 1 5z"/><path d="M5 17v3M19 17v3M7 12h10M7 15h.01M17 15h.01"/></svg>{{ $t('Parking spaces', 'Places de parking') }}</dt>
+                                        <dd>{{ $features->parking_spaces }}</dd>
+                                    </div>
+                                @endif
+                            </dl>
+                        </section>
+                    @endif
+
+                    @if (filled($property->heating) || filled($property->air_conditioning) || filled($property->flooring) || filled($property->interior_details))
+                        <section class="rd-block rd-feature-section">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v9H3zM5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M7 20v2M17 20v2"/></svg>
+                                {{ $t('Interior', 'Intérieur') }}
+                            </h2>
+                            <dl class="rd-facts">
+                                @if (filled($property->heating))
+                                    <div><dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14a4 4 0 1 0 8 0c0-2-4-5-4-9-2 3-4 6-4 9z"/><path d="M12 22v-2"/></svg>{{ $t('Heating', 'Chauffage') }}</dt><dd>{{ $property->heating }}</dd></div>
+                                @endif
+                                @if (filled($property->air_conditioning))
+                                    <div><dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M4 17 20 7M8 3l4 4 4-4M8 21l4-4 4 4"/></svg>{{ $t('Air conditioning', 'Climatisation') }}</dt><dd>{{ $property->air_conditioning }}</dd></div>
+                                @endif
+                                @if (filled($property->flooring))
+                                    <div><dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/></svg>{{ $t('Flooring', 'Sol') }}</dt><dd>{{ $property->flooring }}</dd></div>
+                                @endif
+                            </dl>
+                            @if (filled($property->interior_details))
+                                <p class="rd-feature-description">{{ $property->interior_details }}</p>
+                            @endif
+                        </section>
+                    @endif
+
+                    @if (filled($property->roof_type) || filled($property->exterior_details))
+                        <section class="rd-block rd-feature-section">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>
+                                {{ $t('Exterior', 'Extérieur') }}
+                            </h2>
+                            @if (filled($property->roof_type))
+                                <dl class="rd-facts">
+                                    <div><dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9"/></svg>{{ $t('Roof', 'Toiture') }}</dt><dd>{{ $property->roof_type }}</dd></div>
+                                </dl>
+                            @endif
+                            @if (filled($property->exterior_details))
+                                <p class="rd-feature-description">{{ $property->exterior_details }}</p>
+                            @endif
+                        </section>
+                    @endif
+
+                    @if (filled($property->water_source) || filled($property->hoa_fee))
+                        <section class="rd-block rd-feature-section">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-4.5 7-11a7 7 0 0 0-14 0c0 6.5 7 11 7 11z"/><path d="M9 11a3 3 0 0 0 6 0"/></svg>
+                                {{ $t('Services & Utilities', 'Services & utilités') }}
+                            </h2>
+                            <dl class="rd-facts">
+                                @if (filled($property->water_source))
+                                    <div><dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-4-7-13-7-13S5 11 5 15a7 7 0 0 0 7 7z"/></svg>{{ $t('Water source', 'Source d’eau') }}</dt><dd>{{ $property->water_source }}</dd></div>
+                                @endif
+                                @if (filled($property->hoa_fee))
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8h-5a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H8M12 6v12"/></svg>{{ $t('HOA fee', 'Charges copropriété') }}</dt>
+                                        <dd>{{ $property->currency === 'USD' ? '$' : $property->currency }}{{ number_format((float) $property->hoa_fee, 0, ',', ' ') }}/{{ $t('mo', 'mois') }}</dd>
+                                    </div>
+                                @endif
+                            </dl>
+                        </section>
+                    @endif
+
+                    @if ($equipments->isNotEmpty())
+                        <section class="rd-block rd-feature-section">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                                {{ $t('Equipment', 'Équipements') }}
+                            </h2>
+                            <ul class="rd-equipment-list">
+                                @foreach ($equipments as $equipment)
+                                    <li><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>{{ $equipment }}</li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
+
+                    @if (is_array($property->appliances) && count($property->appliances))
+                        <section class="rd-block rd-feature-section">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 8h14M9 5h.01M9 12h.01M9 16h.01"/></svg>
+                                {{ $t('Included appliances', 'Appareils inclus') }}
+                            </h2>
+                            <ul class="rd-equipment-list">
+                                @foreach ($property->appliances as $appliance)
+                                    <li><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 8h14M9 5h.01"/></svg>{{ $appliance }}</li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
 
                     {{-- Carte --}}
                     @if ($place)
-                        <section class="rd-block">
-                            <h2>{{ $t('Location', 'Localisation') }}</h2>
-                            <iframe class="rd-map" title="{{ $t('Map', 'Carte') }}" height="360" loading="lazy" allowfullscreen
+                        <section class="rd-block rd-location-section">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                {{ $t('Location', 'Localisation') }}
+                            </h2>
+                            <p>{{ $place }}</p>
+                            <iframe class="rd-map" style="border: 1px solid rgb(195, 195, 195);" title="{{ $t('Map', 'Carte') }}" height="360" loading="lazy" allowfullscreen
                                 referrerpolicy="no-referrer-when-downgrade"
-                                src="https://www.google.com/maps?q={{ urlencode($place) }}&output=embed"></iframe>
+                                src="https://www.google.com/maps?q={{ urlencode($hasCoordinates ? $property->latitude . ',' . $property->longitude : $place) }}&output=embed"></iframe>
+                            @if ($hasCoordinates)
+                                <a class="rd-directions" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($property->latitude . ',' . $property->longitude) }}" target="_blank" rel="noopener">
+                                    {{ $t('Get directions', 'Itinéraire Google Maps') }}
+                                </a>
+                            @endif
+                        </section>
+                    @endif
+
+                    @if ($titleStatus || $property->verified || filled($property->ownership_clarity))
+                        <section class="rd-block rd-feature-section rd-documents">
+                            <h2>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+                                {{ $t('Document status', 'Statut des documents') }}
+                            </h2>
+                            <dl class="rd-facts">
+                                @if ($titleStatus)
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>{{ $t('Title status', 'Statut du titre') }}</dt>
+                                        <dd>{{ $titleStatus }}</dd>
+                                    </div>
+                                @endif
+                                @if ($property->verified)
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>{{ $t('Property verification', 'Vérification du bien') }}</dt>
+                                        <dd>{{ $t('Verified', 'Vérifié') }}</dd>
+                                    </div>
+                                @endif
+                                @if (filled($property->ownership_clarity))
+                                    <div>
+                                        <dt><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>{{ $t('Ownership clarity', 'Clarté de propriété') }}</dt>
+                                        <dd>{{ $property->ownership_clarity }}</dd>
+                                    </div>
+                                @endif
+                            </dl>
                         </section>
                     @endif
                 </div>
 
-                {{-- Bloc agent --}}
+                {{-- Contact et demandes --}}
                 <aside class="rd-side">
                     <div class="rd-card">
                         <div class="rd-label">{{ $t('Price', 'Prix') }}</div>
-                        <div class="rd-side-price">{{ number_format((float) $property->price, 0, ',', ' ') }} {{ $property->currency }}@if ($property->listing_type === 'rent') <small>{{ __('ui.property.monthly') }}</small>@endif</div>
+                        <div class="rd-side-price">{{ $formattedPrice }}@if ($property->listing_type === 'rent') <small>{{ __('ui.property.monthly') }}</small>@endif</div>
                         <hr>
-                        <h2 class="rd-side-title">{{ __('ui.detail.contact_agent') }}</h2>
+                        <div class="rd-side-label">{{ $t('Agent', 'Agent') }}</div>
 
                         @if ($agent)
                             <div class="rd-agent">
@@ -187,20 +304,12 @@
                                     @if ($agent->email)<span>{{ $agent->email }}</span>@endif
                                 </div>
                             </div>
-                            <div class="rd-contact">
-                                @if ($phoneDigits)
-                                    <a class="rd-btn rd-wa" href="https://wa.me/{{ $phoneDigits }}?text={{ $waText }}" target="_blank" rel="noopener">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/></svg>
-                                        WhatsApp
-                                    </a>
-                                @endif
-                                @if ($agent->email)
-                                    <a class="rd-btn rd-mail" href="mailto:{{ $agent->email }}?subject={{ rawurlencode($property->title) }}">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-                                        {{ $t('Email', 'E-mail') }}
-                                    </a>
-                                @endif
-                            </div>
+                            @if ($phoneDigits)
+                                <a class="rd-btn rd-wa" href="https://wa.me/{{ $phoneDigits }}?text={{ $waText }}" target="_blank" rel="noopener">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/></svg>
+                                    {{ $t('Contact via WhatsApp', 'Contacter via WhatsApp') }}
+                                </a>
+                            @endif
                             @if ($phone)
                                 <a class="rd-btn rd-call" href="tel:{{ $phone }}">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
@@ -211,6 +320,20 @@
                             <p class="rd-noagent">{{ $t('No agent assigned yet.', 'Aucun agent assigné pour le moment.') }}</p>
                         @endif
 
+                        <a class="rd-btn rd-loan" href="{{ route('financing.index', ['property_id' => $property->id]) }}">
+                            {{ $t('Request financing for this property', 'Demander un financement pour ce bien') }}
+                        </a>
+                        <a class="rd-btn rd-message-link" href="#rd-contact-form">
+                            {{ $t('Send a message', 'Envoyer un message') }}
+                        </a>
+
+                        @if (session('status'))
+                            <p class="rd-status" role="status">{{ session('status') }}</p>
+                        @endif
+                    </div>
+
+                    <section class="rd-card rd-side-card">
+                        <h2 class="rd-side-title">{{ $t('Book a viewing', 'Réserver une visite') }}</h2>
                         @if (auth()->check() && auth()->user()->role === 'client')
                             <details class="rd-viewing" @if ($errors->has('preferred_at') || $errors->has('message') || $errors->has('viewing_request')) open @endif>
                                 <summary class="rd-btn rd-viewing-toggle">
@@ -242,19 +365,47 @@
                             <a class="rd-btn rd-viewing-toggle" href="{{ route('login') }}">
                                 {{ $t('Request a viewing', 'Demander une visite') }}
                             </a>
+                        @else
+                            <p class="rd-note">{{ $t('Sign in with a client account to request a viewing.', 'Connectez-vous avec un compte client pour demander une visite.') }}</p>
                         @endif
+                    </section>
 
-                        @if (session('status'))
-                            <p class="rd-status" role="status">{{ session('status') }}</p>
-                        @endif
+                    <section class="rd-card rd-side-card" id="rd-contact-form">
+                        <h2 class="rd-side-title">{{ $t('Request information', 'Demander des informations') }}</h2>
+                        <form class="rd-inquiry-form" method="POST" action="{{ route('properties.contacts.store', $property) }}">
+                            @csrf
+                            <label for="contact_name">{{ $t('Full name', 'Nom complet') }}</label>
+                            <input id="contact_name" name="contact_name" type="text" maxlength="150" autocomplete="name"
+                                value="{{ old('contact_name') }}" placeholder="{{ $t('Your full name', 'Votre nom complet') }}" required>
+                            @error('contact_name')
+                                <span class="rd-form-error">{{ $message }}</span>
+                            @enderror
 
-                        <hr>
-                        <a class="rd-btn rd-loan" href="{{ route('financing.index', ['property_id' => $property->id]) }}">
-                            {{-- <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg> --}}
-                            {{ $t('Request financing for this property', 'Demander un financement pour ce bien') }}
-                        </a>
-                        <p class="rd-note">{{ $t('The financing request will be linked to this property.', 'La demande de financement sera liée à ce bien.') }}</p>
-                    </div>
+                            <label for="contact_email">{{ $t('Email', 'E-mail') }}</label>
+                            <input id="contact_email" name="contact_email" type="email" maxlength="190" autocomplete="email"
+                                value="{{ old('contact_email') }}" placeholder="{{ $t('you@example.com', 'vous@exemple.com') }}" required>
+                            @error('contact_email')
+                                <span class="rd-form-error">{{ $message }}</span>
+                            @enderror
+
+                            <label for="contact_phone">{{ $t('Phone', 'Téléphone') }}</label>
+                            <input id="contact_phone" name="contact_phone" type="tel" maxlength="30" autocomplete="tel"
+                                value="{{ old('contact_phone') }}" placeholder="+243..." required>
+                            @error('contact_phone')
+                                <span class="rd-form-error">{{ $message }}</span>
+                            @enderror
+
+                            <label for="contact_message">{{ $t('Message', 'Message') }}</label>
+                            <textarea id="contact_message" name="contact_message" rows="4" maxlength="3000"
+                                placeholder="{{ $t('Hello, I am interested in this property...', 'Bonjour, je suis intéressé(e) par ce bien...') }}" required>{{ old('contact_message') }}</textarea>
+                            @error('contact_message')
+                                <span class="rd-form-error">{{ $message }}</span>
+                            @enderror
+                            <button class="rd-btn rd-inquiry-submit" type="submit">
+                                {{ $t('Send request', 'Envoyer la demande') }}
+                            </button>
+                        </form>
+                    </section>
                 </aside>
             </div>
         </div>

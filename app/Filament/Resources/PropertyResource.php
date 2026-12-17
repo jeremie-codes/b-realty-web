@@ -12,6 +12,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -79,6 +80,22 @@ class PropertyResource extends Resource
                         ->default('USD')
                         ->required()
                         ->native(false),
+                ]),
+            Section::make('Détails complémentaires')
+                ->columns(2)
+                ->schema([
+                    TextInput::make('property_condition')->label('État général')->maxLength(100),
+                    TextInput::make('floors')->label('Nombre d’étages')->numeric()->minValue(0)->maxValue(65535),
+                    TextInput::make('heating')->label('Chauffage')->maxLength(100),
+                    TextInput::make('air_conditioning')->label('Climatisation')->maxLength(100),
+                    TextInput::make('flooring')->label('Type de sol')->maxLength(100),
+                    TextInput::make('roof_type')->label('Type de toiture')->maxLength(100),
+                    TextInput::make('water_source')->label('Source d’eau')->maxLength(100),
+                    TextInput::make('hoa_fee')->label('Charges mensuelles')->numeric()->minValue(0),
+                    Textarea::make('interior_details')->label('Détails intérieurs')->rows(3)->columnSpanFull(),
+                    Textarea::make('exterior_details')->label('Détails extérieurs')->rows(3)->columnSpanFull(),
+                    TagsInput::make('appliances')->label('Appareils inclus')->columnSpanFull(),
+                    Textarea::make('ownership_clarity')->label('Clarté de propriété')->rows(3)->columnSpanFull(),
                 ]),
             Section::make('Localisation')
                 ->columns(2)

@@ -7,7 +7,7 @@
   width: 100%;
   background: #F6F6F6;
   border-bottom: 1px solid #D6D6D6;
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   color: #1E1E1E
 }
 
@@ -37,10 +37,46 @@
   gap: 24px
 }
 
-.rh-logo img {
-  display: block;
-  height: 44px;
-  width: auto
+.rh-logo {
+  align-items: center;
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  text-decoration: none
+}
+
+.rh-logo-mark {
+  align-items: center;
+  background: #176f50;
+  border-radius: 25px;
+  color: #fff;
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  width: 32px
+}
+
+.rh-logo-mark svg {
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.15;
+  width: 20px
+}
+
+.rh-logo-word {
+  display: inline-flex;
+  font: bold 19px/1 'Playfair Display', Georgia, serif;
+  letter-spacing: -.035em;
+  white-space: nowrap
+}
+
+.rh-logo-prefix {
+  color: #20251f
+}
+
+.rh-logo-accent {
+  color: #d7a645
 }
 
 /* Menu */
@@ -52,7 +88,7 @@
 
 .rh-nav {
   display: flex;
-  gap: 32px;
+  gap: 4px;
   list-style: none;
   margin: 0;
   padding: 0
@@ -61,16 +97,19 @@
 .rh-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
+  padding: 0 14px;
   color: #1E1E1E;
-  font: 600 14px/1.2 Montserrat, sans-serif;
+  font: 600 14px/1.2 'DM Sans', sans-serif;
   text-decoration: none;
-  border-bottom: 2px solid transparent
+  border-radius: 10px;
+  transition: background-color .18s ease, color .18s ease
 }
 
 .rh-nav a:hover,
 .rh-nav .current a {
-  border-bottom-color: #F47B0B
+  background: #15764f;
+  color: #fff
 }
 
 /* Droite */
@@ -91,7 +130,7 @@
   border-radius: 99px;
   color: #1E1E1E;
   cursor: pointer;
-  font: 600 13px Montserrat, sans-serif
+  font: 600 13px 'DM Sans', sans-serif
 }
 
 .rh-lang {
@@ -120,7 +159,7 @@
   border-radius: 50%;
   background: linear-gradient(135deg, #F47B0B, #FFB347);
   color: #1E1E1E;
-  font: 700 14px Montserrat, sans-serif;
+  font: 700 14px 'DM Sans', sans-serif;
   flex: 0 0 34px
 }
 
@@ -131,10 +170,14 @@
   min-height: 48px;
   padding: 0 24px;
   border-radius: 99px;
-  background: linear-gradient(135deg, #1E1E1E, #4A4A4A);
+  background: #15764f;
   color: #fff;
-  font: 600 14px Montserrat, sans-serif;
+  font: 600 14px 'DM Sans', sans-serif;
   text-decoration: none
+}
+
+.rh-login:hover {
+  background: #116744
 }
 
 /* Menus déroulants */
@@ -172,7 +215,7 @@
   border: 0;
   background: none;
   border-radius: 10px;
-  font: 600 13px Montserrat, sans-serif;
+  font: 600 13px 'DM Sans', sans-serif;
   color: #1E1E1E;
   text-decoration: none;
   text-align: left;
@@ -219,14 +262,24 @@
   align-items: center;
   min-height: 48px;
   color: #1E1E1E;
-  font: 600 15px Montserrat, sans-serif;
+  font: 600 15px 'DM Sans', sans-serif;
   text-decoration: none;
   border-left: 3px solid transparent;
   padding-left: 12px
 }
 
 .rh-mobile a.current {
-  border-left-color: #F47B0B
+  background: #15764f;
+  border-left-color: #15764f;
+  border-radius: 10px;
+  color: #fff
+}
+
+.rh-mobile a:hover {
+  background: #15764f;
+  border-left-color: #15764f;
+  border-radius: 10px;
+  color: #fff
 }
 
 .rh-mobile-account {
@@ -242,7 +295,7 @@
   min-height: 48px;
   padding: 4px 12px;
   color: #555;
-  font: 600 13px Montserrat, sans-serif
+  font: 600 13px 'DM Sans', sans-serif
 }
 
 .rh-mobile-account-avatar {
@@ -269,7 +322,7 @@
   border: 0;
   background: transparent;
   color: #8c2520;
-  font: 600 14px Montserrat, sans-serif;
+  font: 600 14px 'DM Sans', sans-serif;
   cursor: pointer
 }
 

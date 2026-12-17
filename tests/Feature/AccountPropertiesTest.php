@@ -58,6 +58,18 @@ class AccountPropertiesTest extends TestCase
             'price' => 125000,
             'currency' => 'USD',
             'city' => 'Kinshasa',
+            'property_condition' => 'Excellent',
+            'floors' => 2,
+            'heating' => 'Central',
+            'air_conditioning' => 'Split AC',
+            'flooring' => 'Marble',
+            'interior_details' => 'Fully equipped kitchen.',
+            'roof_type' => 'Concrete slab',
+            'exterior_details' => 'Fenced garden.',
+            'water_source' => 'Mixed',
+            'hoa_fee' => 150,
+            'appliances' => 'Refrigerator, Oven',
+            'ownership_clarity' => 'Title registered at the land registry.',
             'features' => [
                 'bedrooms' => 3,
                 'bathrooms' => 2,
@@ -71,6 +83,10 @@ class AccountPropertiesTest extends TestCase
         $this->assertSame($agent->id, $newProperty->owner_id);
         $this->assertFalse($newProperty->published);
         $this->assertSame(['Garden', 'Security'], $newProperty->features->equipements);
+        $this->assertSame('Excellent', $newProperty->property_condition);
+        $this->assertSame(2, $newProperty->floors);
+        $this->assertSame(['Refrigerator', 'Oven'], $newProperty->appliances);
+        $this->assertSame('Title registered at the land registry.', $newProperty->ownership_clarity);
 
         $this->get(route('account.properties.edit', ['locale' => 'en', 'property' => $newProperty]))
             ->assertOk()

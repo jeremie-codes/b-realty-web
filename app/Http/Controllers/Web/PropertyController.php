@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Contact;
 use App\Models\Property;
 use App\Models\PropertyViewingRequest;
 use Illuminate\Contracts\View\View;
@@ -26,7 +27,7 @@ class PropertyController extends Controller
         ]);
 
         $query = Property::where('published', true)
-            ->with(['features', 'media'])
+            ->with(['features', 'media', 'agent'])
             ->when(auth()->check(), fn ($query) => $query->withExists([
                 'favorites as is_favorite' => fn ($favorites) => $favorites->where('user_id', auth()->id()),
             ]));
@@ -100,5 +101,28 @@ class PropertyController extends Controller
         ]);
 
         return back()->with('status', __('messages.viewing_request_sent'));
+    }
+
+    public function requestInformation(Request $request, string $locale, Property $property): RedirectResponse
+    {
+        abort_unless($property->published, 404);
+
+        $data = $request->validate([
+            'contact_name' => ['required', 'string', 'max:150'],
+            'contact_email' => ['required', 'email', 'max:190'],
+            'contact_phone' => ['required', 'string', 'max:30'],
+            'contact_message' => ['required', 'string', 'max:3000'],
+        ]);
+
+        Contact::create([
+            'name' => $data['contact_name'],
+            'email' => $data['contact_email'],
+            'phone' => $data['contact_phone'],
+            'message' => $data['contact_message'],
+            'property_id' => $property->id,
+            'status' => 'pending',
+        ]);
+
+        return back()->with('status', __('messages.contact_request_sent'));
     }
 }

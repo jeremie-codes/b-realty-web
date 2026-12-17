@@ -22,6 +22,8 @@ Route::prefix('{locale}')
         Route::post('/logout', [WebAuthController::class, 'logout'])->middleware('auth')->name('logout');
         Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
         Route::get('/properties/{property}', [PropertyController::class, 'show'])->name('properties.show');
+        Route::post('/properties/{property}/contacts', [PropertyController::class, 'requestInformation'])
+            ->name('properties.contacts.store');
         Route::post('/properties/{property}/viewing-requests', [PropertyController::class, 'requestViewing'])
             ->middleware('auth')->name('properties.viewing-requests.store');
         Route::get('/partners', [PartnerController::class, 'index'])->name('partners.index');

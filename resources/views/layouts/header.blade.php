@@ -1,7 +1,15 @@
 <header class="rh-header" id="rhHeader">
     <div class="rh-in">
-        <a class="rh-logo" href="{{ route('home') }}">
-            <img src="{{ asset('assets/images/logo/icon.png') }}" alt="B-Realty" width="166" height="48">
+        <a class="rh-logo" href="{{ route('home') }}" aria-label="B-Realty">
+            <span class="rh-logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="7.5"/>
+                    <path d="M4.8 9h14.4M4.8 15h14.4M12 4.5c2.2 2 3.2 4.5 3.2 7.5s-1 5.5-3.2 7.5c-2.2-2-3.2-4.5-3.2-7.5s1-5.5 3.2-7.5Z"/>
+                </svg>
+            </span>
+            <span class="rh-logo-word" aria-hidden="true">
+                <span class="rh-logo-prefix">B-</span><span class="rh-logo-accent">Realty</span>
+            </span>
         </a>
 
         <nav class="rh-menu" aria-label="{{ __('ui.nav.home') }}">
