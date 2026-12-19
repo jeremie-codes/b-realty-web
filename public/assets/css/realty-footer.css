@@ -36,10 +36,42 @@
   gap: 48px
 }
 
-.rf-brand img {
-  display: block;
-  height: 44px;
-  width: auto
+.rf-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #f4f3eb;
+  text-decoration: none
+}
+
+.rf-brand-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: #e4a126;
+  color: #14201b
+}
+
+.rf-brand-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8
+}
+
+.rf-brand-wordmark {
+  color: #f4f3eb;
+  font: 700 20px/1 'Playfair Display', Georgia, serif
+}
+
+.rf-brand-wordmark span {
+  color: #e4a126
 }
 
 .rf-brand p {

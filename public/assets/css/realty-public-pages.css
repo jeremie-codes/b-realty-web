@@ -152,9 +152,9 @@ body.br-public-pages {
 
 .br-home-hero h1 {
   color: #fff;
-  font-size: clamp(44px, 5.2vw, 68px);
+  font-size: clamp(32px, 5.2vw, 54px);
   font-weight: 600;
-  letter-spacing: -.035em;
+  letter-spacing: 2.4px;
   line-height: 1.08;
   margin: 0;
   max-width: 740px;
@@ -225,7 +225,7 @@ body.br-public-pages {
   border: 1px solid var(--br-border);
   border-radius: 14px;
   min-height: 170px;
-  padding: 24px;
+  padding: 10px 24px;
 }
 
 .br-benefit-icon {

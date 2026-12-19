@@ -24,6 +24,7 @@ class PropertyController extends Controller
             'bedrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
             'bathrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
             'sort' => ['sometimes', 'nullable', 'in:newest,oldest,price_asc,price_desc'],
+            'view' => ['sometimes', 'nullable', 'in:grid,map'],
         ]);
 
         $query = Property::where('published', true)
@@ -58,10 +59,13 @@ class PropertyController extends Controller
             default => $query->latest(),
         };
 
+        $mapProperties = (clone $query)
+            ->withoutEagerLoads()
+            ->get(['id', 'title', 'price', 'currency', 'latitude', 'longitude', 'neighborhood', 'city']);
         $properties = $query->paginate(12)->withQueryString();
         $propertyTypes = Property::where('published', true)->distinct()->orderBy('type')->pluck('type');
 
-        return view('properties.index', compact('properties', 'propertyTypes'));
+        return view('properties.index', compact('properties', 'propertyTypes', 'mapProperties'));
     }
     public function show(string $locale, Property $property): View
     {

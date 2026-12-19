@@ -48,6 +48,50 @@
   position: relative
 }
 
+.rp-view-switch {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .12)
+}
+
+.rp-view-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, .82);
+  font: 600 12px Montserrat, sans-serif;
+  cursor: pointer
+}
+
+.rp-view-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8
+}
+
+.rp-view-button.is-on {
+  background: #fff;
+  color: #23644d
+}
+
+.rp-view-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px
+}
+
 .rp-crumbs {
   font-size: 13px;
   color: #2E2E2E;
@@ -182,6 +226,75 @@
   color: #4A4A4A
 }
 
+.rp-map-panel[hidden],
+.rp-grid[hidden] {
+  display: none
+}
+
+.rp-map-note {
+  margin: 0 0 12px;
+  color: #68746d;
+  font-size: 13px
+}
+
+.rp-map-error {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: #fff1f0;
+  color: #9c2c24;
+  font-size: 13px
+}
+
+.rp-map-error[hidden] {
+  display: none
+}
+
+.rp-map {
+  height: min(68vh, 720px);
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid #e8e5de;
+  border-radius: 14px;
+  background: #e8ece8;
+  z-index: 0
+}
+
+.rp-map-marker {
+  border: 0
+}
+
+.rp-map-marker span {
+  display: inline-block;
+  padding: 5px 9px;
+  transform: translate(-50%, -100%);
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: #23644d;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  color: #fff;
+  font: 700 12px 'DM Sans', sans-serif;
+  white-space: nowrap
+}
+
+.rp-map-popup {
+  display: grid;
+  gap: 6px;
+  font-family: Montserrat, sans-serif
+}
+
+.rp-map-popup p {
+  margin: 0;
+  color: #68746d;
+  font-size: 12px
+}
+
+.rp-map-popup a {
+  color: #23644d;
+  font-size: 12px;
+  font-weight: 700
+}
+
 /* Pagination */
 .rp-pages {
   display: flex;
@@ -223,5 +336,16 @@
   .rp-sort {
     width: 100%;
     justify-content: space-between
+  }
+
+  .rp-view-button {
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 9px
+  }
+
+  .rp-map {
+    height: 60vh;
+    min-height: 360px
   }
 }

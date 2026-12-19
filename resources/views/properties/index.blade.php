@@ -6,6 +6,25 @@
     @php($locale = app()->getLocale())
     @php($t = fn ($en, $fr) => $locale === 'en' ? $en : $fr)
     @php($paginator = $properties->withQueryString())
+    @php($initialView = request('view') === 'map' ? 'map' : 'grid')
+    @php($mapListings = $mapProperties->filter(fn ($property) => is_numeric($property->latitude)
+        && is_numeric($property->longitude)
+        && (float) $property->latitude >= -90 && (float) $property->latitude <= 90
+        && (float) $property->longitude >= -180 && (float) $property->longitude <= 180)
+        ->map(fn ($property) => [
+            'title' => $property->title,
+            'price' => (float) $property->price,
+            'currency' => $property->currency,
+            'location' => collect([$property->neighborhood, $property->city])->filter()->join(', '),
+            'latitude' => (float) $property->latitude,
+            'longitude' => (float) $property->longitude,
+            'url' => route('properties.show', $property),
+        ])->values())
+    @php($unlocatedCount = $mapProperties->count() - $mapListings->count())
+
+    @push('styles')
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    @endpush
 
     <div class="rp br-properties">
         <section class="rp-banner">
@@ -14,12 +33,26 @@
                     <h1>{{ $t('Properties', 'Propriétés') }}</h1>
                     <p>{{ $paginator->total() }} {{ $t('properties available', 'biens disponibles') }}</p>
                 </div>
-                <span class="rp-banner-mark" aria-hidden="true">⌂</span>
+                <div class="rp-view-switch" role="group" aria-label="{{ $t('Property view', 'Affichage des biens') }}">
+                    <button class="rp-view-button {{ $initialView === 'grid' ? 'is-on' : '' }}" type="button"
+                        data-rp-view="grid" aria-label="{{ $t('Grid view', 'Vue en grille') }}"
+                        aria-pressed="{{ $initialView === 'grid' ? 'true' : 'false' }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>{{ $t('Grid', 'Grille') }}</span>
+                    </button>
+                    <button class="rp-view-button {{ $initialView === 'map' ? 'is-on' : '' }}" type="button"
+                        data-rp-view="map" aria-label="{{ $t('Map view', 'Vue carte') }}"
+                        aria-pressed="{{ $initialView === 'map' ? 'true' : 'false' }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg>
+                        <span>{{ $t('Map', 'Carte') }}</span>
+                    </button>
+                </div>
             </div>
         </section>
 
         <div class="rp-wrap">
             <form class="rp-filters" id="rp-filters" method="GET" action="{{ route('properties.index') }}">
+                <input type="hidden" name="view" value="{{ $initialView }}" id="rp-view-input">
                 <div class="rp-filter-main">
                     <label class="rp-search-field">
                         <span class="sr-only">{{ $t('Search properties', 'Rechercher des biens') }}</span>
@@ -106,7 +139,7 @@
                 <p>{{ $paginator->total() }} {{ $t('properties available', 'biens disponibles') }}</p>
             </div>
 
-            <div class="rp-grid">
+            <div class="rp-grid" id="rp-grid" @if ($initialView === 'map') hidden @endif>
                 @forelse ($paginator as $property)
                     @include('properties._card', ['property' => $property, 'locale' => $locale])
                 @empty
@@ -116,7 +149,21 @@
                 @endforelse
             </div>
 
-            @if ($paginator->hasPages())
+            <section class="rp-map-panel" id="rp-map-panel" aria-label="{{ $t('Properties map', 'Carte des biens') }}"
+                @if ($initialView !== 'map') hidden @endif>
+                <p class="rp-map-note" aria-live="polite">
+                    {{ $mapListings->count() }} {{ $t('properties shown on the map', 'biens affichés sur la carte') }}
+                    @if ($unlocatedCount > 0)
+                        · {{ $unlocatedCount }} {{ $t('without location data', 'sans coordonnées') }}
+                    @endif
+                </p>
+                <div class="rp-map-error" id="rp-map-error" role="alert" hidden>
+                    {{ $t('The map could not be loaded. Please try again.', 'La carte n’a pas pu être chargée. Veuillez réessayer.') }}
+                </div>
+                <div class="rp-map" id="rp-map" role="region" aria-label="{{ $t('Interactive properties map', 'Carte interactive des biens') }}"></div>
+            </section>
+
+            @if ($initialView === 'grid' && $paginator->hasPages())
                 @php($current = $paginator->currentPage())
                 @php($last = $paginator->lastPage())
                 <nav class="rp-pages" aria-label="{{ $t('Pagination', 'Pagination') }}">
@@ -145,4 +192,119 @@
             @endif
         </div>
     </div>
+
+    <script>
+        (() => {
+            const listings = {{ \Illuminate\Support\Js::from($mapListings) }};
+            const locale = {{ \Illuminate\Support\Js::from($locale) }};
+            const viewInput = document.getElementById('rp-view-input');
+            const grid = document.getElementById('rp-grid');
+            const mapPanel = document.getElementById('rp-map-panel');
+            const mapError = document.getElementById('rp-map-error');
+            let map;
+            let leafletPromise;
+
+            function loadLeaflet() {
+                if (window.L) return Promise.resolve(window.L);
+                if (!leafletPromise) {
+                    leafletPromise = new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+                        script.onload = () => window.L ? resolve(window.L) : reject(new Error('Leaflet did not initialize'));
+                        script.onerror = () => reject(new Error('Leaflet failed to load'));
+                        document.head.appendChild(script);
+                    }).catch((error) => {
+                        leafletPromise = null;
+                        throw error;
+                    });
+                }
+                return leafletPromise;
+            }
+
+            function initializeMap(L) {
+                if (map) {
+                    map.invalidateSize();
+                    return;
+                }
+
+                const center = listings.length
+                    ? [
+                        listings.reduce((sum, listing) => sum + listing.latitude, 0) / listings.length,
+                        listings.reduce((sum, listing) => sum + listing.longitude, 0) / listings.length,
+                    ]
+                    : [-4.32, 15.31];
+
+                map = L.map('rp-map').setView(center, 11);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                    maxZoom: 19,
+                }).addTo(map);
+
+                const markers = [];
+                listings.forEach((listing) => {
+                    const markerLabel = document.createElement('span');
+                    markerLabel.textContent = `${listing.currency === 'USD' ? '$' : listing.currency} ${Math.round(listing.price).toLocaleString(locale === 'en' ? 'en-US' : 'fr-FR')}`;
+                    const marker = L.marker([listing.latitude, listing.longitude], {
+                        icon: L.divIcon({
+                            className: 'rp-map-marker',
+                            html: markerLabel,
+                            iconSize: [0, 0],
+                        }),
+                    }).addTo(map);
+
+                    const popup = document.createElement('div');
+                    popup.className = 'rp-map-popup';
+                    const title = document.createElement('strong');
+                    title.textContent = listing.title;
+                    popup.appendChild(title);
+                    if (listing.location) {
+                        const location = document.createElement('p');
+                        location.textContent = listing.location;
+                        popup.appendChild(location);
+                    }
+                    const details = document.createElement('a');
+                    details.href = listing.url;
+                    details.textContent = locale === 'en' ? 'View property' : 'Voir le bien';
+                    popup.appendChild(details);
+                    marker.bindPopup(popup);
+                    markers.push(marker);
+                });
+
+                if (markers.length > 1) {
+                    map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15), { maxZoom: 14 });
+                } else if (markers.length === 1) {
+                    map.setView(markers[0].getLatLng(), 14);
+                }
+            }
+
+            async function setView(view) {
+                const isMap = view === 'map';
+                viewInput.value = view;
+                grid.hidden = isMap;
+                mapPanel.hidden = !isMap;
+                document.querySelectorAll('[data-rp-view]').forEach((button) => {
+                    const selected = button.dataset.rpView === view;
+                    button.classList.toggle('is-on', selected);
+                    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+                });
+                if (!isMap) return;
+
+                mapError.hidden = true;
+                try {
+                    const L = await loadLeaflet();
+                    initializeMap(L);
+                    requestAnimationFrame(() => map.invalidateSize());
+                } catch (error) {
+                    console.error('Unable to load the properties map.', error);
+                    mapError.hidden = false;
+                }
+            }
+
+            document.querySelectorAll('[data-rp-view]').forEach((button) => {
+                button.addEventListener('click', () => setView(button.dataset.rpView));
+            });
+
+            if (viewInput.value === 'map') setView('map');
+        })();
+    </script>
 @endsection

@@ -7,6 +7,8 @@
                     <path d="M4.8 9h14.4M4.8 15h14.4M12 4.5c2.2 2 3.2 4.5 3.2 7.5s-1 5.5-3.2 7.5c-2.2-2-3.2-4.5-3.2-7.5s1-5.5 3.2-7.5Z"/>
                 </svg>
             </span>
+            {{-- <img src="{{ asset('assets/images/logo/icons.png') }}" alt="B-Realty" class="rh-logo-img" aria-hidden="true"
+                style="width: 100px; height: auto;"> --}}
             <span class="rh-logo-word" aria-hidden="true">
                 <span class="rh-logo-prefix">B-</span><span class="rh-logo-accent">Realty</span>
             </span>

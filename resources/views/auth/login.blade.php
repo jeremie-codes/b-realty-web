@@ -5,8 +5,13 @@
 @push('styles')
     <style>
         .login-body {
-            background: #f4f3f3;
-            color: #1e1e1e;
+            --login-green: #23644d;
+            --login-green-dark: #183f31;
+            --login-gold: #e9a629;
+            --login-ink: #20251f;
+            --login-paper: #faf9f6;
+            background: var(--login-paper);
+            color: var(--login-ink);
             font-family: Montserrat, Arial, sans-serif;
             margin: 0;
             min-height: 100vh;
@@ -44,9 +49,9 @@
         }
 
         .login-language {
-            border: 1px solid #dedede;
+            border: 1px solid #e6e3dc;
             border-radius: 999px;
-            color: #333;
+            color: var(--login-ink);
             font-size: 12px;
             font-weight: 600;
             padding: 9px 14px;
@@ -61,12 +66,12 @@
         .login-language:focus-visible,
         .login-brand:focus-visible,
         .login-contact a:focus-visible {
-            outline: 3px solid #f47b0b;
+            outline: 3px solid var(--login-gold);
             outline-offset: 3px;
         }
 
         .login-eyebrow {
-            color: #a24a00;
+            color: var(--login-green);
             font-size: 12px;
             font-weight: 700;
             padding: 4px 8px;
@@ -119,7 +124,7 @@
 
         .login-input {
             background: #fff;
-            border: 1px solid #d6d6d6;
+            border: 1px solid #e6e3dc;
             border-radius: 10px;
             box-sizing: border-box;
             color: #303030;
@@ -130,8 +135,8 @@
         }
 
         .login-input:focus {
-            border-color: #1e1e1e;
-            outline: 2px solid rgba(30, 30, 30, .15);
+            border-color: var(--login-green);
+            outline: 2px solid rgba(35, 100, 77, .15);
         }
 
         .login-field-error {
@@ -158,7 +163,7 @@
         }
 
         .login-remember input {
-            accent-color: #a24a00;
+            accent-color: var(--login-green);
             height: 16px;
             margin: 0;
             width: 16px;
@@ -166,10 +171,10 @@
 
         .login-submit {
             align-items: center;
-            background: linear-gradient(135deg, #f47b0b, #ffb347);
+            background: linear-gradient(135deg, var(--login-green), var(--login-green-dark));
             border: 0;
             border-radius: 12px 0 18px 0;
-            color: #1e1e1e;
+            color: #fff;
             cursor: pointer;
             display: flex;
             font: 700 14px Montserrat, sans-serif;
@@ -180,7 +185,7 @@
         }
 
         .login-submit:focus-visible {
-            outline: 3px solid #1e1e1e;
+            outline: 3px solid var(--login-gold);
             outline-offset: 3px;
         }
 
@@ -193,7 +198,7 @@
         }
 
         .login-contact a {
-            color: #a24a00;
+            color: var(--login-green);
             font-weight: 600;
             text-decoration: underline;
             text-underline-offset: 3px;
@@ -201,8 +206,8 @@
 
         .login-visual {
             align-items: flex-end;
-            background: #d7d2ca center/cover no-repeat;
-            background-image: linear-gradient(180deg, rgba(20, 20, 20, .04) 20%, rgba(20, 20, 20, .72) 100%),
+            background: var(--login-green-dark) center/cover no-repeat;
+            background-image: linear-gradient(180deg, rgba(16, 37, 30, .04) 20%, rgba(16, 37, 30, .78) 100%),
                 url("{{ asset('assets/images/page-title/page-title-7.jpg') }}");
             color: #fff;
             display: flex;
@@ -293,8 +298,21 @@
                 </svg>
             </a>
             <div class="login-form-content">
-                <a class="login-brand" href="{{ route('home') }}" aria-label="B-Realty">
+                {{-- <a class="login-brand" href="{{ route('home') }}" aria-label="B-Realty">
                     <img src="{{ asset('assets/images/logo/icon.png') }}" alt="B-Realty">
+                </a> --}}
+                <a class="rh-logo" href="{{ route('home') }}" aria-label="B-Realty">
+                    <span class="rh-logo-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="7.5"/>
+                            <path d="M4.8 9h14.4M4.8 15h14.4M12 4.5c2.2 2 3.2 4.5 3.2 7.5s-1 5.5-3.2 7.5c-2.2-2-3.2-4.5-3.2-7.5s1-5.5 3.2-7.5Z"/>
+                        </svg>
+                    </span>
+                    {{-- <img src="{{ asset('assets/images/logo/icons.png') }}" alt="B-Realty" class="rh-logo-img" aria-hidden="true"
+                        style="width: 100px; height: auto;"> --}}
+                    <span class="rh-logo-word" aria-hidden="true">
+                        <span class="rh-logo-prefix">B-</span><span class="rh-logo-accent">Realty</span>
+                    </span>
                 </a>
 
                 <div class="login-eyebrow">{{ $t('Your B-Realty account', 'Votre compte B-Realty') }}</div>

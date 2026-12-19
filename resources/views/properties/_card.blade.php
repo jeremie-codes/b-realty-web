@@ -48,6 +48,12 @@
             <a href="{{ route('properties.show', $property) }}">{{ $property->title }}</a>
         </h3>
 
+        @if (!empty($showDescription) && $property->description)
+            <p class="rh-card-description">
+                {{ \Illuminate\Support\Str::limit(trim(strip_tags($property->description)), 150) }}
+            </p>
+        @endif
+
         @if ($place)
             <div class="rh-card-loc">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2"/></svg>
@@ -63,7 +69,10 @@
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/></svg>{{ $property->features->bathrooms }}</span>
             @endif
             @if ($property->features?->area)
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>{{ number_format((float) $property->features->area, 0, ',', ' ') }} m²</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+                </svg>
+                    {{ number_format((float) $property->features->area, 0, ',', ' ') }} m²</span>
             @endif
         </div>
     </div>

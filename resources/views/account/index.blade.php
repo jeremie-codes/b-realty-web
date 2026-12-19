@@ -19,7 +19,7 @@
         </header>
 
         @if (session('status'))
-            <div class="ra-alert" role="status">{{ session('status') }}</div>
+            <div class="ra -alert" role="status">{{ session('status') }}</div>
         @endif
 
         <section class="ra-stats" aria-label="{{ $english ? 'Account overview' : 'Aperçu du compte' }}">
@@ -55,7 +55,7 @@
             @if ($recentProperties->isNotEmpty())
                 <div class="ra-property-grid ra-dashboard-properties">
                     @foreach ($recentProperties as $property)
-                        @include('properties._card', ['property' => $property])
+                        @include('properties._card', ['property' => $property, 'showDescription' => true])
                     @endforeach
                 </div>
                 @if ($recentProperties->hasPages())

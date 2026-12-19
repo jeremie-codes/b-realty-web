@@ -1,0 +1,54 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Property;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PropertyMapTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_map_view_uses_search_results_and_links_markers_to_property_details(): void
+    {
+        $owner = User::factory()->create();
+        $locatedProperty = Property::create([
+            'owner_id' => $owner->id,
+            'title' => 'Map listed property',
+            'description' => 'A property with map coordinates.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 100000,
+            'city' => 'Kinshasa',
+            'latitude' => -4.305,
+            'longitude' => 15.307,
+            'published' => true,
+        ]);
+        Property::create([
+            'owner_id' => $owner->id,
+            'title' => 'Unrelated property',
+            'description' => 'A property outside the current search.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 80000,
+            'city' => 'Kinshasa',
+            'published' => true,
+        ]);
+
+        $detailUrl = route('properties.show', ['locale' => 'en', 'property' => $locatedProperty]);
+
+        $this->get(route('properties.index', [
+            'locale' => 'en',
+            'search' => 'Map listed',
+            'view' => 'map',
+        ]))
+            ->assertOk()
+            ->assertSee('data-rp-view="map"', false)
+            ->assertSee('name="view" value="map"', false)
+            ->assertSee($detailUrl, false)
+            ->assertSee('1 properties shown on the map')
+            ->assertDontSee('Unrelated property');
+    }
+}
