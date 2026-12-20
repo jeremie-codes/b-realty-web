@@ -48,49 +48,7 @@
   position: relative
 }
 
-.rp-view-switch {
-  display: flex;
-  gap: 6px;
-  padding: 5px;
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 12px;
-  background: rgba(0, 0, 0, .12)
-}
 
-.rp-view-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: rgba(255, 255, 255, .82);
-  font: 600 12px Montserrat, sans-serif;
-  cursor: pointer
-}
-
-.rp-view-button svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8
-}
-
-.rp-view-button.is-on {
-  background: #fff;
-  color: #23644d
-}
-
-.rp-view-button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px
-}
 
 .rp-crumbs {
   font-size: 13px;

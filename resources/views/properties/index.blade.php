@@ -4,26 +4,71 @@
 
 @section('content')
     @php($locale = app()->getLocale())
-    @php($t = fn ($en, $fr) => $locale === 'en' ? $en : $fr)
+    @php($t = fn($en, $fr) => $locale === 'en' ? $en : $fr)
     @php($paginator = $properties->withQueryString())
     @php($initialView = request('view') === 'map' ? 'map' : 'grid')
-    @php($mapListings = $mapProperties->filter(fn ($property) => is_numeric($property->latitude)
-        && is_numeric($property->longitude)
-        && (float) $property->latitude >= -90 && (float) $property->latitude <= 90
-        && (float) $property->longitude >= -180 && (float) $property->longitude <= 180)
-        ->map(fn ($property) => [
-            'title' => $property->title,
-            'price' => (float) $property->price,
-            'currency' => $property->currency,
-            'location' => collect([$property->neighborhood, $property->city])->filter()->join(', '),
-            'latitude' => (float) $property->latitude,
-            'longitude' => (float) $property->longitude,
-            'url' => route('properties.show', $property),
-        ])->values())
+    @php(
+    $mapListings = $mapProperties->filter(fn($property) => is_numeric($property->latitude) && is_numeric($property->longitude) && (float) $property->latitude >= -90 && (float) $property->latitude <= 90 && (float) $property->longitude >= -180 && (float) $property->longitude <= 180)->map(
+            fn($property) => [
+                'title' => $property->title,
+                'price' => (float) $property->price,
+                'currency' => $property->currency,
+                'location' => collect([$property->neighborhood, $property->city])->filter()->join(', '),
+                'latitude' => (float) $property->latitude,
+                'longitude' => (float) $property->longitude,
+                'url' => route('properties.show', $property)
+            ]
+        )->values()
+)
     @php($unlocatedCount = $mapProperties->count() - $mapListings->count())
 
     @push('styles')
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <style>
+            .rp-view-switch {
+                display: flex;
+                gap: 6px;
+                padding: 5px;
+                border: 1px solid rgba(255, 255, 255, .28);
+                border-radius: 12px;
+                background: rgba(0, 0, 0, .12)
+            }
+
+            .rp-view-button {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                min-height: 40px;
+                padding: 0 12px;
+                border: 0;
+                border-radius: 8px;
+                background: transparent;
+                color: rgba(255, 255, 255, .82);
+                font: 600 12px Montserrat, sans-serif;
+                cursor: pointer
+            }
+
+            .rp-view-button svg {
+                width: 17px;
+                height: 17px;
+                fill: none;
+                stroke: currentColor;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                stroke-width: 1.8
+            }
+
+            .rp-view-button.is-on {
+                background: #fff;
+                color: #23644d
+            }
+
+            .rp-view-button:focus-visible {
+                outline: 3px solid #fff;
+                outline-offset: 3px
+            }
+        </style>
     @endpush
 
     <div class="rp br-properties">
@@ -37,13 +82,21 @@
                     <button class="rp-view-button {{ $initialView === 'grid' ? 'is-on' : '' }}" type="button"
                         data-rp-view="grid" aria-label="{{ $t('Grid view', 'Vue en grille') }}"
                         aria-pressed="{{ $initialView === 'grid' ? 'true' : 'false' }}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="3" width="7" height="7" rx="1" />
+                            <rect x="3" y="14" width="7" height="7" rx="1" />
+                            <rect x="14" y="14" width="7" height="7" rx="1" />
+                        </svg>
                         <span>{{ $t('Grid', 'Grille') }}</span>
                     </button>
                     <button class="rp-view-button {{ $initialView === 'map' ? 'is-on' : '' }}" type="button"
                         data-rp-view="map" aria-label="{{ $t('Map view', 'Vue carte') }}"
                         aria-pressed="{{ $initialView === 'map' ? 'true' : 'false' }}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
+                            <path d="M9 3v15m6-12v15" />
+                        </svg>
                         <span>{{ $t('Map', 'Carte') }}</span>
                     </button>
                 </div>
@@ -65,7 +118,8 @@
                         <select name="type">
                             <option value="">{{ $t('All types', 'Tous les types') }}</option>
                             @foreach ($propertyTypes as $type)
-                                <option value="{{ $type }}" @selected(request('type') === $type)>{{ __('ui.types.' . $type) }}</option>
+                                <option value="{{ $type }}" @selected(request('type') === $type)>
+                                    {{ __('ui.types.' . $type) }}</option>
                             @endforeach
                         </select>
                     </label>
@@ -89,44 +143,63 @@
                         <span class="sr-only">{{ $t('Sort properties', 'Trier les biens') }}</span>
                         <select name="sort">
                             <option value="newest" @selected(request('sort', 'newest') === 'newest')>{{ $t('Newest', 'Plus récents') }}</option>
-                            <option value="oldest" @selected(request('sort') === 'oldest')>{{ $t('Oldest', 'Plus anciens') }}</option>
-                            <option value="price_asc" @selected(request('sort') === 'price_asc')>{{ $t('Price: low to high', 'Prix croissant') }}</option>
-                            <option value="price_desc" @selected(request('sort') === 'price_desc')>{{ $t('Price: high to low', 'Prix décroissant') }}</option>
+                            <option value="oldest" @selected(request('sort') === 'oldest')>{{ $t('Oldest', 'Plus anciens') }}
+                            </option>
+                            <option value="price_asc" @selected(request('sort') === 'price_asc')>
+                                {{ $t('Price: low to high', 'Prix croissant') }}</option>
+                            <option value="price_desc" @selected(request('sort') === 'price_desc')>
+                                {{ $t('Price: high to low', 'Prix décroissant') }}</option>
                         </select>
                     </label>
 
                     <button class="rp-submit" type="submit" aria-label="{{ $t('Search', 'Rechercher') }}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
                     </button>
                 </div>
 
                 <div class="rp-filter-footer">
                     <details class="rp-advanced">
                         <summary>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 6h16M7 12h10m-7 6h4" />
+                                <circle cx="8" cy="6" r="2" />
+                                <circle cx="15" cy="12" r="2" />
+                                <circle cx="12" cy="18" r="2" />
+                            </svg>
                             {{ $t('Advanced filters', 'Filtres avancés') }}
-                            @if (request()->filled('min_price') || request()->filled('max_price') || request()->filled('bedrooms') || request()->filled('bathrooms'))
+                            @if (request()->filled('min_price') ||
+                                    request()->filled('max_price') ||
+                                    request()->filled('bedrooms') ||
+                                    request()->filled('bathrooms'))
                                 <span class="rp-filter-count">1</span>
                             @endif
                         </summary>
                         <div class="rp-advanced-fields">
                             <label>
                                 <span>{{ $t('Minimum price', 'Prix minimum') }}</span>
-                                <input type="number" min="0" name="min_price" value="{{ request('min_price') }}" placeholder="0">
+                                <input type="number" min="0" name="min_price" value="{{ request('min_price') }}"
+                                    placeholder="0">
                             </label>
                             <label>
                                 <span>{{ $t('Maximum price', 'Prix maximum') }}</span>
-                                <input type="number" min="0" name="max_price" value="{{ request('max_price') }}" placeholder="—">
+                                <input type="number" min="0" name="max_price" value="{{ request('max_price') }}"
+                                    placeholder="—">
                             </label>
                             <label>
                                 <span>{{ $t('Bedrooms', 'Chambres') }}</span>
-                                <input type="number" min="0" max="30" name="bedrooms" value="{{ request('bedrooms') }}" placeholder="—">
+                                <input type="number" min="0" max="30" name="bedrooms"
+                                    value="{{ request('bedrooms') }}" placeholder="—">
                             </label>
                             <label>
                                 <span>{{ $t('Bathrooms', 'Salles de bain') }}</span>
-                                <input type="number" min="0" max="30" name="bathrooms" value="{{ request('bathrooms') }}" placeholder="—">
+                                <input type="number" min="0" max="30" name="bathrooms"
+                                    value="{{ request('bathrooms') }}" placeholder="—">
                             </label>
-                            <button class="rp-advanced-submit" type="submit">{{ $t('Apply filters', 'Appliquer les filtres') }}</button>
+                            <button class="rp-advanced-submit"
+                                type="submit">{{ $t('Apply filters', 'Appliquer les filtres') }}</button>
                         </div>
                     </details>
                     <a href="{{ route('properties.index') }}" class="rp-clear">
@@ -160,7 +233,8 @@
                 <div class="rp-map-error" id="rp-map-error" role="alert" hidden>
                     {{ $t('The map could not be loaded. Please try again.', 'La carte n’a pas pu être chargée. Veuillez réessayer.') }}
                 </div>
-                <div class="rp-map" id="rp-map" role="region" aria-label="{{ $t('Interactive properties map', 'Carte interactive des biens') }}"></div>
+                <div class="rp-map" id="rp-map" role="region"
+                    aria-label="{{ $t('Interactive properties map', 'Carte interactive des biens') }}"></div>
             </section>
 
             @if ($initialView === 'grid' && $paginator->hasPages())
@@ -210,7 +284,8 @@
                     leafletPromise = new Promise((resolve, reject) => {
                         const script = document.createElement('script');
                         script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-                        script.onload = () => window.L ? resolve(window.L) : reject(new Error('Leaflet did not initialize'));
+                        script.onload = () => window.L ? resolve(window.L) : reject(new Error(
+                            'Leaflet did not initialize'));
                         script.onerror = () => reject(new Error('Leaflet failed to load'));
                         document.head.appendChild(script);
                     }).catch((error) => {
@@ -227,12 +302,12 @@
                     return;
                 }
 
-                const center = listings.length
-                    ? [
+                const center = listings.length ?
+                    [
                         listings.reduce((sum, listing) => sum + listing.latitude, 0) / listings.length,
                         listings.reduce((sum, listing) => sum + listing.longitude, 0) / listings.length,
-                    ]
-                    : [-4.32, 15.31];
+                    ] :
+                    [-4.32, 15.31];
 
                 map = L.map('rp-map').setView(center, 11);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -243,7 +318,8 @@
                 const markers = [];
                 listings.forEach((listing) => {
                     const markerLabel = document.createElement('span');
-                    markerLabel.textContent = `${listing.currency === 'USD' ? '$' : listing.currency} ${Math.round(listing.price).toLocaleString(locale === 'en' ? 'en-US' : 'fr-FR')}`;
+                    markerLabel.textContent =
+                        `${listing.currency === 'USD' ? '$' : listing.currency} ${Math.round(listing.price).toLocaleString(locale === 'en' ? 'en-US' : 'fr-FR')}`;
                     const marker = L.marker([listing.latitude, listing.longitude], {
                         icon: L.divIcon({
                             className: 'rp-map-marker',
@@ -271,7 +347,9 @@
                 });
 
                 if (markers.length > 1) {
-                    map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15), { maxZoom: 14 });
+                    map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15), {
+                        maxZoom: 14
+                    });
                 } else if (markers.length === 1) {
                     map.setView(markers[0].getLatLng(), 14);
                 }
