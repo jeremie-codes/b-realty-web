@@ -1,4 +1,4 @@
-(() => {
+document.addEventListener('DOMContentLoaded', () => {
     const mapElement = document.getElementById('rp-map');
     const viewInput = document.getElementById('rp-view-input');
     const grid = document.getElementById('rp-grid');
@@ -114,4 +114,4 @@
     });
 
     if (viewInput.value === 'map') setView('map');
-})();
+});
