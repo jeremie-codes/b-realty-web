@@ -140,6 +140,8 @@ async function setView(view) {
     }
 }
 
+window.setView = setView;
+
 document.querySelectorAll(".rp-view-button").forEach((button) => {
     button.dataset.rpViewReady = "true";
     button.addEventListener("click", () => {
