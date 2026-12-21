@@ -269,7 +269,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('assets/js/property-map.js') }}" defer></script>
+    <script src="{{ asset('assets/js/property-map.js') }}?v={{ filemtime(public_path('assets/js/property-map.js')) }}" defer></script>
     <script>
         (() => {
             const errors = [];
