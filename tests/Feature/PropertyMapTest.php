@@ -45,6 +45,7 @@ class PropertyMapTest extends TestCase
             'view' => 'map',
         ]))
             ->assertOk()
+            ->assertSee('realty-properties.css?v=', false)
             ->assertSee('data-rp-view="map"', false)
             ->assertDontSee('onclick="setView(', false)
             ->assertSee('property-map.js', false)

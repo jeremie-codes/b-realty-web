@@ -146,7 +146,7 @@ async function setView(view) {
     }
 }
 
-Window.setView = setView; // Expose setView for debugging purposes
+window.setView = setView;
 
 document.querySelectorAll(".rp-view-button").forEach((button) => {
     debugState.buttonCount++;

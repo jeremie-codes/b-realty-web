@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/realty-header.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/realty-card.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/realty-property.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/css/realty-properties.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/realty-properties.css') }}?v={{ filemtime(public_path('assets/css/realty-properties.css')) }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/realty-home.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/realty-card.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/realty-footer.css') }}" />
