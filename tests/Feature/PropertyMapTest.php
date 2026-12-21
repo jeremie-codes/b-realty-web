@@ -48,6 +48,7 @@ class PropertyMapTest extends TestCase
             ->assertSee('data-rp-view="map"', false)
             ->assertDontSee('onclick="setView(', false)
             ->assertSee('property-map.js', false)
+            ->assertSee('debugPropertyMap', false)
             ->assertSee('data-listings=', false)
             ->assertSee('data-locale="en"', false)
             ->assertSee('name="view" value="map"', false)

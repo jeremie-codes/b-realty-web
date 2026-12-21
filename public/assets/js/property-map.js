@@ -1,3 +1,14 @@
+const debugState = (window.rpPropertyMapDebugState = {
+    scriptStarted: true,
+    scriptReady: false,
+    listingsParsed: false,
+    listingCount: 0,
+    leafletLoaded: false,
+    mapInitialized: false,
+    tileLoads: 0,
+    tileErrors: 0,
+    lastError: null,
+});
 const mapElement = document.getElementById("rp-map");
 const viewInput = document.getElementById("rp-view-input");
 const grid = document.getElementById("rp-grid");
@@ -5,22 +16,32 @@ const mapPanel = document.getElementById("rp-map-panel");
 const mapError = document.getElementById("rp-map-error");
 const listings = JSON.parse(mapElement.dataset.listings);
 const locale = mapElement.dataset.locale;
+debugState.listingsParsed = true;
+debugState.listingCount = listings.length;
 let map;
 let leafletPromise;
 
 function loadLeaflet() {
-    if (window.L) return Promise.resolve(window.L);
+    if (window.L) {
+        debugState.leafletLoaded = true;
+        return Promise.resolve(window.L);
+    }
     if (!leafletPromise) {
         leafletPromise = new Promise((resolve, reject) => {
             const script = document.createElement("script");
             script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-            script.onload = () =>
-                window.L
-                    ? resolve(window.L)
-                    : reject(new Error("Leaflet did not initialize"));
+            script.onload = () => {
+                if (window.L) {
+                    debugState.leafletLoaded = true;
+                    resolve(window.L);
+                } else {
+                    reject(new Error("Leaflet did not initialize"));
+                }
+            };
             script.onerror = () => reject(new Error("Leaflet failed to load"));
             document.head.appendChild(script);
         }).catch((error) => {
+            debugState.lastError = error.message;
             leafletPromise = null;
             throw error;
         });
@@ -44,11 +65,15 @@ function initializeMap(L) {
         : [-4.32, 15.31];
 
     map = L.map("rp-map").setView(center, 11);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         maxZoom: 19,
-    }).addTo(map);
+    });
+    tileLayer.on("tileload", () => debugState.tileLoads++);
+    tileLayer.on("tileerror", () => debugState.tileErrors++);
+    tileLayer.addTo(map);
+    debugState.mapInitialized = true;
 
     const markers = [];
     listings.forEach((listing) => {
@@ -102,21 +127,25 @@ async function setView(view) {
     });
     if (!isMap) return;
 
+    debugState.lastError = null;
     mapError.hidden = true;
     try {
         const L = await loadLeaflet();
         initializeMap(L);
         requestAnimationFrame(() => map.invalidateSize());
     } catch (error) {
+        debugState.lastError = error.message;
         console.error("Unable to load the properties map.", error);
         mapError.hidden = false;
     }
 }
 
 document.querySelectorAll(".rp-view-button").forEach((button) => {
+    button.dataset.rpViewReady = "true";
     button.addEventListener("click", () => {
         setView(button.dataset.rpView);
     });
 });
 
+debugState.scriptReady = true;
 if (viewInput.value === "map") setView("map");

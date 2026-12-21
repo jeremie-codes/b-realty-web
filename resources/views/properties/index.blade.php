@@ -270,4 +270,89 @@
     </div>
 
     <script src="{{ asset('assets/js/property-map.js') }}" defer></script>
+    <script>
+        (() => {
+            const errors = [];
+            window.addEventListener("error", (event) => {
+                if (event.message) {
+                    errors.push(event.message);
+                } else if (event.target && event.target.src) {
+                    errors.push(`Failed to load: ${event.target.src}`);
+                }
+            }, true);
+
+            window.debugPropertyMap = async () => {
+                const checks = [];
+                const check = (name, ok, detail) => checks.push({
+                    check: name,
+                    status: ok ? "OK" : "ECHEC",
+                    detail
+                });
+                const script = document.querySelector('script[src*="property-map.js"]');
+                const state = window.rpPropertyMapDebugState;
+                const mapButton = document.querySelector('[data-rp-view="map"]');
+                const mapElement = document.getElementById("rp-map");
+                let scriptContent = "";
+
+                check("Script présent", Boolean(script), script ? script.src : "Balise script introuvable");
+
+                if (script) {
+                    try {
+                        const response = await fetch(script.src, { cache: "no-store" });
+                        check("Script accessible", response.ok, `HTTP ${response.status}`);
+                        if (response.ok) scriptContent = await response.text();
+                    } catch (error) {
+                        check("Script accessible", false, error.message);
+                    }
+                }
+                check("Version du script", scriptContent.includes("rpPropertyMapDebugState"),
+                    scriptContent ? "Version avec diagnostics détectée" : "Script vide ou contenu indisponible");
+
+                check("Script exécuté", Boolean(state && state.scriptReady),
+                    state ? `Démarré: ${state.scriptStarted}, prêt: ${state.scriptReady}` : "Aucun état: script absent ou erreur avant son démarrage");
+                check("Éléments HTML", Boolean(mapButton && mapElement && document.getElementById("rp-grid")),
+                    `Bouton carte: ${Boolean(mapButton)}, carte: ${Boolean(mapElement)}, grille: ${Boolean(document.getElementById("rp-grid"))}`);
+                check("Données des biens", Boolean(state && state.listingsParsed),
+                    state ? `${state.listingCount} bien(s)` : "Données non lues");
+                check("Gestionnaire du bouton", Boolean(mapButton && mapButton.dataset.rpViewReady === "true"),
+                    mapButton && mapButton.dataset.rpViewReady === "true" ? "Écouteur de clic installé" : "Écouteur non installé");
+
+                if (mapButton && mapButton.dataset.rpViewReady === "true") {
+                    mapButton.click();
+                    const deadline = Date.now() + 7000;
+                    while (Date.now() < deadline && state && !state.mapInitialized && !state.lastError) {
+                        await new Promise((resolve) => setTimeout(resolve, 100));
+                    }
+                    const tileDeadline = Date.now() + 5000;
+                    while (Date.now() < tileDeadline && state && state.mapInitialized &&
+                        state.tileLoads === 0 && state.tileErrors === 0) {
+                        await new Promise((resolve) => setTimeout(resolve, 200));
+                    }
+                }
+
+                const bounds = mapElement ? mapElement.getBoundingClientRect() : null;
+                check("Leaflet chargé", Boolean(state && state.leafletLoaded),
+                    state && state.lastError ? state.lastError : state && state.leafletLoaded ? "Bibliothèque disponible" : "En attente ou bloqué");
+                check("Carte initialisée", Boolean(state && state.mapInitialized),
+                    state && state.lastError ? state.lastError : state && state.mapInitialized ? "Carte créée" : "Initialisation non terminée");
+                check("Dimensions de la carte", Boolean(bounds && bounds.width > 0 && bounds.height > 0),
+                    bounds ? `${Math.round(bounds.width)} × ${Math.round(bounds.height)} px` : "Élément carte introuvable");
+                check("Tuiles cartographiques", Boolean(state && state.tileLoads > 0),
+                    state ? `${state.tileLoads} chargée(s), ${state.tileErrors} erreur(s)` : "Aucune donnée");
+
+                console.group("Diagnostic de la carte des biens");
+                console.table(checks);
+                if (errors.length) console.error("Erreurs navigateur capturées :", errors);
+                console.log("État complet :", state || "Le script property-map.js ne s'est pas exécuté");
+                console.groupEnd();
+
+                return {
+                    ok: checks.every((result) => result.status === "OK"),
+                    checks,
+                    errors,
+                    state
+                };
+            };
+        })();
+    </script>
 @endsection
