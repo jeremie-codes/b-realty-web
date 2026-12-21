@@ -48,7 +48,11 @@ class AccountPropertiesTest extends TestCase
         $this->get(route('account.properties.create', ['locale' => 'en']))
             ->assertOk()
             ->assertSee('name="title"', false)
-            ->assertSee('name="images[]"', false);
+            ->assertSee('name="images[]"', false)
+            ->assertSee('<select id="city" name="city"', false)
+            ->assertSee('value="Zongo"', false)
+            ->assertSee('id="latitude"', false)
+            ->assertSee('id="longitude"', false);
 
         $this->post(route('account.properties.store', ['locale' => 'en']), [
             'title' => 'New family home',
@@ -58,6 +62,8 @@ class AccountPropertiesTest extends TestCase
             'price' => 125000,
             'currency' => 'USD',
             'city' => 'Kinshasa',
+            'latitude' => -4.305,
+            'longitude' => 15.307,
             'property_condition' => 'Excellent',
             'floors' => 2,
             'heating' => 'Central',
@@ -82,6 +88,8 @@ class AccountPropertiesTest extends TestCase
         $this->assertSame($agent->id, $newProperty->agent_id);
         $this->assertSame($agent->id, $newProperty->owner_id);
         $this->assertFalse($newProperty->published);
+        $this->assertEquals(-4.305, (float) $newProperty->latitude);
+        $this->assertEquals(15.307, (float) $newProperty->longitude);
         $this->assertSame(['Garden', 'Security'], $newProperty->features->equipements);
         $this->assertSame('Excellent', $newProperty->property_condition);
         $this->assertSame(2, $newProperty->floors);

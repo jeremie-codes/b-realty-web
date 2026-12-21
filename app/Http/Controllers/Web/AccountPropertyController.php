@@ -158,6 +158,8 @@ class AccountPropertyController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:100'],
             'neighborhood' => ['nullable', 'string', 'max:100'],
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'property_condition' => ['nullable', 'string', 'max:100'],
             'floors' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'heating' => ['nullable', 'string', 'max:100'],

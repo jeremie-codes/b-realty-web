@@ -160,6 +160,161 @@ debugState.phase = "ready";
 debugState.scriptReady = true;
 if (viewInput.value === "map") setView("map");
 
+const filterForm = document.getElementById("rp-filters");
+const nearButton = document.getElementById("rp-near-me");
+const locationStatus = document.getElementById("rp-location-status");
+const nearbyLatitude = document.getElementById("rp-nearby-lat");
+const nearbyLongitude = document.getElementById("rp-nearby-lng");
+const nearbyRadius = document.getElementById("rp-nearby-radius-input");
+const nearbyRadiusSelect = document.getElementById("rp-nearby-radius");
+const nearbyCurrent = document.getElementById("rp-nearby-current");
+const clearNearbyButton = document.getElementById("rp-nearby-clear");
+
+if (filterForm && nearButton && locationStatus) {
+    nearButton.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+            locationStatus.textContent = nearButton.dataset.unavailable;
+            return;
+        }
+
+        nearButton.disabled = true;
+        locationStatus.textContent = nearButton.dataset.loading;
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                nearbyLatitude.value = position.coords.latitude.toFixed(7);
+                nearbyLongitude.value = position.coords.longitude.toFixed(7);
+                nearbyRadius.value = nearbyRadiusSelect
+                    ? nearbyRadiusSelect.value
+                    : "50";
+                nearbyLatitude.disabled = false;
+                nearbyLongitude.disabled = false;
+                nearbyRadius.disabled = false;
+                nearbyCurrent.hidden = false;
+                const sortSelect = filterForm.elements.namedItem("sort");
+                if (sortSelect) sortSelect.value = "distance";
+                filterForm.requestSubmit();
+            },
+            (error) => {
+                nearButton.disabled = false;
+                locationStatus.textContent =
+                    error.code === error.PERMISSION_DENIED
+                        ? nearButton.dataset.denied
+                        : nearButton.dataset.error;
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+        );
+    });
+}
+
+if (filterForm && nearbyRadiusSelect && nearbyRadius && locationStatus) {
+    nearbyRadiusSelect.addEventListener("change", () => {
+        nearbyRadius.value = nearbyRadiusSelect.value;
+        const sortSelect = filterForm.elements.namedItem("sort");
+        if (sortSelect) sortSelect.value = "distance";
+        filterForm.requestSubmit();
+    });
+}
+
+if (filterForm && clearNearbyButton) {
+    clearNearbyButton.addEventListener("click", () => {
+        nearbyLatitude.value = "";
+        nearbyLongitude.value = "";
+        nearbyRadius.value = "";
+        nearbyLatitude.disabled = true;
+        nearbyLongitude.disabled = true;
+        nearbyRadius.disabled = true;
+        if (nearbyCurrent) nearbyCurrent.hidden = true;
+        const sortSelect = filterForm.elements.namedItem("sort");
+        if (sortSelect && sortSelect.value === "distance") {
+            sortSelect.value = "newest";
+        }
+        filterForm.requestSubmit();
+    });
+}
+
+const minimumPrice = document.getElementById("rp-min-price");
+const maximumPrice = document.getElementById("rp-max-price");
+const priceOutput = document.getElementById("rp-price-output");
+
+if (minimumPrice && maximumPrice && priceOutput) {
+    const formatPrice = (value) =>
+        Number(value).toLocaleString(locale === "en" ? "en-US" : "fr-FR");
+    const updatePriceRange = (changedInput) => {
+        if (Number(minimumPrice.value) > Number(maximumPrice.value)) {
+            if (changedInput === minimumPrice) {
+                minimumPrice.value = maximumPrice.value;
+            } else {
+                maximumPrice.value = minimumPrice.value;
+            }
+        }
+        const rangeMaximum = Number(maximumPrice.max) || 1;
+        const sliderTrack = minimumPrice.parentElement;
+        sliderTrack.style.setProperty(
+            "--range-start",
+            `${(Number(minimumPrice.value) / rangeMaximum) * 100}%`,
+        );
+        sliderTrack.style.setProperty(
+            "--range-end",
+            `${(Number(maximumPrice.value) / rangeMaximum) * 100}%`,
+        );
+        priceOutput.textContent = `$${formatPrice(minimumPrice.value)} – $${formatPrice(maximumPrice.value)}`;
+    };
+
+    minimumPrice.addEventListener("input", () =>
+        updatePriceRange(minimumPrice),
+    );
+    maximumPrice.addEventListener("input", () =>
+        updatePriceRange(maximumPrice),
+    );
+    updatePriceRange(maximumPrice);
+}
+
+const saveSearchButton = document.getElementById("rp-save-search");
+const saveStatus = document.getElementById("rp-save-status");
+const savedSearchLink = document.getElementById("rp-saved-search-link");
+if (filterForm && saveSearchButton && saveStatus && savedSearchLink) {
+    const showSavedSearch = (url) => {
+        const parsedUrl = new URL(url, window.location.origin);
+        if (
+            parsedUrl.origin !== window.location.origin ||
+            !/^\/(?:en|fr)\/properties$/.test(parsedUrl.pathname)
+        ) {
+            return;
+        }
+        savedSearchLink.href = `${parsedUrl.pathname}${parsedUrl.search}`;
+        savedSearchLink.textContent = saveSearchButton.dataset.openSaved;
+        savedSearchLink.hidden = false;
+    };
+
+    try {
+        const savedUrl = window.localStorage.getItem(
+            "b-realty-saved-property-search",
+        );
+        if (savedUrl) showSavedSearch(savedUrl);
+    } catch (error) {
+        console.error("Unable to read the saved property search.", error);
+    }
+
+    saveSearchButton.addEventListener("click", () => {
+        try {
+            const parameters = new URLSearchParams(new FormData(filterForm));
+            parameters.delete("view");
+            parameters.delete("nearby_lat");
+            parameters.delete("nearby_lng");
+            parameters.delete("nearby_radius");
+            if (parameters.get("sort") === "distance") {
+                parameters.set("sort", "newest");
+            }
+            const savedUrl = `${window.location.pathname}?${parameters.toString()}`;
+            window.localStorage.setItem("b-realty-saved-property-search", savedUrl);
+            saveStatus.textContent = saveSearchButton.dataset.saved;
+            showSavedSearch(savedUrl);
+        } catch (error) {
+            console.error("Unable to save the property search.", error);
+            saveStatus.textContent = saveSearchButton.dataset.saveError;
+        }
+    });
+}
 
 console.log("Property map debug state:", debugState);
 console.log(document.querySelectorAll(".rp-view-button"));

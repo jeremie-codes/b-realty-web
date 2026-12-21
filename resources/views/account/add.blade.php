@@ -121,8 +121,18 @@
                 <div class="box grid-2 gap-30">
                     <div class="box-fieldset">
                         <label for="city">{{ $english ? 'City' : 'Ville' }}:<span>*</span></label>
-                        <input id="city" name="city" type="text" maxlength="100" class="form-control" required
-                            value="{{ old('city', $property?->city) }}">
+                        @php($selectedCity = old('city', $property?->city))
+                        <select id="city" name="city" class="select_js" required>
+                            <option value="" disabled @selected(!$selectedCity)>
+                                {{ $english ? 'Choose a city' : 'Choisir une ville' }}
+                            </option>
+                            @if($selectedCity && !in_array($selectedCity, config('drc_cities'), true))
+                                <option value="{{ $selectedCity }}" selected>{{ $selectedCity }}</option>
+                            @endif
+                            @foreach(config('drc_cities') as $city)
+                                <option value="{{ $city }}" @selected($selectedCity === $city)>{{ $city }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="box-fieldset">
                         <label for="neighborhood">{{ $english ? 'Neighborhood' : 'Quartier' }}:</label>
@@ -130,6 +140,21 @@
                             value="{{ old('neighborhood', $property?->neighborhood) }}">
                     </div>
                 </div>
+                <div class="box grid-2 gap-30">
+                    <div class="box-fieldset">
+                        <label for="latitude">{{ $english ? 'Latitude (optional)' : 'Latitude (facultatif)' }}:</label>
+                        <input id="latitude" name="latitude" type="number" min="-90" max="90" step="0.0000001"
+                            class="form-control" value="{{ old('latitude', $property?->latitude) }}">
+                    </div>
+                    <div class="box-fieldset">
+                        <label for="longitude">{{ $english ? 'Longitude (optional)' : 'Longitude (facultatif)' }}:</label>
+                        <input id="longitude" name="longitude" type="number" min="-180" max="180" step="0.0000001"
+                            class="form-control" value="{{ old('longitude', $property?->longitude) }}">
+                    </div>
+                </div>
+                <p class="text-variant-1">
+                    {{ $english ? 'Coordinates let clients find this property with the Near me filter.' : 'Les coordonnées permettent aux clients de trouver ce bien avec le filtre « Près de moi ».' }}
+                </p>
             </div>
         </div>
 

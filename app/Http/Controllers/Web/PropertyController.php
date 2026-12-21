@@ -23,9 +23,19 @@ class PropertyController extends Controller
             'max_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'bedrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
             'bathrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
-            'sort' => ['sometimes', 'nullable', 'in:newest,oldest,price_asc,price_desc'],
+            'min_area' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'title_status' => ['sometimes', 'nullable', 'in:verified,pending_review,under_review'],
+            'condition' => ['sometimes', 'nullable', 'in:new,excellent,good,fair,needs_work'],
+            'verified_only' => ['sometimes', 'nullable', 'boolean'],
+            'nearby_lat' => ['sometimes', 'nullable', 'required_with:nearby_lng', 'numeric', 'between:-90,90'],
+            'nearby_lng' => ['sometimes', 'nullable', 'required_with:nearby_lat', 'numeric', 'between:-180,180'],
+            'nearby_radius' => ['sometimes', 'nullable', 'in:0,5,10,25,50,100'],
+            'sort' => ['sometimes', 'nullable', 'in:newest,oldest,price_asc,price_desc,distance'],
             'view' => ['sometimes', 'nullable', 'in:grid,map'],
         ]);
+        $filters['listing_type'] = array_key_exists('listing_type', $filters)
+            ? $filters['listing_type']
+            : 'sale';
 
         $query = Property::where('published', true)
             ->with(['features', 'media', 'agent'])
@@ -34,11 +44,15 @@ class PropertyController extends Controller
             ]));
         if (! empty($filters['search'])) {
             $term = '%' . $filters['search'] . '%';
-            $query->where(fn ($q) => $q->where('title', 'like', $term)->orWhere('description', 'like', $term));
+            $query->where(fn ($q) => $q
+                ->where('title', 'like', $term)
+                ->orWhere('description', 'like', $term)
+                ->orWhere('city', 'like', $term)
+                ->orWhere('neighborhood', 'like', $term)
+                ->orWhere('address', 'like', $term));
         }
         if (! empty($filters['city'])) {
-            $term = '%' . $filters['city'] . '%';
-            $query->where(fn ($q) => $q->where('city', 'like', $term)->orWhere('neighborhood', 'like', $term)->orWhere('address', 'like', $term));
+            $query->where('city', $filters['city']);
         }
         foreach (['type', 'listing_type'] as $field) {
             if (! empty($filters[$field])) $query->where($field, $filters[$field]);
@@ -51,11 +65,41 @@ class PropertyController extends Controller
                 $query->whereHas('features', fn ($q) => $q->where($feature, '>=', $filters[$feature]));
             }
         }
+        if (isset($filters['min_area']) && $filters['min_area'] !== '') {
+            $query->whereHas('features', fn ($q) => $q->where('area', '>=', $filters['min_area']));
+        }
+        if (! empty($filters['title_status'])) {
+            $query->where('title_status', $filters['title_status']);
+        }
+        if (! empty($filters['condition'])) {
+            $condition = str_replace('_', ' ', $filters['condition']);
+            $query->whereRaw("LOWER(REPLACE(property_condition, '_', ' ')) = ?", [$condition]);
+        }
+        if (! empty($filters['verified_only'])) {
+            $query->where('verified', true);
+        }
 
-        match ($filters['sort'] ?? 'newest') {
+        $nearbyActive = isset($filters['nearby_lat'], $filters['nearby_lng']);
+        if ($nearbyActive) {
+            $latitude = (float) $filters['nearby_lat'];
+            $longitude = (float) $filters['nearby_lng'];
+            $distanceSql = '(6371 * 2 * ASIN(SQRT(POWER(SIN(RADIANS(latitude - ?) / 2), 2) + COS(RADIANS(?)) * COS(RADIANS(latitude)) * POWER(SIN(RADIANS(longitude - ?) / 2), 2))))';
+            $distanceBindings = [$latitude, $latitude, $longitude];
+
+            $query->whereNotNull('latitude')->whereNotNull('longitude');
+            if ((int) ($filters['nearby_radius'] ?? 50) > 0) {
+                $query->whereRaw($distanceSql.' <= ?', [...$distanceBindings, (int) ($filters['nearby_radius'] ?? 50)]);
+            }
+        }
+
+        $sort = $filters['sort'] ?? ($nearbyActive ? 'distance' : 'newest');
+        match ($sort) {
             'oldest' => $query->oldest(),
             'price_asc' => $query->orderBy('price'),
             'price_desc' => $query->orderByDesc('price'),
+            'distance' => $nearbyActive
+                ? $query->orderByRaw($distanceSql.' ASC', $distanceBindings)
+                : $query->latest(),
             default => $query->latest(),
         };
 
@@ -63,9 +107,10 @@ class PropertyController extends Controller
             ->withoutEagerLoads()
             ->get(['id', 'title', 'price', 'currency', 'latitude', 'longitude', 'neighborhood', 'city']);
         $properties = $query->paginate(12)->withQueryString();
-        $propertyTypes = Property::where('published', true)->distinct()->orderBy('type')->pluck('type');
+        $priceMax = max(100000, (int) ceil((float) Property::where('published', true)->max('price')));
+        $priceMax = max($priceMax, (int) ($filters['max_price'] ?? 0));
 
-        return view('properties.index', compact('properties', 'propertyTypes', 'mapProperties'));
+        return view('properties.index', compact('properties', 'mapProperties', 'filters', 'priceMax', 'nearbyActive'));
     }
     public function show(string $locale, Property $property): View
     {

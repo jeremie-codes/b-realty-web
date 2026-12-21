@@ -3,24 +3,50 @@
 @section('title', app()->getLocale() === 'en' ? 'Properties' : 'Propriétés')
 
 @section('content')
-    @php($locale = app()->getLocale())
-    @php($t = fn($en, $fr) => $locale === 'en' ? $en : $fr)
-    @php($paginator = $properties->withQueryString())
-    @php($initialView = request('view') === 'map' ? 'map' : 'grid')
-    @php(
-    $mapListings = $mapProperties->filter(fn($property) => is_numeric($property->latitude) && is_numeric($property->longitude) && (float) $property->latitude >= -90 && (float) $property->latitude <= 90 && (float) $property->longitude >= -180 && (float) $property->longitude <= 180)->map(
-            fn($property) => [
+    @php
+        $locale = app()->getLocale();
+        $t = fn ($en, $fr) => $locale === 'en' ? $en : $fr;
+        $paginator = $properties->withQueryString();
+        $initialView = request('view') === 'map' ? 'map' : 'grid';
+        $listingType = $filters['listing_type'];
+        $selectedSort = $filters['sort'] ?? ($nearbyActive ? 'distance' : 'newest');
+        $minPriceValue = max(0, (int) ($filters['min_price'] ?? 0));
+        $maxPriceValue = (int) ($filters['max_price'] ?? $priceMax);
+        $minPriceValue = min($minPriceValue, $maxPriceValue);
+        $filterCount = collect([
+            request()->filled('search'),
+            request()->filled('city'),
+            request()->filled('type'),
+            request()->has('listing_type') ? request()->filled('listing_type') : $listingType === 'sale',
+            $minPriceValue > 0,
+            $maxPriceValue < $priceMax,
+            request()->filled('bedrooms'),
+            request()->filled('bathrooms'),
+            request()->filled('min_area'),
+            request()->filled('title_status'),
+            request()->filled('condition'),
+            request()->boolean('verified_only'),
+            $nearbyActive,
+        ])->filter()->count();
+        $mapListings = $mapProperties
+            ->filter(fn ($property) => is_numeric($property->latitude)
+                && is_numeric($property->longitude)
+                && (float) $property->latitude >= -90
+                && (float) $property->latitude <= 90
+                && (float) $property->longitude >= -180
+                && (float) $property->longitude <= 180)
+            ->map(fn ($property) => [
                 'title' => $property->title,
                 'price' => (float) $property->price,
                 'currency' => $property->currency,
                 'location' => collect([$property->neighborhood, $property->city])->filter()->join(', '),
                 'latitude' => (float) $property->latitude,
                 'longitude' => (float) $property->longitude,
-                'url' => route('properties.show', $property)
-            ]
-        )->values()
-)
-    @php($unlocatedCount = $mapProperties->count() - $mapListings->count())
+                'url' => route('properties.show', $property),
+            ])
+            ->values();
+        $unlocatedCount = $mapProperties->count() - $mapListings->count();
+    @endphp
 
     @push('styles')
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -106,6 +132,9 @@
         <div class="rp-wrap">
             <form class="rp-filters" id="rp-filters" method="GET" action="{{ route('properties.index') }}">
                 <input type="hidden" name="view" value="{{ $initialView }}" id="rp-view-input">
+                <input type="hidden" name="nearby_lat" id="rp-nearby-lat" value="{{ $nearbyActive ? $filters['nearby_lat'] : '' }}" @disabled(!$nearbyActive)>
+                <input type="hidden" name="nearby_lng" id="rp-nearby-lng" value="{{ $nearbyActive ? $filters['nearby_lng'] : '' }}" @disabled(!$nearbyActive)>
+                <input type="hidden" name="nearby_radius" id="rp-nearby-radius-input" value="{{ $nearbyActive ? ($filters['nearby_radius'] ?? 50) : '' }}" @disabled(!$nearbyActive)>
                 <div class="rp-filter-main">
                     <label class="rp-search-field">
                         <span class="sr-only">{{ $t('Search properties', 'Rechercher des biens') }}</span>
@@ -117,38 +146,52 @@
                         <span class="sr-only">{{ $t('Property type', 'Type de bien') }}</span>
                         <select name="type">
                             <option value="">{{ $t('All types', 'Tous les types') }}</option>
-                            @foreach ($propertyTypes as $type)
-                                <option value="{{ $type }}" @selected(request('type') === $type)>
-                                    {{ __('ui.types.' . $type) }}</option>
+                            @foreach([
+                                'apartment' => $t('Apartment', 'Appartement'),
+                                'house' => $t('Residential house', 'Maison résidentielle'),
+                                'commercial' => $t('Commercial house', 'Maison commerciale'),
+                                'land' => $t('Land', 'Terrain'),
+                            ] as $type => $label)
+                                <option value="{{ $type }}" @selected(request('type') === $type)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </label>
 
                     <label>
                         <span class="sr-only">{{ $t('City', 'Ville') }}</span>
-                        <input type="search" name="city" value="{{ request('city') }}"
-                            placeholder="{{ $t('All cities', 'Toutes les villes') }}">
+                        <select name="city">
+                            <option value="">{{ $t('All cities', 'Toutes les villes') }}</option>
+                            @if(request('city') && !in_array(request('city'), config('drc_cities'), true))
+                                <option value="{{ request('city') }}" selected>{{ request('city') }}</option>
+                            @endif
+                            @foreach(config('drc_cities') as $city)
+                                <option value="{{ $city }}" @selected(request('city') === $city)>{{ $city }}</option>
+                            @endforeach
+                        </select>
                     </label>
 
                     <label>
                         <span class="sr-only">{{ $t('Offer type', 'Type d’offre') }}</span>
                         <select name="listing_type">
-                            <option value="">{{ $t('All offers', 'Toutes les offres') }}</option>
-                            <option value="sale" @selected(request('listing_type') === 'sale')>{{ $t('For sale', 'Vente') }}</option>
-                            <option value="rent" @selected(request('listing_type') === 'rent')>{{ $t('For rent', 'Location') }}</option>
+                            <option value="" @selected($listingType === null || $listingType === '')>{{ $t('All offers', 'Toutes les offres') }}</option>
+                            <option value="sale" @selected($listingType === 'sale')>{{ $t('For sale', 'Vente') }}</option>
+                            <option value="rent" @selected($listingType === 'rent')>{{ $t('For rent', 'Location') }}</option>
                         </select>
                     </label>
 
                     <label>
                         <span class="sr-only">{{ $t('Sort properties', 'Trier les biens') }}</span>
                         <select name="sort">
-                            <option value="newest" @selected(request('sort', 'newest') === 'newest')>{{ $t('Newest', 'Plus récents') }}</option>
-                            <option value="oldest" @selected(request('sort') === 'oldest')>{{ $t('Oldest', 'Plus anciens') }}
+                            <option value="newest" @selected($selectedSort === 'newest')>{{ $t('Newest', 'Plus récents') }}</option>
+                            <option value="oldest" @selected($selectedSort === 'oldest')>{{ $t('Oldest', 'Plus anciens') }}
                             </option>
-                            <option value="price_asc" @selected(request('sort') === 'price_asc')>
+                            <option value="price_asc" @selected($selectedSort === 'price_asc')>
                                 {{ $t('Price: low to high', 'Prix croissant') }}</option>
-                            <option value="price_desc" @selected(request('sort') === 'price_desc')>
+                            <option value="price_desc" @selected($selectedSort === 'price_desc')>
                                 {{ $t('Price: high to low', 'Prix décroissant') }}</option>
+                            @if($nearbyActive)
+                                <option value="distance" @selected($selectedSort === 'distance')>{{ $t('Nearest first', 'Plus proches') }}</option>
+                            @endif
                         </select>
                     </label>
 
@@ -160,8 +203,37 @@
                     </button>
                 </div>
 
+                <div class="rp-location-filter">
+                    <button class="rp-near-button" type="button" id="rp-near-me"
+                        data-label="{{ $t('Near me', 'Près de moi') }}"
+                        data-loading="{{ $t('Finding your location…', 'Localisation en cours…') }}"
+                        data-unavailable="{{ $t('Location is not supported by this browser.', 'La géolocalisation n’est pas prise en charge par ce navigateur.') }}"
+                        data-denied="{{ $t('Location permission was denied. Allow it in your browser settings and try again.', 'Autorisation refusée. Activez la géolocalisation dans les réglages du navigateur puis réessayez.') }}"
+                        data-error="{{ $t('Unable to determine your location. Please try again.', 'Impossible de déterminer votre position. Veuillez réessayer.') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="7"></circle>
+                            <circle cx="12" cy="12" r="2"></circle>
+                            <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+                        </svg>
+                        <span>{{ $nearbyActive ? $t('Update my location', 'Actualiser ma position') : $t('Near me', 'Près de moi') }}</span>
+                    </button>
+                    <div class="rp-nearby-current" id="rp-nearby-current" @if(!$nearbyActive) hidden @endif>
+                        <label for="rp-nearby-radius">{{ $t('Radius', 'Rayon') }}</label>
+                        <select id="rp-nearby-radius">
+                            @foreach([5, 10, 25, 50, 100] as $radius)
+                                <option value="{{ $radius }}" @selected((int) ($filters['nearby_radius'] ?? 50) === $radius)>{{ $radius }} km</option>
+                            @endforeach
+                            <option value="0" @selected((int) ($filters['nearby_radius'] ?? 50) === 0)>{{ $t('Any distance', 'Sans limite') }}</option>
+                        </select>
+                        <button class="rp-nearby-clear" type="button" id="rp-nearby-clear">
+                            {{ $t('Remove', 'Retirer') }}
+                        </button>
+                    </div>
+                    <p class="rp-location-status" id="rp-location-status" role="status" aria-live="polite"></p>
+                </div>
+
                 <div class="rp-filter-footer">
-                    <details class="rp-advanced">
+                    <details class="rp-advanced" @if($filterCount > 0) open @endif>
                         <summary>
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M4 6h16M7 12h10m-7 6h4" />
@@ -170,41 +242,88 @@
                                 <circle cx="12" cy="18" r="2" />
                             </svg>
                             {{ $t('Advanced filters', 'Filtres avancés') }}
-                            @if (request()->filled('min_price') ||
-                                    request()->filled('max_price') ||
-                                    request()->filled('bedrooms') ||
-                                    request()->filled('bathrooms'))
-                                <span class="rp-filter-count">1</span>
+                            @if ($filterCount > 0)
+                                <span class="rp-filter-count">{{ $filterCount }}</span>
                             @endif
                         </summary>
                         <div class="rp-advanced-fields">
-                            <label>
-                                <span>{{ $t('Minimum price', 'Prix minimum') }}</span>
-                                <input type="number" min="0" name="min_price" value="{{ request('min_price') }}"
-                                    placeholder="0">
+                            <div class="rp-price-control">
+                                <div class="rp-price-heading">
+                                    <span>{{ $t('Price range', 'Fourchette de prix') }}</span>
+                                    <output id="rp-price-output">$0 – ${{ number_format($maxPriceValue) }}</output>
+                                </div>
+                                <div class="rp-price-sliders">
+                                    <input type="range" id="rp-min-price" name="min_price" min="0" max="{{ $priceMax }}"
+                                        step="1000" value="{{ $minPriceValue }}"
+                                        aria-label="{{ $t('Minimum price', 'Prix minimum') }}">
+                                    <input type="range" id="rp-max-price" name="max_price" min="0" max="{{ $priceMax }}"
+                                        step="1000" value="{{ $maxPriceValue }}"
+                                        aria-label="{{ $t('Maximum price', 'Prix maximum') }}">
+                                </div>
+                            </div>
+                            <label class="rp-advanced-field">
+                                <span>{{ $t('Title status', 'Statut du titre') }}</span>
+                                <select name="title_status">
+                                    <option value="">{{ $t('Any status', 'Tous les statuts') }}</option>
+                                    <option value="verified" @selected(($filters['title_status'] ?? '') === 'verified')>{{ $t('Verified', 'Vérifié') }}</option>
+                                    <option value="pending_review" @selected(($filters['title_status'] ?? '') === 'pending_review')>{{ $t('Pending review', 'En attente') }}</option>
+                                    <option value="under_review" @selected(($filters['title_status'] ?? '') === 'under_review')>{{ $t('Under review', 'En cours d’examen') }}</option>
+                                </select>
                             </label>
-                            <label>
-                                <span>{{ $t('Maximum price', 'Prix maximum') }}</span>
-                                <input type="number" min="0" name="max_price" value="{{ request('max_price') }}"
-                                    placeholder="—">
-                            </label>
-                            <label>
+                            <label class="rp-advanced-field">
                                 <span>{{ $t('Bedrooms', 'Chambres') }}</span>
-                                <input type="number" min="0" max="30" name="bedrooms"
-                                    value="{{ request('bedrooms') }}" placeholder="—">
+                                <select name="bedrooms">
+                                    <option value="">{{ $t('Any', 'Peu importe') }}</option>
+                                    @foreach([1, 2, 3, 4, 5] as $bedrooms)
+                                        <option value="{{ $bedrooms }}" @selected((string) ($filters['bedrooms'] ?? '') === (string) $bedrooms)>
+                                            {{ $bedrooms === 5 ? '5+' : $bedrooms }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </label>
-                            <label>
-                                <span>{{ $t('Bathrooms', 'Salles de bain') }}</span>
-                                <input type="number" min="0" max="30" name="bathrooms"
-                                    value="{{ request('bathrooms') }}" placeholder="—">
+                            <label class="rp-advanced-field">
+                                <span>{{ $t('Minimum area', 'Surface minimale') }}</span>
+                                <select name="min_area">
+                                    <option value="">{{ $t('Any size', 'Toutes surfaces') }}</option>
+                                    @foreach([50, 100, 200, 500, 1000] as $area)
+                                        <option value="{{ $area }}" @selected((string) ($filters['min_area'] ?? '') === (string) $area)>
+                                            {{ $area }} m²+
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="rp-advanced-field">
+                                <span>{{ $t('Property condition', 'État du bien') }}</span>
+                                <select name="condition">
+                                    <option value="">{{ $t('Any condition', 'Tous les états') }}</option>
+                                    <option value="new" @selected(($filters['condition'] ?? '') === 'new')>{{ $t('New', 'Neuf') }}</option>
+                                    <option value="excellent" @selected(($filters['condition'] ?? '') === 'excellent')>{{ $t('Excellent', 'Excellent') }}</option>
+                                    <option value="good" @selected(($filters['condition'] ?? '') === 'good')>{{ $t('Good', 'Bon') }}</option>
+                                    <option value="fair" @selected(($filters['condition'] ?? '') === 'fair')>{{ $t('Fair', 'Correct') }}</option>
+                                    <option value="needs_work" @selected(($filters['condition'] ?? '') === 'needs_work')>{{ $t('Needs work', 'À rénover') }}</option>
+                                </select>
+                            </label>
+                            <label class="rp-verified-field">
+                                <input type="checkbox" name="verified_only" value="1" @checked(request()->boolean('verified_only'))>
+                                <span>{{ $t('Verified only', 'Vérifiés uniquement') }}</span>
                             </label>
                             <button class="rp-advanced-submit"
                                 type="submit">{{ $t('Apply filters', 'Appliquer les filtres') }}</button>
                         </div>
                     </details>
-                    <a href="{{ route('properties.index') }}" class="rp-clear">
-                        <span aria-hidden="true">×</span> {{ $t('Clear all', 'Tout effacer') }}
-                    </a>
+                    <div class="rp-filter-actions">
+                        <button class="rp-save-search" type="button" id="rp-save-search"
+                            data-saved="{{ $t('Search saved on this browser (location not saved).', 'Recherche enregistrée dans ce navigateur (position non enregistrée).') }}"
+                            data-save-error="{{ $t('Could not save this search in your browser.', 'Impossible d’enregistrer la recherche dans ce navigateur.') }}"
+                            data-open-saved="{{ $t('Open saved search', 'Ouvrir la recherche enregistrée') }}">
+                            {{ $t('Save this search', 'Sauvegarder cette recherche') }}
+                        </button>
+                        <span class="rp-save-status" id="rp-save-status" role="status" aria-live="polite"></span>
+                        <a class="rp-saved-search-link" id="rp-saved-search-link" hidden></a>
+                        <a href="{{ route('properties.index') }}" class="rp-clear">
+                            <span aria-hidden="true">×</span> {{ $t('Clear all', 'Tout effacer') }}
+                        </a>
+                    </div>
                 </div>
             </form>
 

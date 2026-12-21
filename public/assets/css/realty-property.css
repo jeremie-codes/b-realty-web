@@ -20,9 +20,9 @@
 }
 
 .rd-wrap {
-  max-width: 1440px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 50px;
   box-sizing: border-box
 }
 
@@ -38,7 +38,7 @@
 
 .rd-cols {
   display: flex;
-  gap: 32px;
+  gap: 24px;
   align-items: flex-start
 }
 
@@ -50,10 +50,10 @@
 /* Galerie */
 .rd-hero {
   position: relative;
-  height: 500px;
-  border-radius: 22px;
+  height: 300px;
+  border-radius: 12px;
   overflow: hidden;
-  background: #E3ECEA
+  background: #f2f0ec
 }
 
 .rd-favorite-form {
@@ -72,8 +72,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #46605E;
-  font-size: 14px
+  color: #718078;
+  font-size: 13px
 }
 
 .rd-tag {
@@ -85,7 +85,7 @@
   font-size: 12px;
   font-weight: 700;
   padding: 8px 18px;
-  border-radius: 0 22px 0 16px
+  border-radius: 0 12px 0 12px
 }
 
 .rd-thumbs {
@@ -124,49 +124,57 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 24px;
-  margin: 24px 0 20px
+  margin: 16px 0 0
 }
 
 .rd-badges {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px
+  gap: 6px
 }
 
 .rd-property-type {
   display: inline-block;
-  padding: 5px 12px;
+  padding: 3px 9px;
   border-radius: 99px;
   background: #236b50;
   color: #fff;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700
 }
 
 .rd-ver {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   background: #e3f1ec;
   color: #236b50;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 3px 8px;
   border-radius: 99px
 }
 
+.rd-badge-icon {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px
+}
+
 .rd-head h1 {
-  font-size: 34px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.15;
-  margin: 12px 0 8px
+  margin: 8px 0 6px
 }
 
 .rd-loc {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
-  color: #4A4A4A
+  font-size: 13px;
+  color: #718078
 }
 
 .rd-price {
@@ -184,25 +192,32 @@
 
 /* Tuiles */
 .rd-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+  margin-top: 27px;
+  padding: 0 0 27px;
+  border-bottom: 1px solid #e4e0d9
 }
 
 .rd-tile {
-  background: #fff;
-  border-radius: 18px;
-  padding: 18px
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 34px;
+  padding: 0;
+  color: #202a26
 }
 
-.rd-tile strong {
-  display: block;
-  font-size: 18px
+.rd-tile-icon {
+  width: 15px;
+  height: 15px;
+  color: #236b50
 }
 
 .rd-tile span {
-  font-size: 12px;
-  color: #5A5A5A
+  font-size: 11px;
+  color: #202a26
 }
 
 /* Blocs */
@@ -223,9 +238,19 @@
 }
 
 .rd-description {
-  margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1px solid #e4e0d9
+  margin-top: 18px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid #e4e0d9
+}
+
+.rd-description h2 {
+  margin-bottom: 8px;
+  font-size: 16px
+}
+
+.rd-description p {
+  color: #718078;
+  font-size: 13px
 }
 
 .rd-feature-section {
@@ -287,6 +312,53 @@
   font-weight: 700
 }
 
+.rd-feature-section.rd-construction {
+  margin-top: 17px;
+  padding: 17px 18px 10px
+}
+
+.rd-feature-section.rd-construction h2 {
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 14px
+}
+
+.rd-feature-section.rd-construction .rd-icon {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px
+}
+
+.rd-feature-section.rd-construction .rd-facts {
+  display: block
+}
+
+.rd-feature-section.rd-construction .rd-facts div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 28px;
+  border-bottom: 1px solid #e8e5df
+}
+
+.rd-feature-section.rd-construction .rd-facts div:last-child {
+  border-bottom: 0
+}
+
+.rd-feature-section.rd-construction .rd-facts dt {
+  color: #718078;
+  font-size: 11px
+}
+
+.rd-feature-section.rd-construction .rd-facts dd {
+  margin: 0;
+  color: #202a26;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right
+}
+
 .rd-feature-description {
   margin-top: 16px !important
 }
@@ -340,7 +412,7 @@
 
 /* Bloc agent */
 .rd-side {
-  width: 430px;
+  width: 328px;
   flex: none;
   position: sticky;
   top: 88px
@@ -605,6 +677,10 @@
 }
 
 @media (max-width:991px) {
+  .rd-wrap {
+    padding: 0 16px
+  }
+
   .rd-cols {
     flex-direction: column
   }

@@ -23,6 +23,8 @@ class PropertyContactRequestsTest extends TestCase
             'price' => 100000,
             'city' => 'Kinshasa',
             'published' => true,
+            'verified' => true,
+            'title_status' => 'verified',
             'property_condition' => 'Excellent',
             'floors' => 2,
             'heating' => 'None',
@@ -46,6 +48,16 @@ class PropertyContactRequestsTest extends TestCase
 
         $this->get($detailUrl)
             ->assertOk()
+            ->assertSee('realty-property.css?v=', false)
+            ->assertSee('Pas d’image')
+            ->assertSee('class="rd-badge-icon"', false)
+            ->assertSee('class="rd-tile-icon"', false)
+            ->assertSee('class="rd-block rd-feature-section rd-construction"', false)
+            ->assertSeeInOrder([
+                'class="rd-tiles"',
+                'class="rd-block rd-description"',
+                'class="rd-block rd-feature-section rd-construction"',
+            ], false)
             ->assertSee('Demander des informations')
             ->assertSee('name="contact_email"', false)
             ->assertSee('Construction &amp; terrain', false)

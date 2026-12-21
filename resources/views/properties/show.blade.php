@@ -10,7 +10,7 @@
         default => null,
     })
     @php($images = $property->getMedia('images'))
-    @php($place = collect([$property->address, $property->neighborhood, $property->city])->filter()->join(', '))
+    @php($place = collect([$property->neighborhood ?: $property->address, $property->city])->filter()->join(', '))
     @php($hasCoordinates = $property->latitude !== null && $property->longitude !== null)
     @php($features = $property->features)
     @php($equipments = collect($features?->equipements ?? [])->filter())
@@ -35,7 +35,7 @@
                             @if ($images->count())
                                 <img id="rdMain" src="{{ $images->first()->getUrl() }}" alt="{{ $property->title }}">
                             @else
-                                <div class="rd-noimg">{{ $t('Photos coming soon', 'Photos à venir') }}</div>
+                                <div class="rd-noimg">{{ $t('No image', 'Pas d’image') }}</div>
                             @endif
                             <span class="rd-tag">{{ $property->listing_type === 'rent' ? $t('For rent', 'À louer') : $t('For sale', 'À vendre') }}</span>
                             @include('properties._favorite-button', ['property' => $property, 'locale' => $locale, 'modifier' => 'rd'])
@@ -58,10 +58,16 @@
                             <div class="rd-badges">
                                 <span class="rd-property-type">{{ __('ui.types.' . $property->type) }}</span>
                                 @if ($property->verified)
-                                    <span class="rd-ver">✓ {{ $t('Verified', 'Vérifié') }}</span>
+                                    <span class="rd-ver">
+                                        <svg class="rd-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>
+                                        {{ $t('Verified', 'Vérifié') }}
+                                    </span>
                                 @endif
                                 @if ($titleStatus)
-                                    <span class="rd-ver">{{ $titleStatus }}</span>
+                                    <span class="rd-ver">
+                                        <svg class="rd-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                                        {{ $titleStatus }}
+                                    </span>
                                 @endif
                             </div>
                             <h1>{{ $property->title }}</h1>
@@ -77,27 +83,16 @@
                     {{-- Caractéristiques --}}
                     <div class="rd-tiles">
                         <div class="rd-tile">
-                            <strong>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/></svg>
-                                {{ $features?->bedrooms ?? $dash }}
-                            </strong>
-                            <span>{{ __('ui.property.beds') }}</span>
+                            <svg class="rd-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/></svg>
+                            <span>{{ $features?->bedrooms ?? $dash }} {{ $t('beds', 'ch.') }}</span>
                         </div>
                         <div class="rd-tile">
-                            <strong>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/></svg>
-                                {{ $features?->bathrooms ?? $dash }}
-                            </strong>
-                            <span>{{ __('ui.property.baths') }}
-                            </span>
+                            <svg class="rd-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/></svg>
+                            <span>{{ $features?->bathrooms ?? $dash }} {{ $t('baths', 'SdB') }}</span>
                         </div>
                         <div class="rd-tile">
-                            <strong>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-                                {{ $features?->area ? number_format((float) $features->area, 0, ',', ' ') . ' m²' : $dash }}
-                            </strong>
-                            <span>{{ __('ui.property.area') }}
-                            </span>
+                            <svg class="rd-tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                            <span>{{ $features?->area ? number_format((float) $features->area, 0, ',', ' ') . 'm²' : $dash }}</span>
                         </div>
                     </div>
 
@@ -110,9 +105,9 @@
                     @endif
 
                     @if (filled($property->property_condition) || filled($property->floors) || ($features && ($features->year_built || $features->lot_size || $features->parking_spaces)))
-                        <section class="rd-block rd-feature-section">
+                        <section class="rd-block rd-feature-section rd-construction">
                             <h2>
-                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg>
+                                <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01M10 21v-3h4v3"/></svg>
                                 {{ $t('Construction & Land', 'Construction & terrain') }}
                             </h2>
                             <dl class="rd-facts">
