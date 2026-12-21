@@ -79,7 +79,7 @@
                     <p>{{ $paginator->total() }} {{ $t('properties available', 'biens disponibles') }}</p>
                 </div>
                 <div class="rp-view-switch" role="group" aria-label="{{ $t('Property view', 'Affichage des biens') }}">
-                    <button class="rp-view-button {{ $initialView === 'grid' ? 'is-on' : '' }}" type="button"
+                    <button class="rp-view-button {{ $initialView === 'grid' ? 'is-on' : '' }}" onclick="debugClick()" type="button"
                         data-rp-view="grid" aria-label="{{ $t('Grid view', 'Vue en grille') }}"
                         aria-pressed="{{ $initialView === 'grid' ? 'true' : 'false' }}">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -90,7 +90,7 @@
                         </svg>
                         <span>{{ $t('Grid', 'Grille') }}</span>
                     </button>
-                    <button class="rp-view-button {{ $initialView === 'map' ? 'is-on' : '' }}" type="button"
+                    <button class="rp-view-button {{ $initialView === 'map' ? 'is-on' : '' }}" onclick="debugClick()" type="button"
                         data-rp-view="map" aria-label="{{ $t('Map view', 'Vue carte') }}"
                         aria-pressed="{{ $initialView === 'map' ? 'true' : 'false' }}">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -268,6 +268,12 @@
             @endif
         </div>
     </div>
+
+    <script>
+        function debugClick() {
+            alert("test");
+        }
+    </script>
 
     <script src="{{ asset('assets/js/property-map.js') }}?v={{ filemtime(public_path('assets/js/property-map.js')) }}" defer></script>
     <script>
