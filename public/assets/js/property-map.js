@@ -156,3 +156,8 @@ document.querySelectorAll(".rp-view-button").forEach((button) => {
 debugState.phase = "ready";
 debugState.scriptReady = true;
 if (viewInput.value === "map") setView("map");
+
+
+console.log("Property map debug state:", debugState);
+console.log(document.querySelectorAll(".rp-view-button"));
+
