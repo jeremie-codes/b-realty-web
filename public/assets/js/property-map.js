@@ -121,6 +121,7 @@ function initializeMap(L) {
 }
 
 async function setView(view) {
+    console.log(`Switching to ${view} view`);
     const isMap = view === "map";
     viewInput.value = view;
     grid.hidden = isMap;
