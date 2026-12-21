@@ -269,17 +269,18 @@
         </div>
     </div>
 
-    <script>
-        function debugClick() {
-            alert("test");
-        }
-    </script>
 
     <script src="{{ asset('assets/js/property-map.js') }}?v={{ filemtime(public_path('assets/js/property-map.js')) }}" defer></script>
     <script>
         (() => {
             const errors = [];
             window.addEventListener("error", (event) => {
+                const state = window.rpPropertyMapDebugState;
+                if (state && !state.scriptReady) {
+                    state.phase = "error";
+                    state.lastError = event.message ||
+                        (event.target && event.target.src ? `Failed to load: ${event.target.src}` : "Erreur JavaScript");
+                }
                 if (event.message) {
                     errors.push(event.message);
                 } else if (event.target && event.target.src) {
@@ -315,13 +316,15 @@
                     scriptContent ? "Version avec diagnostics détectée" : "Script vide ou contenu indisponible");
 
                 check("Script exécuté", Boolean(state && state.scriptReady),
-                    state ? `Démarré: ${state.scriptStarted}, prêt: ${state.scriptReady}` : "Aucun état: script absent ou erreur avant son démarrage");
+                    state ? `Phase: ${state.phase}, démarré: ${state.scriptStarted}, prêt: ${state.scriptReady}${state.lastError ? `, erreur: ${state.lastError}` : ""}` : "Aucun état: script absent ou erreur avant son démarrage");
                 check("Éléments HTML", Boolean(mapButton && mapElement && document.getElementById("rp-grid")),
                     `Bouton carte: ${Boolean(mapButton)}, carte: ${Boolean(mapElement)}, grille: ${Boolean(document.getElementById("rp-grid"))}`);
                 check("Données des biens", Boolean(state && state.listingsParsed),
                     state ? `${state.listingCount} bien(s)` : "Données non lues");
                 check("Gestionnaire du bouton", Boolean(mapButton && mapButton.dataset.rpViewReady === "true"),
-                    mapButton && mapButton.dataset.rpViewReady === "true" ? "Écouteur de clic installé" : "Écouteur non installé");
+                    mapButton && mapButton.dataset.rpViewReady === "true"
+                        ? `${state ? state.buttonCount : 1} gestionnaire(s) installé(s)`
+                        : `Écouteur non installé (phase: ${state ? state.phase : "script absent"})`);
 
                 if (mapButton && mapButton.dataset.rpViewReady === "true") {
                     mapButton.click();

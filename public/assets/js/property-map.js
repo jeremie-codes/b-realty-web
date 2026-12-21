@@ -1,23 +1,28 @@
 const debugState = (window.rpPropertyMapDebugState = {
     scriptStarted: true,
     scriptReady: false,
+    phase: "starting",
     listingsParsed: false,
     listingCount: 0,
+    buttonCount: 0,
     leafletLoaded: false,
     mapInitialized: false,
     tileLoads: 0,
     tileErrors: 0,
     lastError: null,
 });
+debugState.phase = "reading-dom";
 const mapElement = document.getElementById("rp-map");
 const viewInput = document.getElementById("rp-view-input");
 const grid = document.getElementById("rp-grid");
 const mapPanel = document.getElementById("rp-map-panel");
 const mapError = document.getElementById("rp-map-error");
+debugState.phase = "parsing-listings";
 const listings = JSON.parse(mapElement.dataset.listings);
 const locale = mapElement.dataset.locale;
 debugState.listingsParsed = true;
 debugState.listingCount = listings.length;
+debugState.phase = "binding-buttons";
 let map;
 let leafletPromise;
 
@@ -140,14 +145,14 @@ async function setView(view) {
     }
 }
 
-window.setView = setView;
-
 document.querySelectorAll(".rp-view-button").forEach((button) => {
+    debugState.buttonCount++;
     button.dataset.rpViewReady = "true";
     button.addEventListener("click", () => {
         setView(button.dataset.rpView);
     });
 });
 
+debugState.phase = "ready";
 debugState.scriptReady = true;
 if (viewInput.value === "map") setView("map");
