@@ -115,7 +115,6 @@ async function setView(view) {
 
 document.querySelectorAll(".rp-view-button").forEach((button) => {
     button.addEventListener("click", () => {
-        alert("test");
         setView(button.dataset.rpView);
     });
 });
