@@ -109,8 +109,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.querySelectorAll('[data-rp-view]').forEach((button) => {
-        button.addEventListener('click', () => setView(button.dataset.rpView));
+    document.querySelectorAll('.rp-view-button').forEach((button) => {
+        button.addEventListener('click', () => {
+            alert('test');
+            setView(button.dataset.rpView)
+        });
     });
 
     if (viewInput.value === 'map') setView('map');
