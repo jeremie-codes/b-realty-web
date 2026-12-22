@@ -91,7 +91,23 @@ class PropertyViewingRequestResource extends Resource
                 TextColumn::make('property.title')->label('Bien immobilier')->searchable(),
                 TextColumn::make('agent.name')->label('Agent')->searchable(),
                 TextColumn::make('preferred_at')->label('Date souhaitée')->dateTime('d/m/Y H:i')->sortable(),
-                TextColumn::make('status')->label('Statut')->badge(),
+                TextColumn::make('status')
+                    ->label('Statut')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pending' => 'En attente',
+                        'confirmed' => 'Confirmée',
+                        'declined' => 'Refusée',
+                        'cancelled' => 'Annulée',
+                        default => ucfirst($state),
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'confirmed' => 'success',
+                        'declined' => 'danger',
+                        'cancelled' => 'gray',
+                        default => 'info',
+                    }),
                 TextColumn::make('created_at')->label('Reçue le')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->recordActions([

@@ -34,7 +34,14 @@
                     <p>{{ $english ? 'Requested date' : 'Date souhaitée' }} :
                         <strong>{{ $viewingRequest->preferred_at?->format($english ? 'M j, Y H:i' : 'd/m/Y H:i') }}</strong>
                     </p>
-                    <p>{{ $english ? 'Status' : 'Statut' }} : <strong>{{ ucfirst($viewingRequest->status) }}</strong></p>
+                    @php($statusLabels = $english
+                        ? ['pending' => 'Pending', 'confirmed' => 'Confirmed', 'declined' => 'Declined', 'cancelled' => 'Cancelled']
+                        : ['pending' => 'En attente', 'confirmed' => 'Confirmée', 'declined' => 'Refusée', 'cancelled' => 'Annulée'])
+                    <p>{{ $english ? 'Status' : 'Statut' }} :
+                        <span class="ra-status {{ $viewingRequest->status === 'pending' ? 'is-pending' : '' }} is-{{ $viewingRequest->status }}">
+                            {{ $statusLabels[$viewingRequest->status] ?? ucfirst($viewingRequest->status) }}
+                        </span>
+                    </p>
                     @if ($viewingRequest->message)
                         <p><strong>{{ $english ? 'Client message' : 'Message du client' }}</strong></p>
                         <p>{{ $viewingRequest->message }}</p>

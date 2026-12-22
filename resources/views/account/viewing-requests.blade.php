@@ -34,7 +34,14 @@
                                 </td>
                                 <td>{{ $request->property->title }}</td>
                                 <td>{{ $request->preferred_at?->format($english ? 'M j, Y H:i' : 'd/m/Y H:i') }}</td>
-                                <td><span class="ra-status">{{ ucfirst($request->status) }}</span></td>
+                                @php($statusLabels = $english
+                                    ? ['pending' => 'Pending', 'confirmed' => 'Confirmed', 'declined' => 'Declined', 'cancelled' => 'Cancelled']
+                                    : ['pending' => 'En attente', 'confirmed' => 'Confirmée', 'declined' => 'Refusée', 'cancelled' => 'Annulée'])
+                                <td>
+                                    <span class="ra-status {{ $request->status === 'pending' ? 'is-pending' : '' }} is-{{ $request->status }}">
+                                        {{ $statusLabels[$request->status] ?? ucfirst($request->status) }}
+                                    </span>
+                                </td>
                                 <td>
                                     <a class="ra-button ra-button-secondary" href="{{ route('account.viewing-requests.show', $request) }}">
                                         {{ $english ? 'View' : 'Consulter' }}

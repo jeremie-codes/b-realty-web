@@ -594,6 +594,26 @@
   color: #756226
 }
 
+.ra-status.is-pending {
+  background: #fff0da;
+  color: #b65f00
+}
+
+.ra-status.is-confirmed {
+  background: var(--ra-green-soft);
+  color: var(--ra-green-dark)
+}
+
+.ra-status.is-declined {
+  background: #fde2e2;
+  color: #b42318
+}
+
+.ra-status.is-cancelled {
+  background: #eceff3;
+  color: #667085
+}
+
 .ra-main .widget-box-2 {
   margin-bottom: 20px;
   padding: 24px;

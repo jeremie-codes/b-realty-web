@@ -122,6 +122,12 @@ class PropertyViewingRequestsTest extends TestCase
             ->assertSee('+243800000002');
 
         $this->actingAs($agent)
+            ->get(route('account.viewing-requests.index', ['locale' => 'fr']))
+            ->assertOk()
+            ->assertSee('En attente')
+            ->assertSee('ra-status is-pending', false);
+
+        $this->actingAs($agent)
             ->get(route('account.viewing-requests.show', ['locale' => 'en', 'viewingRequest' => $request]))
             ->assertOk()
             ->assertSee('+243800000002');
