@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Property;
+use App\Models\PropertyViewingRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,31 @@ use Illuminate\Validation\Rules\Password;
 
 class AccountController extends Controller
 {
+    public function viewingRequests(Request $request): View
+    {
+        abort_unless($request->user()->role === 'agent', 404);
+
+        $requests = $request->user()->viewingRequestsAsAgent()
+            ->with(['client', 'property'])
+            ->latest('preferred_at')
+            ->paginate(12);
+
+        return view('account.viewing-requests', compact('requests'));
+    }
+
+    public function viewingRequest(Request $request, string $locale, PropertyViewingRequest $viewingRequest): View
+    {
+        abort_unless(
+            $request->user()->role === 'agent'
+            && $viewingRequest->agent_id === $request->user()->id,
+            404,
+        );
+
+        $viewingRequest->load(['client', 'property.features', 'property.media', 'agent']);
+
+        return view('account.viewing-request', compact('viewingRequest'));
+    }
+
     public function index(Request $request): View
     {
         $user = $request->user();

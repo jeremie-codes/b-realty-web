@@ -40,7 +40,7 @@
                                         <span class="ra-tag">{{ __('ui.property.verified') }}</span>
                                     @endif
                                     <span class="ra-tag ra-tag-muted">
-                                        {{ $property->listing_type === 'rent' ? __('ui.property.rent') : __('ui.property.sale') }}
+                                        {{ __('ui.property.' . ($property->listing_type === 'rent' ? 'rent' : $property->listing_type)) }}
                                     </span>
                                 </div>
                                 <h2 class="ra-property-title">
@@ -67,7 +67,7 @@
                                 <div class="ra-property-footer">
                                     <p class="ra-property-price">
                                         {{ $property->currency }} {{ number_format((float) $property->price, 0, ',', ' ') }}
-                                        @if ($property->listing_type === 'rent')
+                                        @if (in_array($property->listing_type, ['rent', 'rent_furnished', 'rent_unfurnished'], true))
                                             <small>{{ __('ui.property.monthly') }}</small>
                                         @endif
                                     </p>

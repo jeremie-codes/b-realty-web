@@ -52,6 +52,9 @@ class PropertyViewingRequestResource extends Resource
                     Placeholder::make('client_email')
                         ->label('Adresse e-mail')
                         ->content(fn (?PropertyViewingRequest $record): string => $record?->client?->email ?? '—'),
+                    Placeholder::make('client_phone')
+                        ->label('Téléphone du client')
+                        ->content(fn (?PropertyViewingRequest $record): string => $record?->client?->phone ?? '—'),
                     Placeholder::make('property_title')
                         ->label('Bien immobilier')
                         ->content(fn (?PropertyViewingRequest $record): string => $record?->property?->title ?? '—'),
@@ -84,6 +87,7 @@ class PropertyViewingRequestResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['client', 'agent', 'property']))
             ->columns([
                 TextColumn::make('client.name')->label('Client')->searchable()->sortable(),
+                TextColumn::make('client.phone')->label('Téléphone')->searchable(),
                 TextColumn::make('property.title')->label('Bien immobilier')->searchable(),
                 TextColumn::make('agent.name')->label('Agent')->searchable(),
                 TextColumn::make('preferred_at')->label('Date souhaitée')->dateTime('d/m/Y H:i')->sortable(),

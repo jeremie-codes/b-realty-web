@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Partner;
 use App\Models\Property;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +44,7 @@ class AccountPropertyController extends Controller
     {
         $this->ensureAgent($request);
 
-        return view('account.add');
+        return view('account.add', ['developers' => $this->availableDevelopers()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -50,21 +52,23 @@ class AccountPropertyController extends Controller
         $this->ensureAgent($request);
         $data = $this->validateProperty($request);
         $features = $data['features'] ?? [];
+        $amenities = $data['amenities'] ?? [];
+        $applianceOptions = $data['appliance_options'] ?? [];
         $images = $data['images'] ?? [];
-        unset($data['features'], $data['images']);
-        $features = $this->normalizeFeatures($features);
-        $data = $this->normalizePropertyDetails($data);
+        $pointsOfInterest = $data['points_of_interest'] ?? [];
+        unset($data['features'], $data['amenities'], $data['appliance_options'], $data['images'], $data['points_of_interest']);
+        $features = $this->normalizeFeatures($features, $amenities);
+        $data = $this->normalizePropertyDetails($data, $applianceOptions);
 
-        DB::transaction(function () use ($request, $data, $features, $images): void {
+        DB::transaction(function () use ($request, $data, $features, $images, $pointsOfInterest): void {
             $property = $request->user()->assignedProperties()->create([
                 ...$data,
                 'owner_id' => $request->user()->id,
                 'published' => false,
             ]);
 
-            if ($features) {
-                $property->features()->create($features);
-            }
+            $property->features()->create($features);
+            $property->pointsOfInterest()->createMany($pointsOfInterest);
 
             foreach ($images as $image) {
                 $property->addMedia($image)->toMediaCollection('images');
@@ -80,7 +84,10 @@ class AccountPropertyController extends Controller
         $this->ensureAgent($request);
         $this->authorizeProperty($request, $property);
 
-        return view('account.add', ['property' => $property->load(['features', 'media'])]);
+        return view('account.add', [
+            'property' => $property->load(['features', 'media', 'pointsOfInterest']),
+            'developers' => $this->availableDevelopers(),
+        ]);
     }
 
     public function destroyImage(Request $request, string $locale, Property $property, Media $media): RedirectResponse
@@ -104,14 +111,19 @@ class AccountPropertyController extends Controller
         $this->authorizeProperty($request, $property);
         $data = $this->validateProperty($request, $property);
         $features = $data['features'] ?? [];
+        $amenities = $data['amenities'] ?? [];
+        $applianceOptions = $data['appliance_options'] ?? [];
         $images = $data['images'] ?? [];
-        unset($data['features'], $data['images']);
-        $features = $this->normalizeFeatures($features);
-        $data = $this->normalizePropertyDetails($data);
+        $pointsOfInterest = $data['points_of_interest'] ?? [];
+        unset($data['features'], $data['amenities'], $data['appliance_options'], $data['images'], $data['points_of_interest']);
+        $features = $this->normalizeFeatures($features, $amenities);
+        $data = $this->normalizePropertyDetails($data, $applianceOptions);
 
-        DB::transaction(function () use ($property, $data, $features, $images): void {
+        DB::transaction(function () use ($property, $data, $features, $images, $pointsOfInterest): void {
             $property->update($data);
             $property->features()->updateOrCreate([], $features);
+            $property->pointsOfInterest()->delete();
+            $property->pointsOfInterest()->createMany($pointsOfInterest);
 
             foreach ($images as $image) {
                 $property->addMedia($image)->toMediaCollection('images');
@@ -134,6 +146,16 @@ class AccountPropertyController extends Controller
 
     private function validateProperty(Request $request, ?Property $property = null): array
     {
+        $pointsOfInterest = $request->input('points_of_interest', []);
+        if (is_array($pointsOfInterest)) {
+            $request->merge([
+                'points_of_interest' => array_values(array_filter(
+                    $pointsOfInterest,
+                    fn ($point): bool => is_array($point) && filled($point['name'] ?? null)
+                )),
+            ]);
+        }
+
         $existingImageCount = $property
             ? $property->media()->where('collection_name', 'images')->count()
             : 0;
@@ -151,15 +173,21 @@ class AccountPropertyController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
-            'type' => ['required', 'in:house,land,apartment,commercial,other'],
-            'listing_type' => ['required', 'in:sale,rent'],
+            'type' => ['required', 'in:house,land,apartment,furnished_apartment,commercial,other'],
+            'listing_type' => ['required', 'in:sale,rent,rent_furnished,rent_unfurnished'],
             'price' => ['required', 'numeric', 'min:0'],
             'currency' => ['required', 'in:USD,CDF,EUR'],
+            'developer_id' => ['nullable', 'exists:partners,id'],
+            'agent_name' => ['nullable', 'string', 'max:100'],
+            'agent_phone' => ['nullable', 'string', 'max:30'],
+            'tour_3d_url' => ['nullable', 'url', 'max:2048'],
+            'floor_plan_url' => ['nullable', 'url', 'max:2048'],
             'address' => ['nullable', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:100'],
             'neighborhood' => ['nullable', 'string', 'max:100'],
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
+            'title_status' => ['nullable', 'in:verified,pending_review,under_review'],
             'property_condition' => ['nullable', 'string', 'max:100'],
             'floors' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'heating' => ['nullable', 'string', 'max:100'],
@@ -171,7 +199,11 @@ class AccountPropertyController extends Controller
             'water_source' => ['nullable', 'string', 'max:100'],
             'hoa_fee' => ['nullable', 'numeric', 'min:0'],
             'appliances' => ['nullable', 'string', 'max:1000'],
+            'appliance_options' => ['sometimes', 'array'],
+            'appliance_options.*' => ['string', 'in:refrigerator,stove,microwave,dishwasher,washer,dryer,water_heater,air_conditioner'],
             'ownership_clarity' => ['nullable', 'string', 'max:5000'],
+            'amenities' => ['sometimes', 'array'],
+            'amenities.*' => ['string', 'in:pool,garden,security,generator,water_tank,solar_panels,balcony,terrace,garage,fence,gym,laundry,storage,servant_quarters,cctv'],
             'features' => ['sometimes', 'array'],
             'features.bedrooms' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'features.bathrooms' => ['nullable', 'integer', 'min:0', 'max:65535'],
@@ -180,6 +212,10 @@ class AccountPropertyController extends Controller
             'features.year_built' => ['nullable', 'integer', 'min:1800', 'max:'.now()->year],
             'features.parking_spaces' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'features.equipements' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'points_of_interest' => ['sometimes', 'array', 'max:20'],
+            'points_of_interest.*.name' => ['required', 'string', 'max:150'],
+            'points_of_interest.*.category' => ['required', 'in:school,hospital,transport,market,bank,restaurant,other'],
+            'points_of_interest.*.distance_km' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'images' => ['sometimes', 'array', 'max:'.$maxNewImages],
             'images.*' => ['image', 'max:10240'],
         ]);
@@ -200,27 +236,38 @@ class AccountPropertyController extends Controller
         return app()->getLocale() === 'en' ? $english : $french;
     }
 
-    private function normalizeFeatures(array $features): array
+    private function normalizeFeatures(array $features, array $amenities): array
     {
-        if (isset($features['equipements'])) {
-            $features['equipements'] = array_values(array_filter(
-                array_map('trim', explode(',', $features['equipements'])),
-                fn (string $equipment): bool => $equipment !== ''
-            ));
-        }
+        $customAmenities = is_string($features['equipements'] ?? null)
+            ? explode(',', $features['equipements'])
+            : [];
+        $features['equipements'] = array_values(array_unique(array_filter(
+            array_map('trim', [...$amenities, ...$customAmenities]),
+            fn (string $equipment): bool => $equipment !== ''
+        )));
 
         return $features;
     }
 
-    private function normalizePropertyDetails(array $data): array
+    private function normalizePropertyDetails(array $data, array $applianceOptions): array
     {
-        if (isset($data['appliances'])) {
-            $data['appliances'] = array_values(array_filter(
-                array_map('trim', explode(',', $data['appliances'])),
-                fn (string $appliance): bool => $appliance !== ''
-            ));
-        }
+        $customAppliances = is_string($data['appliances'] ?? null)
+            ? explode(',', $data['appliances'])
+            : [];
+        $data['appliances'] = array_values(array_unique(array_filter(
+            array_map('trim', [...$applianceOptions, ...$customAppliances]),
+            fn (string $appliance): bool => $appliance !== ''
+        )));
 
         return $data;
+    }
+
+    private function availableDevelopers(): Collection
+    {
+        return Partner::query()
+            ->where('type', 'partner')
+            ->where('published', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
     }
 }

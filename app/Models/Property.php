@@ -15,7 +15,9 @@ class Property extends Model implements HasMedia
     use InteractsWithMedia;
 
     protected $fillable = [
-        'owner_id', 'agent_id', 'title', 'description', 'type', 'listing_type',
+        'owner_id', 'agent_id', 'developer_id', 'agent_name', 'agent_phone',
+        'tour_3d_url', 'floor_plan_url', 'is_premium', 'premium_until',
+        'title', 'description', 'type', 'listing_type',
         'price', 'currency', 'address', 'city', 'neighborhood', 'latitude',
         'longitude', 'title_status', 'property_condition', 'floors', 'heating',
         'air_conditioning', 'flooring', 'interior_details', 'roof_type',
@@ -34,6 +36,8 @@ class Property extends Model implements HasMedia
             'floors' => 'integer',
             'verified' => 'boolean',
             'published' => 'boolean',
+            'is_premium' => 'boolean',
+            'premium_until' => 'datetime',
         ];
     }
 
@@ -45,6 +49,11 @@ class Property extends Model implements HasMedia
     public function agent(): BelongsTo
     {
         return $this->belongsTo(User::class, 'agent_id');
+    }
+
+    public function developer(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class, 'developer_id');
     }
 
     public function features(): HasOne
@@ -65,6 +74,11 @@ class Property extends Model implements HasMedia
     public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class);
+    }
+
+    public function pointsOfInterest(): HasMany
+    {
+        return $this->hasMany(PropertyPointOfInterest::class);
     }
 
     public function registerMediaCollections(): void

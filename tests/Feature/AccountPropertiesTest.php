@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Property;
+use App\Models\Partner;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -17,6 +18,7 @@ class AccountPropertiesTest extends TestCase
     {
         $agent = User::factory()->create(['role' => 'agent']);
         $anotherAgent = User::factory()->create(['role' => 'agent']);
+        $developer = Partner::create(['type' => 'partner', 'name' => 'Build RDC']);
         $property = $agent->assignedProperties()->create([
             'owner_id' => $agent->id,
             'title' => 'Published apartment',
@@ -51,8 +53,12 @@ class AccountPropertiesTest extends TestCase
             ->assertSee('name="images[]"', false)
             ->assertSee('<select id="city" name="city"', false)
             ->assertSee('value="Zongo"', false)
+            ->assertSee('value="furnished_apartment"', false)
             ->assertSee('id="latitude"', false)
-            ->assertSee('id="longitude"', false);
+            ->assertSee('id="longitude"', false)
+            ->assertSee('name="developer_id"', false)
+            ->assertSee('name="tour_3d_url"', false)
+            ->assertSee('id="poi-rows"', false);
 
         $this->post(route('account.properties.store', ['locale' => 'en']), [
             'title' => 'New family home',
@@ -61,10 +67,16 @@ class AccountPropertiesTest extends TestCase
             'listing_type' => 'sale',
             'price' => 125000,
             'currency' => 'USD',
+            'developer_id' => $developer->id,
+            'agent_name' => 'B-Realty',
+            'agent_phone' => '+243819429904',
+            'tour_3d_url' => 'https://example.com/tour',
+            'floor_plan_url' => 'https://example.com/plan.png',
             'city' => 'Kinshasa',
             'latitude' => -4.305,
             'longitude' => 15.307,
             'property_condition' => 'Excellent',
+            'title_status' => 'pending_review',
             'floors' => 2,
             'heating' => 'Central',
             'air_conditioning' => 'Split AC',
@@ -75,6 +87,11 @@ class AccountPropertiesTest extends TestCase
             'water_source' => 'Mixed',
             'hoa_fee' => 150,
             'appliances' => 'Refrigerator, Oven',
+            'appliance_options' => ['refrigerator'],
+            'amenities' => ['pool'],
+            'points_of_interest' => [
+                ['name' => 'École du quartier', 'category' => 'school', 'distance_km' => 1.2],
+            ],
             'ownership_clarity' => 'Title registered at the land registry.',
             'features' => [
                 'bedrooms' => 3,
@@ -90,10 +107,17 @@ class AccountPropertiesTest extends TestCase
         $this->assertFalse($newProperty->published);
         $this->assertEquals(-4.305, (float) $newProperty->latitude);
         $this->assertEquals(15.307, (float) $newProperty->longitude);
-        $this->assertSame(['Garden', 'Security'], $newProperty->features->equipements);
+        $this->assertSame(['pool', 'Garden', 'Security'], $newProperty->features->equipements);
         $this->assertSame('Excellent', $newProperty->property_condition);
+        $this->assertSame('pending_review', $newProperty->title_status);
         $this->assertSame(2, $newProperty->floors);
-        $this->assertSame(['Refrigerator', 'Oven'], $newProperty->appliances);
+        $this->assertSame(['refrigerator', 'Refrigerator', 'Oven'], $newProperty->appliances);
+        $this->assertSame($developer->id, $newProperty->developer_id);
+        $this->assertSame('B-Realty', $newProperty->agent_name);
+        $this->assertSame('+243819429904', $newProperty->agent_phone);
+        $this->assertSame('https://example.com/tour', $newProperty->tour_3d_url);
+        $this->assertSame('https://example.com/plan.png', $newProperty->floor_plan_url);
+        $this->assertSame('École du quartier', $newProperty->pointsOfInterest()->firstOrFail()->name);
         $this->assertSame('Title registered at the land registry.', $newProperty->ownership_clarity);
 
         $this->get(route('account.properties.edit', ['locale' => 'en', 'property' => $newProperty]))
@@ -103,14 +127,18 @@ class AccountPropertiesTest extends TestCase
         $this->put(route('account.properties.update', ['locale' => 'en', 'property' => $newProperty]), [
             'title' => 'Updated family home',
             'description' => 'Updated description.',
-            'type' => 'house',
+            'type' => 'furnished_apartment',
             'listing_type' => 'sale',
             'price' => 130000,
             'currency' => 'USD',
             'city' => 'Kinshasa',
             'features' => ['bedrooms' => 4],
         ])->assertRedirect($listUrl);
-        $this->assertDatabaseHas('properties', ['id' => $newProperty->id, 'title' => 'Updated family home']);
+        $this->assertDatabaseHas('properties', [
+            'id' => $newProperty->id,
+            'title' => 'Updated family home',
+            'type' => 'furnished_apartment',
+        ]);
 
         $this->get($listUrl.'?status=published')
             ->assertOk()

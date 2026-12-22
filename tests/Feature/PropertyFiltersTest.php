@@ -16,9 +16,45 @@ class PropertyFiltersTest extends TestCase
         $this->get(route('properties.index', ['locale' => 'fr']))
             ->assertOk()
             ->assertSee('Appartement')
+            ->assertSee('Appartement meublé')
             ->assertSee('Maison résidentielle')
             ->assertSee('Maison commerciale')
             ->assertSee('Terrain');
+    }
+
+    public function test_api_accepts_furnished_apartment_as_a_property_type_filter(): void
+    {
+        $property = $this->createProperty(User::factory()->create(), [
+            'title' => 'Furnished apartment listing',
+            'type' => 'furnished_apartment',
+        ], []);
+
+        $this->getJson('/api/v1/properties?type=furnished_apartment')
+            ->assertOk()
+            ->assertJsonFragment([
+                'id' => $property->id,
+                'type' => 'furnished_apartment',
+            ]);
+    }
+
+    public function test_advanced_filters_start_closed_and_open_when_an_advanced_filter_is_selected(): void
+    {
+        $defaultResponse = $this->get(route('properties.index', ['locale' => 'en']));
+        $defaultResponse->assertOk();
+        $this->assertDoesNotMatchRegularExpression(
+            '/<details class="rp-advanced"\s+open(?:\s|>)/',
+            $defaultResponse->getContent(),
+        );
+
+        $filteredResponse = $this->get(route('properties.index', [
+            'locale' => 'en',
+            'bedrooms' => 3,
+        ]));
+        $filteredResponse->assertOk();
+        $this->assertMatchesRegularExpression(
+            '/<details class="rp-advanced"\s+open(?:\s|>)/',
+            $filteredResponse->getContent(),
+        );
     }
 
     public function test_advanced_filters_and_nearby_radius_filter_public_properties(): void
@@ -71,6 +107,92 @@ class PropertyFiltersTest extends TestCase
             ->assertSee('Matching home')
             ->assertDontSee('Too far home')
             ->assertDontSee('Other city home');
+    }
+
+    public function test_filters_match_rental_subtypes_and_construction_features(): void
+    {
+        $owner = User::factory()->create();
+        $matching = $this->createProperty($owner, [
+            'title' => 'Matching furnished rental',
+            'type' => 'furnished_apartment',
+            'listing_type' => 'rent_furnished',
+            'floors' => 2,
+        ], [
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'area' => 120,
+            'lot_size' => 700,
+            'year_built' => 2015,
+            'parking_spaces' => 2,
+        ]);
+        $this->createProperty($owner, [
+            'title' => 'Nonmatching lease fixture',
+            'listing_type' => 'rent_unfurnished',
+            'floors' => 2,
+        ], [
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'area' => 120,
+            'lot_size' => 700,
+            'year_built' => 2015,
+            'parking_spaces' => 2,
+        ]);
+        $this->createProperty($owner, [
+            'title' => 'Too few floors',
+            'type' => 'furnished_apartment',
+            'listing_type' => 'rent_furnished',
+            'floors' => 1,
+        ], [
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'area' => 120,
+            'lot_size' => 700,
+            'year_built' => 2015,
+            'parking_spaces' => 2,
+        ]);
+
+        $this->get(route('properties.index', [
+            'locale' => 'en',
+            'type' => 'furnished_apartment',
+            'listing_type' => 'rent_furnished',
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'min_area' => 100,
+            'min_lot_size' => 500,
+            'min_year_built' => 2010,
+            'min_parking_spaces' => 1,
+            'floors' => 2,
+        ]))
+            ->assertOk()
+            ->assertSee($matching->title)
+            ->assertDontSee('Nonmatching lease fixture')
+            ->assertDontSee('Too few floors');
+    }
+
+    public function test_filters_require_selected_amenities_and_appliances(): void
+    {
+        $owner = User::factory()->create();
+        $this->createProperty($owner, [
+            'title' => 'Property with amenities',
+            'appliances' => ['refrigerator', 'dishwasher'],
+        ], [
+            'equipements' => ['pool', 'garden'],
+        ]);
+        $this->createProperty($owner, [
+            'title' => 'Property missing garden',
+            'appliances' => ['refrigerator', 'dishwasher'],
+        ], [
+            'equipements' => ['pool'],
+        ]);
+
+        $this->get(route('properties.index', [
+            'locale' => 'en',
+            'amenities' => ['pool', 'garden'],
+            'appliances' => ['refrigerator', 'dishwasher'],
+        ]))
+            ->assertOk()
+            ->assertSee('Property with amenities')
+            ->assertDontSee('Property missing garden');
     }
 
     public function test_maximum_price_filter_works_without_a_minimum_price(): void

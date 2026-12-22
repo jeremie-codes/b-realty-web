@@ -18,6 +18,7 @@ class BRealtyDemoSeeder extends Seeder
             PartnersSeeder::class,
             PropertiesSeeder::class,
             PropertyFeaturesSeeder::class,
+            PropertyPointsOfInterestSeeder::class,
             PropertyMediaSeeder::class,
             FavoritesSeeder::class,
             PropertyViewingRequestsSeeder::class,

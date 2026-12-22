@@ -32,6 +32,11 @@
             @if (request()->routeIs('account.properties.create')) aria-current="page" @endif>
             {{ $locale === 'en' ? 'Add a property' : 'Ajouter un bien' }}
         </a>
+        <a class="ra-sidebar-link {{ request()->routeIs('account.viewing-requests*') ? 'is-active' : '' }}"
+            href="{{ route('account.viewing-requests.index') }}"
+            @if (request()->routeIs('account.viewing-requests*')) aria-current="page" @endif>
+            {{ $locale === 'en' ? 'Viewing requests' : 'Demandes de visite' }}
+        </a>
     @endif
 
     <a class="ra-sidebar-link" href="{{ route('home') }}">

@@ -5,6 +5,48 @@
     $property = $property ?? null;
     $existingImageCount = $property?->getMedia('images')->count() ?? 0;
     $remainingImageSlots = max(0, 5 - $existingImageCount);
+    $amenityOptions = [
+        'pool' => ['Pool', 'Piscine'],
+        'garden' => ['Garden', 'Jardin'],
+        'security' => ['24-hour security', 'Sécurité 24h'],
+        'generator' => ['Generator', 'Groupe électrogène'],
+        'water_tank' => ['Water tank', 'Citerne d’eau'],
+        'solar_panels' => ['Solar panels', 'Panneaux solaires'],
+        'balcony' => ['Balcony', 'Balcon'],
+        'terrace' => ['Terrace', 'Terrasse'],
+        'garage' => ['Garage', 'Garage'],
+        'fence' => ['Fence', 'Clôture'],
+        'gym' => ['Gym', 'Salle de sport'],
+        'laundry' => ['Laundry room', 'Buanderie'],
+        'storage' => ['Storage', 'Rangement'],
+        'servant_quarters' => ['Servant quarters', 'Quartier domestique'],
+        'cctv' => ['Video surveillance', 'Vidéosurveillance'],
+    ];
+    $applianceOptions = [
+        'refrigerator' => ['Refrigerator', 'Réfrigérateur'],
+        'stove' => ['Stove', 'Cuisinière'],
+        'microwave' => ['Microwave', 'Micro-ondes'],
+        'dishwasher' => ['Dishwasher', 'Lave-vaisselle'],
+        'washer' => ['Washing machine', 'Machine à laver'],
+        'dryer' => ['Dryer', 'Sèche-linge'],
+        'water_heater' => ['Water heater', 'Chauffe-eau'],
+        'air_conditioner' => ['Air conditioner', 'Climatiseur'],
+    ];
+    $savedAmenities = $property?->features?->equipements ?? [];
+    $selectedAmenities = old('amenities', array_values(array_intersect($savedAmenities, array_keys($amenityOptions))));
+    $selectedAmenities = is_array($selectedAmenities) ? $selectedAmenities : [];
+    $customAmenities = old('features.equipements', implode(', ', array_diff($savedAmenities, array_keys($amenityOptions))));
+    $savedAppliances = $property?->appliances ?? [];
+    $selectedAppliances = old('appliance_options', array_values(array_intersect($savedAppliances, array_keys($applianceOptions))));
+    $selectedAppliances = is_array($selectedAppliances) ? $selectedAppliances : [];
+    $customAppliances = old('appliances', implode(', ', array_diff($savedAppliances, array_keys($applianceOptions))));
+    $savedPoints = $property?->pointsOfInterest?->map(fn ($point) => [
+        'name' => $point->name,
+        'category' => $point->category,
+        'distance_km' => $point->distance_km,
+    ])->all() ?? [];
+    $pointsOfInterest = old('points_of_interest', $savedPoints);
+    $pointsOfInterest = is_array($pointsOfInterest) ? $pointsOfInterest : [];
 @endphp
 
 @section('title', $property
@@ -187,7 +229,7 @@
                     <label for="type">{{ $english ? 'Property Type' : 'Type de bien' }}:<span>*</span></label>
                     <select id="type" name="type" class="select_js" required>
                         <option value="">{{ $english ? 'Choose a type' : 'Choisir un type' }}</option>
-                        @foreach(['house' => ['House', 'Maison'], 'apartment' => ['Apartment', 'Appartement'], 'land' => ['Land', 'Terrain'], 'commercial' => ['Commercial', 'Commercial'], 'other' => ['Other', 'Autre']] as $value => $labels)
+                        @foreach(['house' => ['House', 'Maison'], 'apartment' => ['Apartment', 'Appartement'], 'furnished_apartment' => ['Furnished apartment', 'Appartement meublé'], 'land' => ['Land', 'Terrain'], 'commercial' => ['Commercial', 'Commercial'], 'other' => ['Other', 'Autre']] as $value => $labels)
                             <option value="{{ $value }}" @selected(old('type', $property?->type) === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
                         @endforeach
                     </select>
@@ -196,8 +238,54 @@
                     <label for="listing_type">{{ $english ? 'Listing Type' : 'Type d’offre' }}:<span>*</span></label>
                     <select id="listing_type" name="listing_type" class="select_js" required>
                         <option value="sale" @selected(old('listing_type', $property?->listing_type) === 'sale')>{{ $english ? 'For sale' : 'À vendre' }}</option>
-                        <option value="rent" @selected(old('listing_type', $property?->listing_type) === 'rent')>{{ $english ? 'For rent' : 'À louer' }}</option>
+                        <option value="rent" @selected(old('listing_type', $property?->listing_type) === 'rent')>{{ $english ? 'For rent (all)' : 'À louer (tous)' }}</option>
+                        <option value="rent_furnished" @selected(old('listing_type', $property?->listing_type) === 'rent_furnished')>{{ $english ? 'Furnished rental' : 'Location meublée' }}</option>
+                        <option value="rent_unfurnished" @selected(old('listing_type', $property?->listing_type) === 'rent_unfurnished')>{{ $english ? 'Unfurnished rental' : 'Location non meublée' }}</option>
                     </select>
+                </div>
+                <div class="box-fieldset">
+                    <label for="title_status">{{ $english ? 'Title status' : 'Statut du titre' }}:</label>
+                    <select id="title_status" name="title_status" class="select_js">
+                        <option value="">{{ $english ? 'Choose a status' : 'Choisir un statut' }}</option>
+                        <option value="verified" @selected(old('title_status', $property?->title_status) === 'verified')>{{ $english ? 'Verified' : 'Vérifié' }}</option>
+                        <option value="pending_review" @selected(old('title_status', $property?->title_status) === 'pending_review')>{{ $english ? 'Pending review' : 'En cours' }}</option>
+                        <option value="under_review" @selected(old('title_status', $property?->title_status) === 'under_review')>{{ $english ? 'Under review' : 'À examiner' }}</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="widget-box-2">
+            <h5 class="title">{{ $english ? 'Contact and media' : 'Contact et médias' }}</h5>
+            <div class="box grid-2 gap-30">
+                <div class="box-fieldset">
+                    <label for="developer_id">{{ $english ? 'Associated developer' : 'Promoteur associé' }}:</label>
+                    <select id="developer_id" name="developer_id" class="select_js">
+                        <option value="">{{ $english ? 'No developer' : 'Aucun promoteur' }}</option>
+                        @foreach($developers ?? [] as $developer)
+                            <option value="{{ $developer->id }}" @selected((string) old('developer_id', $property?->developer_id) === (string) $developer->id)>{{ $developer->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="box-fieldset">
+                    <label for="agent_name">{{ $english ? 'Agent name' : 'Nom de l’agent' }}:</label>
+                    <input id="agent_name" name="agent_name" type="text" maxlength="100" class="form-control"
+                        value="{{ old('agent_name', $property?->agent_name ?? 'B-Realty') }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="agent_phone">{{ $english ? 'Agent phone' : 'Téléphone de l’agent' }}:</label>
+                    <input id="agent_phone" name="agent_phone" type="tel" maxlength="30" class="form-control"
+                        value="{{ old('agent_phone', $property?->agent_phone ?? '+243819429904') }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="tour_3d_url">{{ $english ? '3D tour URL' : 'URL de visite 3D' }}:</label>
+                    <input id="tour_3d_url" name="tour_3d_url" type="url" maxlength="2048" class="form-control"
+                        placeholder="https://..." value="{{ old('tour_3d_url', $property?->tour_3d_url) }}">
+                </div>
+                <div class="box-fieldset">
+                    <label for="floor_plan_url">{{ $english ? 'Floor plan image URL' : 'URL du plan d’étage' }}:</label>
+                    <input id="floor_plan_url" name="floor_plan_url" type="url" maxlength="2048" class="form-control"
+                        placeholder="https://..." value="{{ old('floor_plan_url', $property?->floor_plan_url) }}">
                 </div>
             </div>
         </div>
@@ -207,8 +295,16 @@
             <div class="box grid-2 gap-30">
                 <div class="box-fieldset">
                     <label for="property_condition">{{ $english ? 'Condition' : 'État général' }}:</label>
-                    <input id="property_condition" name="property_condition" type="text" maxlength="100" class="form-control"
-                        value="{{ old('property_condition', $property?->property_condition) }}">
+                    @php($conditionValue = old('property_condition', $property?->property_condition))
+                    <select id="property_condition" name="property_condition" class="select_js">
+                        <option value="">{{ $english ? 'Choose a condition' : 'Choisir un état' }}</option>
+                        @foreach(['new' => ['New', 'Neuf'], 'excellent' => ['Excellent', 'Excellent'], 'good' => ['Good', 'Bon'], 'fair' => ['Fair', 'Correct'], 'needs_work' => ['Needs work', 'À rénover']] as $value => $labels)
+                            <option value="{{ $value }}" @selected($conditionValue === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
+                        @endforeach
+                        @if($conditionValue && !in_array($conditionValue, ['new', 'excellent', 'good', 'fair', 'needs_work'], true))
+                            <option value="{{ $conditionValue }}" selected>{{ $conditionValue }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="box-fieldset">
                     <label for="floors">{{ $english ? 'Floors' : 'Nombre d’étages' }}:</label>
@@ -217,28 +313,68 @@
                 </div>
                 <div class="box-fieldset">
                     <label for="heating">{{ $english ? 'Heating' : 'Chauffage' }}:</label>
-                    <input id="heating" name="heating" type="text" maxlength="100" class="form-control"
-                        value="{{ old('heating', $property?->heating) }}">
+                    @php($heatingValue = old('heating', $property?->heating))
+                    <select id="heating" name="heating" class="select_js">
+                        <option value="">{{ $english ? 'Choose' : 'Choisir' }}</option>
+                        @foreach(['none' => ['None', 'Aucun'], 'central' => ['Central', 'Central'], 'electric' => ['Electric', 'Électrique'], 'gas' => ['Gas', 'Gaz']] as $value => $labels)
+                            <option value="{{ $value }}" @selected($heatingValue === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
+                        @endforeach
+                        @if($heatingValue && !in_array($heatingValue, ['none', 'central', 'electric', 'gas'], true))
+                            <option value="{{ $heatingValue }}" selected>{{ $heatingValue }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="box-fieldset">
                     <label for="air_conditioning">{{ $english ? 'Air conditioning' : 'Climatisation' }}:</label>
-                    <input id="air_conditioning" name="air_conditioning" type="text" maxlength="100" class="form-control"
-                        value="{{ old('air_conditioning', $property?->air_conditioning) }}">
+                    @php($coolingValue = old('air_conditioning', $property?->air_conditioning))
+                    <select id="air_conditioning" name="air_conditioning" class="select_js">
+                        <option value="">{{ $english ? 'Choose' : 'Choisir' }}</option>
+                        @foreach(['none' => ['None', 'Aucun'], 'central_ac' => ['Central air conditioning', 'Climatisation centrale'], 'split_ac' => ['Split AC', 'Split AC'], 'ceiling_fan' => ['Ceiling fan', 'Ventilateur']] as $value => $labels)
+                            <option value="{{ $value }}" @selected($coolingValue === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
+                        @endforeach
+                        @if($coolingValue && !in_array($coolingValue, ['none', 'central_ac', 'split_ac', 'ceiling_fan'], true))
+                            <option value="{{ $coolingValue }}" selected>{{ $coolingValue }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="box-fieldset">
                     <label for="flooring">{{ $english ? 'Flooring' : 'Type de sol' }}:</label>
-                    <input id="flooring" name="flooring" type="text" maxlength="100" class="form-control"
-                        value="{{ old('flooring', $property?->flooring) }}">
+                    @php($flooringValue = old('flooring', $property?->flooring))
+                    <select id="flooring" name="flooring" class="select_js">
+                        <option value="">{{ $english ? 'Choose' : 'Choisir' }}</option>
+                        @foreach(['tile' => ['Tile', 'Carrelage'], 'hardwood' => ['Hardwood', 'Parquet'], 'marble' => ['Marble', 'Marbre'], 'concrete' => ['Concrete', 'Béton'], 'vinyl' => ['Vinyl', 'Vinyle']] as $value => $labels)
+                            <option value="{{ $value }}" @selected($flooringValue === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
+                        @endforeach
+                        @if($flooringValue && !in_array($flooringValue, ['tile', 'hardwood', 'marble', 'concrete', 'vinyl'], true))
+                            <option value="{{ $flooringValue }}" selected>{{ $flooringValue }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="box-fieldset">
                     <label for="roof_type">{{ $english ? 'Roof' : 'Toiture' }}:</label>
-                    <input id="roof_type" name="roof_type" type="text" maxlength="100" class="form-control"
-                        value="{{ old('roof_type', $property?->roof_type) }}">
+                    @php($roofValue = old('roof_type', $property?->roof_type))
+                    <select id="roof_type" name="roof_type" class="select_js">
+                        <option value="">{{ $english ? 'Choose' : 'Choisir' }}</option>
+                        @foreach(['concrete_slab' => ['Concrete slab', 'Dalle béton'], 'metal_sheet' => ['Metal sheet', 'Tôle'], 'tile_roof' => ['Tiles', 'Tuiles'], 'thatch' => ['Thatch', 'Chaume']] as $value => $labels)
+                            <option value="{{ $value }}" @selected($roofValue === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
+                        @endforeach
+                        @if($roofValue && !in_array($roofValue, ['concrete_slab', 'metal_sheet', 'tile_roof', 'thatch'], true))
+                            <option value="{{ $roofValue }}" selected>{{ $roofValue }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="box-fieldset">
                     <label for="water_source">{{ $english ? 'Water source' : 'Source d’eau' }}:</label>
-                    <input id="water_source" name="water_source" type="text" maxlength="100" class="form-control"
-                        value="{{ old('water_source', $property?->water_source) }}">
+                    @php($waterValue = old('water_source', $property?->water_source))
+                    <select id="water_source" name="water_source" class="select_js">
+                        <option value="">{{ $english ? 'Choose' : 'Choisir' }}</option>
+                        @foreach(['regideso' => ['REGIDESO', 'REGIDESO'], 'well' => ['Well / borehole', 'Puits / forage'], 'tank' => ['Water tank', 'Citerne'], 'mixed' => ['Mixed', 'Mixte']] as $value => $labels)
+                            <option value="{{ $value }}" @selected($waterValue === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
+                        @endforeach
+                        @if($waterValue && !in_array($waterValue, ['regideso', 'well', 'tank', 'mixed'], true))
+                            <option value="{{ $waterValue }}" selected>{{ $waterValue }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="box-fieldset">
                     <label for="hoa_fee">{{ $english ? 'Monthly HOA fee' : 'Charges mensuelles' }}:</label>
@@ -254,9 +390,9 @@
                     <textarea id="exterior_details" name="exterior_details" class="textarea" maxlength="5000">{{ old('exterior_details', $property?->exterior_details) }}</textarea>
                 </div>
                 <div class="box-fieldset">
-                    <label for="appliances">{{ $english ? 'Included appliances' : 'Appareils inclus' }}:</label>
+                    <label for="appliances">{{ $english ? 'Other included appliances' : 'Autres appareils inclus' }}:</label>
                     <input id="appliances" name="appliances" type="text" maxlength="1000" class="form-control"
-                        value="{{ old('appliances', implode(', ', $property?->appliances ?? [])) }}"
+                        value="{{ $customAppliances }}"
                         placeholder="{{ $english ? 'Refrigerator, oven, washing machine' : 'Réfrigérateur, cuisinière, machine à laver' }}">
                 </div>
                 <div class="box-fieldset">
@@ -289,13 +425,63 @@
         </div>
 
         <div class="widget-box-2">
-            <h5 class="title">{{ $english ? 'Amenities' : 'Équipements' }}</h5>
-            <div class="box-fieldset">
-                <label for="equipements">{{ $english ? 'Separate amenities with commas' : 'Séparer les équipements par des virgules' }}:</label>
-                <input id="equipements" name="features[equipements]" type="text" class="form-control"
-                    value="{{ old('features.equipements', implode(', ', $property?->features?->equipements ?? [])) }}"
-                    placeholder="{{ $english ? 'Garden, parking, security' : 'Jardin, parking, sécurité' }}">
+            <h5 class="title">{{ $english ? 'Included appliances' : 'Appareils inclus' }}</h5>
+            <div class="box grid-3 gap-20">
+                @foreach($applianceOptions as $value => $labels)
+                    <label class="d-flex align-items-center gap-8">
+                        <input type="checkbox" name="appliance_options[]" value="{{ $value }}" @checked(in_array($value, $selectedAppliances, true))>
+                        <span>{{ $english ? $labels[0] : $labels[1] }}</span>
+                    </label>
+                @endforeach
             </div>
+        </div>
+
+        <div class="widget-box-2">
+            <h5 class="title">{{ $english ? 'Amenities' : 'Équipements' }}</h5>
+            <div class="box grid-3 gap-20">
+                @foreach($amenityOptions as $value => $labels)
+                    <label class="d-flex align-items-center gap-8">
+                        <input type="checkbox" name="amenities[]" value="{{ $value }}" @checked(in_array($value, $selectedAmenities, true))>
+                        <span>{{ $english ? $labels[0] : $labels[1] }}</span>
+                    </label>
+                @endforeach
+            </div>
+            <div class="box-fieldset mt-15">
+                <label for="equipements">{{ $english ? 'Other amenities' : 'Autres équipements' }}:</label>
+                <input id="equipements" name="features[equipements]" type="text" class="form-control"
+                    value="{{ $customAmenities }}"
+                    placeholder="{{ $english ? 'Describe other amenities' : 'Décrire les autres équipements' }}">
+            </div>
+        </div>
+
+        <div class="widget-box-2">
+            <h5 class="title">{{ $english ? 'Nearby points of interest' : 'Points d’intérêt à proximité' }}</h5>
+            <div id="poi-rows" class="box" data-next-index="{{ count($pointsOfInterest) }}">
+                @foreach($pointsOfInterest as $index => $point)
+                    <div class="box grid-3 gap-20 ra-poi-row">
+                        <div class="box-fieldset">
+                            <label>{{ $english ? 'Place name' : 'Nom du lieu' }}</label>
+                            <input name="points_of_interest[{{ $index }}][name]" type="text" maxlength="150" class="form-control"
+                                value="{{ $point['name'] ?? '' }}">
+                        </div>
+                        <div class="box-fieldset">
+                            <label>{{ $english ? 'Category' : 'Catégorie' }}</label>
+                            <select name="points_of_interest[{{ $index }}][category]" class="select_js">
+                                @foreach(['school' => ['School', 'École'], 'hospital' => ['Hospital', 'Hôpital'], 'transport' => ['Transport', 'Transport'], 'market' => ['Market', 'Marché'], 'bank' => ['Bank', 'Banque'], 'restaurant' => ['Restaurant', 'Restaurant'], 'other' => ['Other', 'Autre']] as $value => $labels)
+                                    <option value="{{ $value }}" @selected(($point['category'] ?? 'other') === $value)>{{ $english ? $labels[0] : $labels[1] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="box-fieldset">
+                            <label>{{ $english ? 'Distance (km)' : 'Distance (km)' }}</label>
+                            <input name="points_of_interest[{{ $index }}][distance_km]" type="number" min="0" max="10000" step="0.1" class="form-control"
+                                value="{{ $point['distance_km'] ?? '' }}">
+                        </div>
+                        <button type="button" class="tf-btn btn-line ra-poi-remove">{{ $english ? 'Remove' : 'Retirer' }}</button>
+                    </div>
+                @endforeach
+            </div>
+            <button type="button" id="add-poi" class="tf-btn btn-line">{{ $english ? 'Add a point of interest' : 'Ajouter un point d’intérêt' }}</button>
         </div>
 
         <p class="text-variant-1 text-center">
@@ -402,6 +588,86 @@
         });
 
         renderPreviews();
+    })();
+</script>
+<script>
+    (function() {
+        var rows = document.getElementById('poi-rows');
+        var addButton = document.getElementById('add-poi');
+        if (!rows || !addButton) return;
+
+        var english = @json($english);
+        var nextIndex = Number(rows.dataset.nextIndex);
+        var categories = [
+            ['school', english ? 'School' : 'École'],
+            ['hospital', english ? 'Hospital' : 'Hôpital'],
+            ['transport', english ? 'Transport' : 'Transport'],
+            ['market', english ? 'Market' : 'Marché'],
+            ['bank', english ? 'Bank' : 'Banque'],
+            ['restaurant', 'Restaurant'],
+            ['other', english ? 'Other' : 'Autre']
+        ];
+
+        function addField(row, labelText, name, type, placeholder) {
+            var field = document.createElement('div');
+            field.className = 'box-fieldset';
+            var label = document.createElement('label');
+            label.textContent = labelText;
+            var input = document.createElement('input');
+            input.name = name;
+            input.type = type;
+            input.className = 'form-control';
+            if (placeholder) input.placeholder = placeholder;
+            if (type === 'number') {
+                input.min = '0';
+                input.max = '10000';
+                input.step = '0.1';
+            } else {
+                input.maxLength = 150;
+            }
+            field.appendChild(label);
+            field.appendChild(input);
+            row.appendChild(field);
+        }
+
+        function addRow() {
+            var index = nextIndex++;
+            var row = document.createElement('div');
+            row.className = 'box grid-3 gap-20 ra-poi-row';
+            addField(row, english ? 'Place name' : 'Nom du lieu', 'points_of_interest[' + index + '][name]', 'text');
+
+            var categoryField = document.createElement('div');
+            categoryField.className = 'box-fieldset';
+            var categoryLabel = document.createElement('label');
+            categoryLabel.textContent = english ? 'Category' : 'Catégorie';
+            var categorySelect = document.createElement('select');
+            categorySelect.name = 'points_of_interest[' + index + '][category]';
+            categorySelect.className = 'select_js';
+            categories.forEach(function(category) {
+                var option = document.createElement('option');
+                option.value = category[0];
+                option.textContent = category[1];
+                categorySelect.appendChild(option);
+            });
+            categoryField.appendChild(categoryLabel);
+            categoryField.appendChild(categorySelect);
+            row.appendChild(categoryField);
+            addField(row, english ? 'Distance (km)' : 'Distance (km)', 'points_of_interest[' + index + '][distance_km]', 'number');
+
+            var removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'tf-btn btn-line ra-poi-remove';
+            removeButton.textContent = english ? 'Remove' : 'Retirer';
+            row.appendChild(removeButton);
+            rows.appendChild(row);
+        }
+
+        addButton.addEventListener('click', addRow);
+        rows.addEventListener('click', function(event) {
+            if (event.target.closest('.ra-poi-remove')) {
+                event.target.closest('.ra-poi-row').remove();
+            }
+        });
     })();
 </script>
 @endsection

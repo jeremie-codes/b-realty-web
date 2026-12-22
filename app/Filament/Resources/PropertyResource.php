@@ -10,6 +10,8 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TagsInput;
@@ -62,6 +64,7 @@ class PropertyResource extends Resource
                         ->options([
                             'house' => 'Maison',
                             'apartment' => 'Appartement',
+                            'furnished_apartment' => 'Appartement meublé',
                             'land' => 'Terrain',
                             'commercial' => 'Bien commercial',
                             'other' => 'Autre',
@@ -70,7 +73,12 @@ class PropertyResource extends Resource
                         ->native(false),
                     Select::make('listing_type')
                         ->label('Type d’offre')
-                        ->options(['sale' => 'À vendre', 'rent' => 'À louer'])
+                        ->options([
+                            'sale' => 'À vendre',
+                            'rent' => 'Location (toutes)',
+                            'rent_furnished' => 'Location meublée',
+                            'rent_unfurnished' => 'Location non meublée',
+                        ])
                         ->required()
                         ->native(false),
                     TextInput::make('price')->label('Prix')->numeric()->minValue(0)->required(),
@@ -84,7 +92,27 @@ class PropertyResource extends Resource
             Section::make('Détails complémentaires')
                 ->columns(2)
                 ->schema([
-                    TextInput::make('property_condition')->label('État général')->maxLength(100),
+                    Select::make('property_condition')
+                        ->label('État général')
+                        ->options([
+                            'new' => 'Neuf',
+                            'excellent' => 'Excellent',
+                            'good' => 'Bon',
+                            'fair' => 'Correct',
+                            'needs_work' => 'À rénover',
+                            'Excellent' => 'Excellent (ancienne valeur)',
+                            'Good' => 'Bon (ancienne valeur)',
+                            'Fair' => 'Correct (ancienne valeur)',
+                        ])
+                        ->native(false),
+                    Select::make('title_status')
+                        ->label('Statut du titre')
+                        ->options([
+                            'verified' => 'Vérifié',
+                            'pending_review' => 'En cours',
+                            'under_review' => 'À examiner',
+                        ])
+                        ->native(false),
                     TextInput::make('floors')->label('Nombre d’étages')->numeric()->minValue(0)->maxValue(65535),
                     TextInput::make('heating')->label('Chauffage')->maxLength(100),
                     TextInput::make('air_conditioning')->label('Climatisation')->maxLength(100),
@@ -97,6 +125,42 @@ class PropertyResource extends Resource
                     TagsInput::make('appliances')->label('Appareils inclus')->columnSpanFull(),
                     Textarea::make('ownership_clarity')->label('Clarté de propriété')->rows(3)->columnSpanFull(),
                 ]),
+            Section::make('Contact et médias')
+                ->columns(2)
+                ->schema([
+                    Select::make('developer_id')
+                        ->label('Promoteur associé')
+                        ->relationship('developer', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->native(false),
+                    TextInput::make('agent_name')->label('Nom de l’agent')->maxLength(100),
+                    TextInput::make('agent_phone')->label('Téléphone de l’agent')->tel()->maxLength(30),
+                    TextInput::make('tour_3d_url')->label('URL de visite 3D')->url()->maxLength(2048),
+                    TextInput::make('floor_plan_url')->label('URL du plan d’étage')->url()->maxLength(2048),
+                    Repeater::make('pointsOfInterest')
+                        ->label('Points d’intérêt à proximité')
+                        ->relationship()
+                        ->schema([
+                            TextInput::make('name')->label('Nom du lieu')->required()->maxLength(150),
+                            Select::make('category')
+                                ->label('Catégorie')
+                                ->options([
+                                    'school' => 'École',
+                                    'hospital' => 'Hôpital',
+                                    'transport' => 'Transport',
+                                    'market' => 'Marché',
+                                    'bank' => 'Banque',
+                                    'restaurant' => 'Restaurant',
+                                    'other' => 'Autre',
+                                ])
+                                ->required()
+                                ->native(false),
+                            TextInput::make('distance_km')->label('Distance (km)')->numeric()->minValue(0),
+                        ])
+                        ->columns(3)
+                        ->columnSpanFull(),
+                ]),
             Section::make('Localisation')
                 ->columns(2)
                 ->schema([
@@ -105,7 +169,6 @@ class PropertyResource extends Resource
                     TextInput::make('neighborhood')->label('Quartier')->maxLength(100),
                     TextInput::make('latitude')->label('Latitude')->numeric()->minValue(-90)->maxValue(90),
                     TextInput::make('longitude')->label('Longitude')->numeric()->minValue(-180)->maxValue(180),
-                    TextInput::make('title_status')->label('Statut du titre foncier')->maxLength(50),
                 ]),
             Section::make('Propriétaire et agent')
                 ->columns(2)
@@ -137,6 +200,10 @@ class PropertyResource extends Resource
                 ->schema([
                     Toggle::make('verified')->label('Bien vérifié')->default(false),
                     Toggle::make('published')->label('Publié sur le site')->default(false),
+                    Toggle::make('is_premium')->label('Bien premium')->default(false),
+                    DatePicker::make('premium_until')
+                        ->label('Fin de mise en avant')
+                        ->visible(fn ($get): bool => (bool) $get('is_premium')),
                 ]),
         ]);
     }
@@ -161,7 +228,12 @@ class PropertyResource extends Resource
                     ->options([1 => 'Publié', 0 => 'Brouillon']),
                 SelectFilter::make('listing_type')
                     ->label('Offre')
-                    ->options(['sale' => 'À vendre', 'rent' => 'À louer']),
+                    ->options([
+                        'sale' => 'À vendre',
+                        'rent' => 'Location (ancienne)',
+                        'rent_furnished' => 'Location meublée',
+                        'rent_unfurnished' => 'Location non meublée',
+                    ]),
             ])
             ->headerActions([CreateAction::make()->label('Ajouter un bien')])
             ->recordActions([

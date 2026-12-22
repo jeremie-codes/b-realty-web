@@ -89,4 +89,64 @@ class PropertyViewingRequestsTest extends TestCase
 
         $this->assertSame(0, PropertyViewingRequest::count());
     }
+
+    public function test_agent_can_list_and_view_only_their_own_viewing_requests(): void
+    {
+        $agent = User::factory()->create(['role' => 'agent', 'phone' => '+243800000001']);
+        $otherAgent = User::factory()->create(['role' => 'agent']);
+        $client = User::factory()->create(['phone' => '+243800000002']);
+        $property = Property::create([
+            'owner_id' => $agent->id,
+            'agent_id' => $agent->id,
+            'title' => 'Agent request property',
+            'description' => 'A property assigned to the agent.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 100000,
+            'city' => 'Kinshasa',
+            'published' => true,
+        ]);
+        $request = PropertyViewingRequest::create([
+            'property_id' => $property->id,
+            'client_id' => $client->id,
+            'agent_id' => $agent->id,
+            'preferred_at' => now()->addDay(),
+            'message' => 'I would like to visit this property.',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($agent)
+            ->get(route('account.viewing-requests.index', ['locale' => 'en']))
+            ->assertOk()
+            ->assertSee('Agent request property')
+            ->assertSee('+243800000002');
+
+        $this->actingAs($agent)
+            ->get(route('account.viewing-requests.show', ['locale' => 'en', 'viewingRequest' => $request]))
+            ->assertOk()
+            ->assertSee('+243800000002');
+
+        $otherProperty = Property::create([
+            'owner_id' => $otherAgent->id,
+            'agent_id' => $otherAgent->id,
+            'title' => 'Other agent property',
+            'description' => 'Another agent property.',
+            'type' => 'house',
+            'listing_type' => 'sale',
+            'price' => 90000,
+            'city' => 'Goma',
+            'published' => true,
+        ]);
+        $otherRequest = PropertyViewingRequest::create([
+            'property_id' => $otherProperty->id,
+            'client_id' => $client->id,
+            'agent_id' => $otherAgent->id,
+            'preferred_at' => now()->addDay(),
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($agent)
+            ->get(route('account.viewing-requests.show', ['locale' => 'en', 'viewingRequest' => $otherRequest]))
+            ->assertNotFound();
+    }
 }

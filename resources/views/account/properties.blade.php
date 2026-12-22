@@ -78,7 +78,7 @@
                                             </div>
                                             <div class="ra-property-meta">
                                                 {{ $property->currency }} {{ number_format((float) $property->price, 0, ',', ' ') }}
-                                                · {{ $property->listing_type === 'rent' ? ($english ? 'For rent' : 'À louer') : ($english ? 'For sale' : 'À vendre') }}
+                                                · {{ __('ui.property.' . ($property->listing_type === 'rent' ? 'rent' : $property->listing_type)) }}
                                             </div>
                                         </div>
                                     </div>

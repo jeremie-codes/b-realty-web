@@ -18,6 +18,10 @@
             || request()->filled('bedrooms')
             || request()->filled('bathrooms')
             || request()->filled('min_area')
+            || request()->filled('min_lot_size')
+            || request()->filled('min_year_built')
+            || request()->filled('min_parking_spaces')
+            || request()->filled('floors')
             || request()->filled('title_status')
             || request()->filled('condition')
             || request()->boolean('verified_only');
@@ -31,6 +35,12 @@
             request()->filled('bedrooms'),
             request()->filled('bathrooms'),
             request()->filled('min_area'),
+            request()->filled('min_lot_size'),
+            request()->filled('min_year_built'),
+            request()->filled('min_parking_spaces'),
+            request()->filled('floors'),
+            !empty($filters['amenities']),
+            !empty($filters['appliances']),
             request()->filled('title_status'),
             request()->filled('condition'),
             request()->boolean('verified_only'),
@@ -54,6 +64,33 @@
             ])
             ->values();
         $unlocatedCount = $mapProperties->count() - $mapListings->count();
+        $amenityFilterOptions = [
+        'pool' => $t('Pool', 'Piscine'),
+        'garden' => $t('Garden', 'Jardin'),
+        'security' => $t('24-hour security', 'Sécurité 24h'),
+        'generator' => $t('Generator', 'Groupe électrogène'),
+        'water_tank' => $t('Water tank', 'Citerne d’eau'),
+        'solar_panels' => $t('Solar panels', 'Panneaux solaires'),
+        'balcony' => $t('Balcony', 'Balcon'),
+        'terrace' => $t('Terrace', 'Terrasse'),
+        'garage' => $t('Garage', 'Garage'),
+        'fence' => $t('Fence', 'Clôture'),
+        'gym' => $t('Gym', 'Salle de sport'),
+        'laundry' => $t('Laundry room', 'Buanderie'),
+        'storage' => $t('Storage', 'Rangement'),
+        'servant_quarters' => $t('Servant quarters', 'Quartier domestique'),
+        'cctv' => $t('Video surveillance', 'Vidéosurveillance'),
+        ];
+        $applianceFilterOptions = [
+        'refrigerator' => $t('Refrigerator', 'Réfrigérateur'),
+        'stove' => $t('Stove', 'Cuisinière'),
+        'microwave' => $t('Microwave', 'Micro-ondes'),
+        'dishwasher' => $t('Dishwasher', 'Lave-vaisselle'),
+        'washer' => $t('Washing machine', 'Machine à laver'),
+        'dryer' => $t('Dryer', 'Sèche-linge'),
+        'water_heater' => $t('Water heater', 'Chauffe-eau'),
+        'air_conditioner' => $t('Air conditioner', 'Climatiseur'),
+        ];
     @endphp
 
     @push('styles')
@@ -156,6 +193,7 @@
                             <option value="">{{ $t('All types', 'Tous les types') }}</option>
                             @foreach([
                                 'apartment' => $t('Apartment', 'Appartement'),
+                                'furnished_apartment' => $t('Furnished apartment', 'Appartement meublé'),
                                 'house' => $t('Residential house', 'Maison résidentielle'),
                                 'commercial' => $t('Commercial house', 'Maison commerciale'),
                                 'land' => $t('Land', 'Terrain'),
@@ -183,7 +221,9 @@
                         <select name="listing_type">
                             <option value="" @selected($listingType === null || $listingType === '')>{{ $t('All offers', 'Toutes les offres') }}</option>
                             <option value="sale" @selected($listingType === 'sale')>{{ $t('For sale', 'Vente') }}</option>
-                            <option value="rent" @selected($listingType === 'rent')>{{ $t('For rent', 'Location') }}</option>
+                            <option value="rent" @selected($listingType === 'rent')>{{ $t('For rent', 'Location (toutes)') }}</option>
+                            <option value="rent_furnished" @selected($listingType === 'rent_furnished')>{{ $t('Furnished rental', 'Location meublée') }}</option>
+                            <option value="rent_unfurnished" @selected($listingType === 'rent_unfurnished')>{{ $t('Unfurnished rental', 'Location non meublée') }}</option>
                         </select>
                     </label>
 
@@ -241,7 +281,7 @@
                 </div>
 
                 <div class="rp-filter-footer">
-                    <details class="rp-advanced" @if($filterCount > 0) open @endif>
+                    <details class="rp-advanced" @if($advancedFiltersActive) open @endif>
                         <summary>
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M4 6h16M7 12h10m-7 6h4" />
@@ -290,6 +330,17 @@
                                 </select>
                             </label>
                             <label class="rp-advanced-field">
+                                <span>{{ $t('Bathrooms', 'Salles de bain') }}</span>
+                                <select name="bathrooms">
+                                    <option value="">{{ $t('Any', 'Peu importe') }}</option>
+                                    @foreach([1, 2, 3, 4, 5] as $bathrooms)
+                                        <option value="{{ $bathrooms }}" @selected((string) ($filters['bathrooms'] ?? '') === (string) $bathrooms)>
+                                            {{ $bathrooms === 5 ? '5+' : $bathrooms }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="rp-advanced-field">
                                 <span>{{ $t('Minimum area', 'Surface minimale') }}</span>
                                 <select name="min_area">
                                     <option value="">{{ $t('Any size', 'Toutes surfaces') }}</option>
@@ -297,6 +348,42 @@
                                         <option value="{{ $area }}" @selected((string) ($filters['min_area'] ?? '') === (string) $area)>
                                             {{ $area }} m²+
                                         </option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="rp-advanced-field">
+                                <span>{{ $t('Minimum land area', 'Surface terrain minimale') }}</span>
+                                <select name="min_lot_size">
+                                    <option value="">{{ $t('Any size', 'Toutes surfaces') }}</option>
+                                    @foreach([200, 500, 1000, 2000, 5000] as $lotSize)
+                                        <option value="{{ $lotSize }}" @selected((string) ($filters['min_lot_size'] ?? '') === (string) $lotSize)>{{ $lotSize }} m²+</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="rp-advanced-field">
+                                <span>{{ $t('Built from', 'Construit à partir de') }}</span>
+                                <select name="min_year_built">
+                                    <option value="">{{ $t('Any year', 'Toutes les années') }}</option>
+                                    @foreach([2000, 2010, 2020] as $year)
+                                        <option value="{{ $year }}" @selected((string) ($filters['min_year_built'] ?? '') === (string) $year)>{{ $year }}+</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="rp-advanced-field">
+                                <span>{{ $t('Minimum parking spaces', 'Places de parking minimum') }}</span>
+                                <select name="min_parking_spaces">
+                                    <option value="">{{ $t('Any', 'Peu importe') }}</option>
+                                    @foreach([1, 2, 3, 4] as $parkingSpaces)
+                                        <option value="{{ $parkingSpaces }}" @selected((string) ($filters['min_parking_spaces'] ?? '') === (string) $parkingSpaces)>{{ $parkingSpaces }}+</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="rp-advanced-field">
+                                <span>{{ $t('Minimum floors', 'Étages minimum') }}</span>
+                                <select name="floors">
+                                    <option value="">{{ $t('Any', 'Peu importe') }}</option>
+                                    @foreach([1, 2, 3, 4, 5] as $floors)
+                                        <option value="{{ $floors }}" @selected((string) ($filters['floors'] ?? '') === (string) $floors)>{{ $floors }}+</option>
                                     @endforeach
                                 </select>
                             </label>
@@ -315,6 +402,28 @@
                                 <input type="checkbox" name="verified_only" value="1" @checked(request()->boolean('verified_only'))>
                                 <span>{{ $t('Verified only', 'Vérifiés uniquement') }}</span>
                             </label>
+                            <fieldset class="rp-advanced-field">
+                                <legend>{{ $t('Amenities', 'Équipements') }}</legend>
+                                <div class="rp-filter-checkboxes">
+                                    @foreach($amenityFilterOptions as $value => $label)
+                                        <label>
+                                            <input type="checkbox" name="amenities[]" value="{{ $value }}" @checked(in_array($value, $filters['amenities'] ?? [], true))>
+                                            <span>{{ $label }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                            <fieldset class="rp-advanced-field">
+                                <legend>{{ $t('Included appliances', 'Appareils inclus') }}</legend>
+                                <div class="rp-filter-checkboxes">
+                                    @foreach($applianceFilterOptions as $value => $label)
+                                        <label>
+                                            <input type="checkbox" name="appliances[]" value="{{ $value }}" @checked(in_array($value, $filters['appliances'] ?? [], true))>
+                                            <span>{{ $label }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </fieldset>
                             <button class="rp-advanced-submit"
                                 type="submit">{{ $t('Apply filters', 'Appliquer les filtres') }}</button>
                         </div>

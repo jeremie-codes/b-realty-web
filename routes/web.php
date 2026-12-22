@@ -40,6 +40,8 @@ Route::prefix('{locale}')
             Route::put('/properties/{property}', [AccountPropertyController::class, 'update'])->name('properties.update');
             Route::delete('/properties/{property}/images/{media}', [AccountPropertyController::class, 'destroyImage'])->name('properties.images.destroy');
             Route::delete('/properties/{property}', [AccountPropertyController::class, 'destroy'])->name('properties.destroy');
+            Route::get('/viewing-requests', [AccountController::class, 'viewingRequests'])->name('viewing-requests.index');
+            Route::get('/viewing-requests/{viewingRequest}', [AccountController::class, 'viewingRequest'])->name('viewing-requests.show');
             Route::get('/favorites', [AccountController::class, 'favorites'])->name('favorites');
             Route::post('/favorites/{property}', [AccountController::class, 'addFavorite'])->name('favorites.store');
             Route::delete('/favorites/{property}', [AccountController::class, 'removeFavorite'])->name('favorites.destroy');

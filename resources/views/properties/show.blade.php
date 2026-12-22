@@ -15,8 +15,31 @@
     @php($features = $property->features)
     @php($equipments = collect($features?->equipements ?? [])->filter())
     @php($agent = $property->agent)
-    @php($phone = $agent?->phone)
+    @php($agentName = $property->agent_name ?: $agent?->name)
+    @php($phone = $property->agent_phone ?: $agent?->phone)
     @php($phoneDigits = preg_replace('/\D/', '', $phone ?? ''))
+    @php($amenityLabels = [
+        'pool' => $t('Pool', 'Piscine'), 'garden' => $t('Garden', 'Jardin'),
+        'security' => $t('24-hour security', 'Sécurité 24h'), 'generator' => $t('Generator', 'Groupe électrogène'),
+        'water_tank' => $t('Water tank', 'Citerne d’eau'), 'solar_panels' => $t('Solar panels', 'Panneaux solaires'),
+        'balcony' => $t('Balcony', 'Balcon'), 'terrace' => $t('Terrace', 'Terrasse'),
+        'garage' => $t('Garage', 'Garage'), 'fence' => $t('Fence', 'Clôture'),
+        'gym' => $t('Gym', 'Salle de sport'), 'laundry' => $t('Laundry room', 'Buanderie'),
+        'storage' => $t('Storage', 'Rangement'), 'servant_quarters' => $t('Servant quarters', 'Quartier domestique'),
+        'cctv' => $t('Video surveillance', 'Vidéosurveillance'),
+    ])
+    @php($applianceLabels = [
+        'refrigerator' => $t('Refrigerator', 'Réfrigérateur'), 'stove' => $t('Stove', 'Cuisinière'),
+        'microwave' => $t('Microwave', 'Micro-ondes'), 'dishwasher' => $t('Dishwasher', 'Lave-vaisselle'),
+        'washer' => $t('Washing machine', 'Machine à laver'), 'dryer' => $t('Dryer', 'Sèche-linge'),
+        'water_heater' => $t('Water heater', 'Chauffe-eau'), 'air_conditioner' => $t('Air conditioner', 'Climatiseur'),
+    ])
+    @php($poiCategories = [
+        'school' => $t('School', 'École'), 'hospital' => $t('Hospital', 'Hôpital'),
+        'transport' => $t('Transport', 'Transport'), 'market' => $t('Market', 'Marché'),
+        'bank' => $t('Bank', 'Banque'), 'restaurant' => $t('Restaurant', 'Restaurant'),
+        'other' => $t('Other', 'Autre'),
+    ])
     @php($waText = rawurlencode($t('I am interested in this property: ', 'Je suis intéressé par le bien : ') . $property->title))
     @php($formattedPrice = ($property->currency === 'USD' ? '$' : $property->currency) . ' ' . number_format((float) $property->price, 0, ',', ' '))
     @php($dash = '—')
@@ -37,7 +60,16 @@
                             @else
                                 <div class="rd-noimg">{{ $t('No image', 'Pas d’image') }}</div>
                             @endif
-                            <span class="rd-tag">{{ $property->listing_type === 'rent' ? $t('For rent', 'À louer') : $t('For sale', 'À vendre') }}</span>
+                            @if ($property->developer)
+                                <div>
+                                    <dt>{{ $t('Developer', 'Promoteur') }}</dt>
+                                    <dd>{{ $property->developer->name }}</dd>
+                                </div>
+                            @endif
+                            <span class="rd-tag">{{ __('ui.property.' . ($property->listing_type === 'rent' ? 'rent' : $property->listing_type)) }}</span>
+                            @if ($property->is_premium)
+                                <span class="rd-tag">{{ $t('Premium', 'Premium') }}</span>
+                            @endif
                             @include('properties._favorite-button', ['property' => $property, 'locale' => $locale, 'modifier' => 'rd'])
                         </div>
                         @if ($images->count() > 1)
@@ -51,6 +83,20 @@
                             </div>
                         @endif
                     </div>
+
+                    @if (filled($property->tour_3d_url) || filled($property->floor_plan_url))
+                        <section class="rd-block rd-feature-section">
+                            <h2>{{ $t('Virtual tour and floor plan', 'Visite virtuelle et plan') }}</h2>
+                            <div class="rd-facts">
+                                @if (filled($property->tour_3d_url))
+                                    <a class="rd-btn" href="{{ $property->tour_3d_url }}" target="_blank" rel="noopener noreferrer">{{ $t('Open 3D tour', 'Ouvrir la visite 3D') }}</a>
+                                @endif
+                                @if (filled($property->floor_plan_url))
+                                    <a class="rd-btn" href="{{ $property->floor_plan_url }}" target="_blank" rel="noopener noreferrer">{{ $t('View floor plan', 'Voir le plan d’étage') }}</a>
+                                @endif
+                            </div>
+                        </section>
+                    @endif
 
                     {{-- Titre, lieu, prix --}}
                     <div class="rd-head">
@@ -213,7 +259,7 @@
                             </h2>
                             <ul class="rd-equipment-list">
                                 @foreach ($equipments as $equipment)
-                                    <li><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>{{ $equipment }}</li>
+                                    <li><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>{{ $amenityLabels[$equipment] ?? $equipment }}</li>
                                 @endforeach
                             </ul>
                         </section>
@@ -227,32 +273,45 @@
                             </h2>
                             <ul class="rd-equipment-list">
                                 @foreach ($property->appliances as $appliance)
-                                    <li><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 8h14M9 5h.01"/></svg>{{ $appliance }}</li>
+                                    <li><svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 8h14M9 5h.01"/></svg>{{ $applianceLabels[$appliance] ?? $appliance }}</li>
                                 @endforeach
                             </ul>
                         </section>
                     @endif
 
                     {{-- Carte --}}
-                    @if ($place)
+                    @if ($place || $property->pointsOfInterest->isNotEmpty())
                         <section class="rd-block rd-location-section">
                             <h2>
                                 <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
                                 {{ $t('Location', 'Localisation') }}
                             </h2>
-                            <p>{{ $place }}</p>
-                            <iframe class="rd-map" style="border: 1px solid rgb(195, 195, 195);" title="{{ $t('Map', 'Carte') }}" height="360" loading="lazy" allowfullscreen
-                                referrerpolicy="no-referrer-when-downgrade"
-                                src="https://www.google.com/maps?q={{ urlencode($hasCoordinates ? $property->latitude . ',' . $property->longitude : $place) }}&output=embed"></iframe>
-                            @if ($hasCoordinates)
-                                <a class="rd-directions" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($property->latitude . ',' . $property->longitude) }}" target="_blank" rel="noopener">
-                                    {{ $t('Get directions', 'Itinéraire Google Maps') }}
-                                </a>
+                            @if ($place)
+                                <p>{{ $place }}</p>
+                                <iframe class="rd-map" style="border: 1px solid rgb(195, 195, 195);" title="{{ $t('Map', 'Carte') }}" height="360" loading="lazy" allowfullscreen
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                    src="https://www.google.com/maps?q={{ urlencode($hasCoordinates ? $property->latitude . ',' . $property->longitude : $place) }}&output=embed"></iframe>
+                                @if ($hasCoordinates)
+                                    <a class="rd-directions" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($property->latitude . ',' . $property->longitude) }}" target="_blank" rel="noopener">
+                                        {{ $t('Get directions', 'Itinéraire Google Maps') }}
+                                    </a>
+                                @endif
+                            @endif
+                            @if ($property->pointsOfInterest->isNotEmpty())
+                                <h3>{{ $t('Nearby points of interest', 'Points d’intérêt à proximité') }}</h3>
+                                <ul class="rd-equipment-list">
+                                    @foreach ($property->pointsOfInterest as $point)
+                                        <li>
+                                            {{ $point->name }}
+                                            <span>{{ $poiCategories[$point->category] ?? $point->category }}@if ($point->distance_km) · {{ $point->distance_km }} km @endif</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
                             @endif
                         </section>
                     @endif
 
-                    @if ($titleStatus || $property->verified || filled($property->ownership_clarity))
+                    @if ($titleStatus || $property->verified || filled($property->ownership_clarity) || $property->developer)
                         <section class="rd-block rd-feature-section rd-documents">
                             <h2>
                                 <svg class="rd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
@@ -286,17 +345,17 @@
                 <aside class="rd-side">
                     <div class="rd-card">
                         <div class="rd-label">{{ $t('Price', 'Prix') }}</div>
-                        <div class="rd-side-price">{{ $formattedPrice }}@if ($property->listing_type === 'rent') <small>{{ __('ui.property.monthly') }}</small>@endif</div>
+                        <div class="rd-side-price">{{ $formattedPrice }}@if (in_array($property->listing_type, ['rent', 'rent_furnished', 'rent_unfurnished'], true)) <small>{{ __('ui.property.monthly') }}</small>@endif</div>
                         <hr>
                         <div class="rd-side-label">{{ $t('Agent', 'Agent') }}</div>
 
-                        @if ($agent)
+                        @if ($agent || $agentName || $phone)
                             <div class="rd-agent">
-                                <div class="rd-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($agent->name, 0, 1)) }}</div>
+                                <div class="rd-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($agentName ?: 'B-Realty', 0, 1)) }}</div>
                                 <div>
-                                    <strong>{{ $agent->name }}</strong>
+                                    <strong>{{ $agentName ?: $t('B-Realty', 'B-Realty') }}</strong>
                                     @if ($phone)<span>{{ $phone }}</span>@endif
-                                    @if ($agent->email)<span>{{ $agent->email }}</span>@endif
+                                    @if ($agent?->email)<span>{{ $agent->email }}</span>@endif
                                 </div>
                             </div>
                             @if ($phoneDigits)

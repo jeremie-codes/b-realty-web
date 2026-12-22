@@ -5,7 +5,7 @@
     'pending_review', 'under_review' => $locale === 'en' ? 'Title in review' : 'Titre en cours',
     default => null,
 })
-@php($phoneDigits = preg_replace('/\D+/', '', $property->agent?->phone ?? ''))
+@php($phoneDigits = preg_replace('/\D+/', '', $property->agent_phone ?: ($property->agent?->phone ?? '')))
 
 <article class="rh-card">
     <div class="rh-card-img">
@@ -17,8 +17,11 @@
             @endif
 
             <div class="rh-card-badges">
-                <span class="rh-card-tag">{{ $property->listing_type === 'rent' ? ($locale === 'en' ? 'Rent' : 'Location') : ($locale === 'en' ? 'Sale' : 'Vente') }}</span>
+                <span class="rh-card-tag">{{ __('ui.property.' . ($property->listing_type === 'rent' ? 'rent' : $property->listing_type)) }}</span>
                 <span class="rh-card-type">{{ __('ui.types.' . $property->type) }}</span>
+                @if ($property->is_premium)
+                    <span class="rh-card-ver">{{ $locale === 'en' ? 'Premium' : 'Premium' }}</span>
+                @endif
                 @if ($property->verified)
                     <span class="rh-card-ver">✓ {{ $locale === 'en' ? 'Verified' : 'Vérifié' }}</span>
                 @endif
@@ -35,7 +38,7 @@
 
         @if ($phoneDigits)
             <a class="rh-card-contact" href="https://wa.me/{{ $phoneDigits }}" target="_blank"
-                rel="noopener noreferrer" aria-label="WhatsApp {{ $property->agent->name }}">
+                rel="noopener noreferrer" aria-label="WhatsApp {{ $property->agent_name ?: ($property->agent?->name ?? 'B-Realty') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.3A8.4 8.4 0 1 1 21 11.5Z"/></svg>
             </a>
         @endif

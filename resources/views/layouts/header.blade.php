@@ -118,6 +118,8 @@
                         href="{{ route('account.properties.index') }}">{{ $locale === 'en' ? 'My properties' : 'Mes biens' }}</a>
                     <a class="{{ request()->routeIs('account.properties.create') ? 'current' : '' }}"
                         href="{{ route('account.properties.create') }}">{{ $locale === 'en' ? 'Add a property' : 'Ajouter un bien' }}</a>
+                    <a class="{{ request()->routeIs('account.viewing-requests*') ? 'current' : '' }}"
+                        href="{{ route('account.viewing-requests.index') }}">{{ $locale === 'en' ? 'Viewing requests' : 'Demandes de visite' }}</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

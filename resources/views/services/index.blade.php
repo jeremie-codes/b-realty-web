@@ -26,7 +26,14 @@
                     <select name="specialty">
                         <option value="">{{ $t('All categories', 'Toutes catégories') }}</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category }}" @selected(request('specialty') === $category)>{{ $category }}</option>
+                            @php($categoryLabels = [
+                                'title_company' => $t('Title company', 'Société de titre'),
+                                'appraiser' => $t('Appraiser', 'Évaluateur'),
+                                'inspector' => $t('Inspector', 'Inspecteur'),
+                                'insurance' => $t('Insurance', 'Assurance'),
+                                'builder' => $t('Builder', 'Constructeur'),
+                            ])
+                            <option value="{{ $category }}" @selected(request('specialty') === $category)>{{ $categoryLabels[$category] }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -37,6 +44,14 @@
                 @forelse ($services as $service)
                     @php($phoneDigits = preg_replace('/\D+/', '', $service->phone ?? ''))
                     @php($specialty = collect($service->specialties ?? [])->first())
+                    @php($specialtyLabels = [
+                        'title_company' => $t('Title company', 'Société de titre'),
+                        'appraiser' => $t('Appraiser', 'Évaluateur'),
+                        'inspector' => $t('Inspector', 'Inspecteur'),
+                        'insurance' => $t('Insurance', 'Assurance'),
+                        'builder' => $t('Builder', 'Constructeur'),
+                    ])
+                    @php($specialty = $specialtyLabels[$specialty] ?? $specialty)
                     <article class="br-directory-card">
                         <div class="br-directory-card-heading">
                             <h2>{{ $service->name }}</h2>

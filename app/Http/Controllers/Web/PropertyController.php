@@ -18,12 +18,20 @@ class PropertyController extends Controller
             'search' => ['sometimes', 'nullable', 'string', 'max:100'],
             'city' => ['sometimes', 'nullable', 'string', 'max:100'],
             'type' => ['sometimes', 'nullable', 'string', 'max:40'],
-            'listing_type' => ['sometimes', 'nullable', 'in:sale,rent'],
+            'listing_type' => ['sometimes', 'nullable', 'in:sale,rent,rent_furnished,rent_unfurnished'],
             'min_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'max_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'bedrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
             'bathrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:30'],
             'min_area' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'min_lot_size' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'min_year_built' => ['sometimes', 'nullable', 'integer', 'min:1800', 'max:'.now()->year],
+            'min_parking_spaces' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:65535'],
+            'floors' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:65535'],
+            'amenities' => ['sometimes', 'array'],
+            'amenities.*' => ['string', 'in:pool,garden,security,generator,water_tank,solar_panels,balcony,terrace,garage,fence,gym,laundry,storage,servant_quarters,cctv'],
+            'appliances' => ['sometimes', 'array'],
+            'appliances.*' => ['string', 'in:refrigerator,stove,microwave,dishwasher,washer,dryer,water_heater,air_conditioner'],
             'title_status' => ['sometimes', 'nullable', 'in:verified,pending_review,under_review'],
             'condition' => ['sometimes', 'nullable', 'in:new,excellent,good,fair,needs_work'],
             'verified_only' => ['sometimes', 'nullable', 'boolean'],
@@ -38,6 +46,7 @@ class PropertyController extends Controller
             : 'sale';
 
         $query = Property::where('published', true)
+            ->orderByDesc('is_premium')
             ->with(['features', 'media', 'agent'])
             ->when(auth()->check(), fn ($query) => $query->withExists([
                 'favorites as is_favorite' => fn ($favorites) => $favorites->where('user_id', auth()->id()),
@@ -54,8 +63,15 @@ class PropertyController extends Controller
         if (! empty($filters['city'])) {
             $query->where('city', $filters['city']);
         }
-        foreach (['type', 'listing_type'] as $field) {
-            if (! empty($filters[$field])) $query->where($field, $filters[$field]);
+        if (! empty($filters['type'])) {
+            $query->where('type', $filters['type']);
+        }
+        if (! empty($filters['listing_type'])) {
+            if ($filters['listing_type'] === 'rent') {
+                $query->whereIn('listing_type', ['rent', 'rent_furnished', 'rent_unfurnished']);
+            } else {
+                $query->where('listing_type', $filters['listing_type']);
+            }
         }
         foreach (['min_price' => '>=', 'max_price' => '<='] as $field => $operator) {
             if (isset($filters[$field]) && $filters[$field] !== '') $query->where('price', $operator, $filters[$field]);
@@ -67,6 +83,24 @@ class PropertyController extends Controller
         }
         if (isset($filters['min_area']) && $filters['min_area'] !== '') {
             $query->whereHas('features', fn ($q) => $q->where('area', '>=', $filters['min_area']));
+        }
+        foreach ([
+            'min_lot_size' => 'lot_size',
+            'min_year_built' => 'year_built',
+            'min_parking_spaces' => 'parking_spaces',
+        ] as $filter => $feature) {
+            if (isset($filters[$filter]) && $filters[$filter] !== '') {
+                $query->whereHas('features', fn ($q) => $q->where($feature, '>=', $filters[$filter]));
+            }
+        }
+        if (isset($filters['floors']) && $filters['floors'] !== '') {
+            $query->where('floors', '>=', $filters['floors']);
+        }
+        foreach ($filters['amenities'] ?? [] as $amenity) {
+            $query->whereHas('features', fn ($q) => $q->whereJsonContains('equipements', $amenity));
+        }
+        foreach ($filters['appliances'] ?? [] as $appliance) {
+            $query->whereJsonContains('appliances', $appliance);
         }
         if (! empty($filters['title_status'])) {
             $query->where('title_status', $filters['title_status']);
@@ -120,7 +154,9 @@ class PropertyController extends Controller
             $property->loadExists(['favorites as is_favorite' => fn ($query) => $query->where('user_id', auth()->id())]);
         }
 
-        return view('properties.show', ['property' => $property->load(['features', 'media', 'agent'])]);
+        return view('properties.show', [
+            'property' => $property->load(['features', 'media', 'agent', 'developer', 'pointsOfInterest']),
+        ]);
     }
 
     public function requestViewing(Request $request, string $locale, Property $property): RedirectResponse

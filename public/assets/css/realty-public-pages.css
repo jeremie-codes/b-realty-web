@@ -746,6 +746,40 @@ body.br-public-pages {
   font-size: 12px;
 }
 
+.rp-advanced-fields fieldset {
+  border: 1px solid #e8e5de;
+  border-radius: 9px;
+  grid-column: span 2;
+  min-width: 0;
+  padding: 10px 12px;
+}
+
+.rp-advanced-fields fieldset legend {
+  color: #65756a;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+.rp-filter-checkboxes {
+  display: grid;
+  gap: 8px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.rp-advanced-fields .rp-filter-checkboxes label {
+  align-items: center;
+  display: flex;
+  gap: 7px;
+}
+
+.rp-advanced-fields .rp-filter-checkboxes input {
+  accent-color: var(--br-green);
+  flex: 0 0 16px;
+  height: 16px;
+  padding: 0;
+  width: 16px;
+}
+
 .rp-advanced-submit {
   background: var(--br-green);
   border: 0;
@@ -1524,6 +1558,10 @@ body.br-public-pages {
   }
 
   .rp-advanced-submit {
+    grid-column: 1 / -1;
+  }
+
+  .rp-advanced-fields fieldset {
     grid-column: 1 / -1;
   }
 

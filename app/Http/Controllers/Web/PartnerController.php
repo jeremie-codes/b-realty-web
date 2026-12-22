@@ -36,15 +36,13 @@ class PartnerController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        $categories = Partner::query()
-            ->where('published', true)
-            ->where('type', 'service_provider')
-            ->get(['specialties'])
-            ->flatMap(fn (Partner $partner) => $partner->specialties ?? [])
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
+        $categories = collect([
+            'title_company',
+            'appraiser',
+            'inspector',
+            'insurance',
+            'builder',
+        ]);
 
         return view('services.index', compact('services', 'categories'));
     }
