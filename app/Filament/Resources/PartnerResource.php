@@ -18,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Tables\Filters\SelectFilter;
 
 class PartnerResource extends Resource
 {
@@ -55,7 +56,22 @@ class PartnerResource extends Resource
                         ->required()
                         ->native(false),
                     Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
-                    TagsInput::make('specialties')->label('Spécialités')->columnSpanFull(),
+                    Select::make('specialties')
+                        ->label('Catégorie du prestataire')
+                        ->options([
+                            'title_company' => 'Société de titre',
+                            'appraiser' => 'Évaluateur',
+                            'inspector' => 'Inspecteur',
+                            'insurance' => 'Assurance',
+                            'builder' => 'Constructeur',
+                        ])
+                        ->multiple()
+                        ->visible(fn ($get): bool => $get('type') === 'service_provider')
+                        ->columnSpanFull(),
+                    TagsInput::make('specialties')
+                        ->label('Spécialités')
+                        ->visible(fn ($get): bool => $get('type') === 'partner')
+                        ->columnSpanFull(),
                 ]),
             Section::make('Coordonnées')
                 ->columns(2)
@@ -81,10 +97,30 @@ class PartnerResource extends Resource
                 TextColumn::make('name')->label('Nom')->searchable()->sortable(),
                 TextColumn::make('type')->label('Catégorie')->badge()
                     ->formatStateUsing(fn (string $state): string => $state === 'partner' ? 'Partenaire' : 'Prestataire'),
+                TextColumn::make('specialties')->label('Spécialités')
+                    ->formatStateUsing(fn (?array $state): string => collect($state ?? [])
+                        ->map(fn (string $value): string => match ($value) {
+                            'title_company' => 'Société de titre',
+                            'appraiser' => 'Évaluateur',
+                            'inspector' => 'Inspecteur',
+                            'insurance' => 'Assurance',
+                            'builder' => 'Constructeur',
+                            default => $value,
+                        })
+                        ->join(', ') ?: '—')
+                    ->placeholder('—'),
                 TextColumn::make('city')->label('Ville')->searchable()->placeholder('—'),
                 IconColumn::make('verified')->label('Vérifié')->boolean(),
                 IconColumn::make('published')->label('Publié')->boolean(),
                 TextColumn::make('updated_at')->label('Mis à jour le')->date('d/m/Y')->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('type')
+                    ->label('Catégorie')
+                    ->options([
+                        'partner' => 'Partenaire',
+                        'service_provider' => 'Prestataire de services',
+                    ]),
             ])
             ->headerActions([CreateAction::make()->label('Ajouter')])
             ->recordActions([

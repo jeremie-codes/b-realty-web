@@ -17,6 +17,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Filters\SelectFilter;
 
 class FinancingApplicationResource extends Resource
 {
@@ -53,6 +54,9 @@ class FinancingApplicationResource extends Resource
                     Placeholder::make('applicant_email')
                         ->label('E-mail')
                         ->content(fn (?FinancingApplication $record): string => $record?->user?->email ?? '—'),
+                    Placeholder::make('applicant_phone')
+                        ->label('Téléphone du client')
+                        ->content(fn (?FinancingApplication $record): string => $record?->user?->phone ?? '—'),
                     TextInput::make('requested_amount')->label('Montant demandé')->disabled(),
                     TextInput::make('currency')->label('Devise')->disabled(),
                     TextInput::make('monthly_income')->label('Revenu mensuel')->disabled(),
@@ -86,8 +90,32 @@ class FinancingApplicationResource extends Resource
                 TextColumn::make('user.name')->label('Client')->searchable(),
                 TextColumn::make('requested_amount')->label('Montant')->money(fn (FinancingApplication $record): string => $record->currency)->sortable(),
                 TextColumn::make('property.title')->label('Bien immobilier')->placeholder('—')->searchable(),
-                TextColumn::make('status')->label('Statut')->badge(),
+                TextColumn::make('status')->label('Statut')->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'pending' => 'En attente',
+                        'reviewing' => 'En cours d’étude',
+                        'approved' => 'Acceptée',
+                        'rejected' => 'Refusée',
+                        default => 'Inconnu',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'reviewing' => 'info',
+                        'approved' => 'success',
+                        'rejected' => 'danger',
+                        default => 'gray',
+                    }),
                 TextColumn::make('created_at')->label('Reçue le')->dateTime('d/m/Y H:i')->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Statut')
+                    ->options([
+                        'pending' => 'En attente',
+                        'reviewing' => 'En cours d’étude',
+                        'approved' => 'Acceptée',
+                        'rejected' => 'Refusée',
+                    ]),
             ])
             ->recordActions([
                 ViewAction::make()->label('Consulter'),

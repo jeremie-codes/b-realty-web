@@ -62,11 +62,12 @@ class PropertyResource extends Resource
                     Select::make('type')
                         ->label('Type de bien')
                         ->options([
-                            'house' => 'Maison',
                             'apartment' => 'Appartement',
                             'furnished_apartment' => 'Appartement meublé',
+                            'house' => 'Maison résidentielle',
+                            'residential_house' => 'Maison résidentielle',
+                            'commercial_house' => 'Maison commerciale',
                             'land' => 'Terrain',
-                            'commercial' => 'Bien commercial',
                             'other' => 'Autre',
                         ])
                         ->required()
@@ -216,7 +217,22 @@ class PropertyResource extends Resource
                 SpatieMediaLibraryImageColumn::make('images')->label('Photo')->collection('images'),
                 TextColumn::make('title')->label('Annonce')->searchable()->sortable()->limit(45),
                 TextColumn::make('city')->label('Ville')->searchable()->sortable(),
-                TextColumn::make('type')->label('Type')->badge(),
+                TextColumn::make('type')->label('Type')->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'apartment' => 'Appartement',
+                        'furnished_apartment' => 'Appartement meublé',
+                        'house', 'residential_house' => 'Maison résidentielle',
+                        'commercial_house', 'commercial' => 'Maison commerciale',
+                        'land' => 'Terrain',
+                        default => 'Autre',
+                    }),
+                TextColumn::make('listing_type')->label('Offre')->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'sale' => 'À vendre',
+                        'rent', 'rent_unfurnished' => 'À louer',
+                        'rent_furnished' => 'Location meublée',
+                        default => 'Autre',
+                    }),
                 TextColumn::make('price')->label('Prix')->money(fn (Property $record): string => $record->currency)->sortable(),
                 TextColumn::make('agent.name')->label('Agent')->placeholder('Non assigné')->searchable(),
                 IconColumn::make('verified')->label('Vérifié')->boolean(),

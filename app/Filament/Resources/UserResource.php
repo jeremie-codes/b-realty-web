@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -103,8 +104,28 @@ class UserResource extends Resource
                         'agent' => 'Agent',
                         default => 'Client',
                     }),
-                TextColumn::make('status')->label('Statut')->badge(),
+                TextColumn::make('status')->label('Statut')->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'active' => 'Actif',
+                        'inactive' => 'Inactif',
+                        'suspended' => 'Suspendu',
+                        default => 'Inconnu',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'active' => 'success',
+                        'inactive' => 'gray',
+                        'suspended' => 'danger',
+                        default => 'warning',
+                    }),
                 TextColumn::make('created_at')->label('Inscrit le')->date('d/m/Y')->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('role')
+                    ->label('Rôle')
+                    ->options(['admin' => 'Administrateur', 'agent' => 'Agent immobilier', 'client' => 'Client']),
+                SelectFilter::make('status')
+                    ->label('Statut')
+                    ->options(['active' => 'Actif', 'inactive' => 'Inactif', 'suspended' => 'Suspendu']),
             ])
             ->headerActions([CreateAction::make()->label('Ajouter un utilisateur')])
             ->recordActions([

@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Filters\SelectFilter;
 
 class PropertyViewingRequestResource extends Resource
 {
@@ -73,6 +74,16 @@ class PropertyViewingRequestResource extends Resource
                             'confirmed' => 'Confirmée',
                             'declined' => 'Refusée',
                             'cancelled' => 'Annulée',
+                        ])
+                        ->filters([
+                            SelectFilter::make('status')
+                                ->label('Statut')
+                                ->options([
+                                    'pending' => 'En attente',
+                                    'confirmed' => 'Confirmée',
+                                    'declined' => 'Refusée',
+                                    'cancelled' => 'Annulée',
+                                ]),
                         ])
                         ->required()
                         ->native(false),

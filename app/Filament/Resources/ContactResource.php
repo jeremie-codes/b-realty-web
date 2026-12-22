@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Filters\SelectFilter;
 
 class ContactResource extends Resource
 {
@@ -79,8 +80,29 @@ class ContactResource extends Resource
                 TextColumn::make('email')->label('E-mail')->searchable(),
                 TextColumn::make('phone')->label('Téléphone'),
                 TextColumn::make('property.title')->label('Bien immobilier')->searchable(),
-                TextColumn::make('status')->label('Statut')->badge(),
+                TextColumn::make('status')->label('Statut')->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'pending' => 'En attente',
+                        'contacted' => 'Contactée',
+                        'closed' => 'Clôturée',
+                        default => 'Inconnu',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'contacted' => 'info',
+                        'closed' => 'success',
+                        default => 'gray',
+                    }),
                 TextColumn::make('created_at')->label('Reçue le')->dateTime('d/m/Y H:i')->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Statut')
+                    ->options([
+                        'pending' => 'En attente',
+                        'contacted' => 'Contactée',
+                        'closed' => 'Clôturée',
+                    ]),
             ])
             ->recordActions([
                 ViewAction::make()->label('Consulter'),
