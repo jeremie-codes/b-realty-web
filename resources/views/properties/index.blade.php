@@ -13,6 +13,14 @@
         $minPriceValue = max(0, (int) ($filters['min_price'] ?? 0));
         $maxPriceValue = (int) ($filters['max_price'] ?? $priceMax);
         $minPriceValue = min($minPriceValue, $maxPriceValue);
+        $advancedFiltersActive = $minPriceValue > 0
+            || $maxPriceValue < $priceMax
+            || request()->filled('bedrooms')
+            || request()->filled('bathrooms')
+            || request()->filled('min_area')
+            || request()->filled('title_status')
+            || request()->filled('condition')
+            || request()->boolean('verified_only');
         $filterCount = collect([
             request()->filled('search'),
             request()->filled('city'),
