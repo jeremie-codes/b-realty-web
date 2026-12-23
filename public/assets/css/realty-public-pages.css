@@ -62,7 +62,7 @@ body.br-public-pages {
   align-items: center;
   border-radius: 9px;
   display: inline-flex;
-  font: 600 14px Montserrat, sans-serif;
+  font: 600 14px 'DM Sans', sans-serif;
   gap: 12px;
   justify-content: center;
   min-height: 46px;
@@ -110,7 +110,7 @@ body.br-public-pages {
 /* Home */
 .br-home {
   background: #fff;
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
 }
 
 .br-home-hero {
@@ -344,9 +344,11 @@ body.br-public-pages {
 .br-properties .rh-card-ver,
 .br-home .rh-card-title-status,
 .br-properties .rh-card-title-status {
+align-items: center;
   border-radius: 99px;
   display: inline-flex;
-  font: 600 10px Montserrat, sans-serif;
+  font: 600 10px 'DM Sans', sans-serif;
+gap: 4px;
   line-height: 1;
   padding: 6px 10px;
   position: static;
@@ -560,7 +562,7 @@ body.br-public-pages {
 .br-public-pages .rp {
   background: var(--br-paper) !important;
   color: var(--br-ink);
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   padding-bottom: 56px !important;
 }
 
@@ -644,7 +646,7 @@ body.br-public-pages {
   border-radius: 9px;
   box-sizing: border-box;
   color: var(--br-ink);
-  font: 400 13px Montserrat, sans-serif;
+  font: 400 13px 'DM Sans', sans-serif;
   height: 42px;
   padding: 0 12px;
 }
@@ -786,7 +788,7 @@ body.br-public-pages {
   border-radius: 9px;
   color: #fff;
   cursor: pointer;
-  font: 600 12px Montserrat, sans-serif;
+  font: 600 12px 'DM Sans', sans-serif;
   height: 42px;
   padding: 0 16px;
 }
@@ -822,7 +824,7 @@ body.br-public-pages {
 .br-directory {
   background: var(--br-paper);
   color: var(--br-ink);
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   min-height: 520px;
   padding-bottom: 56px;
 }
@@ -845,6 +847,7 @@ body.br-public-pages {
 
 .br-directory-hero h1 {
   font-size: 34px;
+  color: white;
   font-weight: 600;
   line-height: 1.2;
   margin: 0 0 7px;
@@ -904,7 +907,7 @@ body.br-public-pages {
   border-radius: 10px;
   box-sizing: border-box;
   color: var(--br-ink);
-  font: 400 13px Montserrat, sans-serif;
+  font: 400 13px 'DM Sans', sans-serif;
   height: 42px;
   padding: 0 12px;
 }
@@ -928,7 +931,7 @@ body.br-public-pages {
   border-radius: 9px;
   color: #fff;
   cursor: pointer;
-  font: 600 13px Montserrat, sans-serif;
+  font: 600 13px 'DM Sans', sans-serif;
   height: 42px;
   padding: 0 20px;
 }
@@ -937,11 +940,6 @@ body.br-public-pages {
   display: grid;
   gap: 22px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.br-partner-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-  max-width: 1060px;
 }
 
 .br-directory-card {
@@ -983,8 +981,17 @@ body.br-public-pages {
 }
 
 .br-verified {
+  align-items: center;
   background: var(--br-green-soft);
   color: var(--br-green);
+  display: inline-flex;
+  gap: 4px;
+}
+
+.br-verification-icon {
+  height: 13px;
+  flex: 0 0 13px;
+  width: 13px;
 }
 
 .br-directory-location {
@@ -1010,14 +1017,14 @@ body.br-public-pages {
   color: #737e76;
   font-size: 13px;
   line-height: 1.6;
-  margin: 0 0 20px;
+  margin: 0 0 10px;
 }
 
 .br-directory-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin: 0 0 18px;
+  gap: 5px;
+  margin: 0 0 10px;
 }
 
 .br-directory-tags span {
@@ -1025,7 +1032,7 @@ body.br-public-pages {
   border-radius: 99px;
   color: #69766d;
   font-size: 11px;
-  padding: 5px 9px;
+  padding: 2px 9px;
 }
 
 .br-contact-actions {
@@ -1075,7 +1082,7 @@ body.br-public-pages {
 .br-public-pages .financing-page {
   background: var(--br-paper);
   color: var(--br-ink);
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   padding-bottom: 56px;
 }
 
@@ -1497,8 +1504,7 @@ body.br-public-pages {
   .br-benefit-grid,
   .br-home .br-property-grid,
   .br-public-pages .rp-grid,
-  .br-directory-grid,
-  .br-partner-grid {
+  .br-directory-grid {
     grid-template-columns: 1fr;
   }
 

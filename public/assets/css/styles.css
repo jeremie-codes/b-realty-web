@@ -8333,13 +8333,13 @@ label {
   cursor: pointer;
 }
 .flat-account .form-account .box-fieldset:not(:last-child) {
-  margin-bottom: 30px;
-}
-.flat-account .form-account .box-fieldset label {
   margin-bottom: 10px;
 }
+.flat-account .form-account .box-fieldset label {
+  margin-bottom: 5px;
+}
 .flat-account .form-account .box-fieldset .text-forgot {
-  margin-top: 18px;
+  margin-top: 10px;
 }
 .flat-account .form-account .ip-field {
   position: relative;

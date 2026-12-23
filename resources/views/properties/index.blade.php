@@ -116,7 +116,7 @@
                 border-radius: 8px;
                 background: transparent;
                 color: rgba(255, 255, 255, .82);
-                font: 600 12px Montserrat, sans-serif;
+                font: 600 12px 'DM Sans', sans-serif;
                 cursor: pointer
             }
 

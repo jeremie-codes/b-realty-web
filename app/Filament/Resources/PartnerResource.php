@@ -17,8 +17,8 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 
 class PartnerResource extends Resource
 {
@@ -54,6 +54,7 @@ class PartnerResource extends Resource
                         ->label('Catégorie')
                         ->options(['partner' => 'Partenaire', 'service_provider' => 'Prestataire de services'])
                         ->required()
+                        ->live()
                         ->native(false),
                     Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
                     Select::make('specialties')
@@ -78,6 +79,12 @@ class PartnerResource extends Resource
                 ->schema([
                     TextInput::make('phone')->label('Téléphone')->tel()->maxLength(30),
                     TextInput::make('email')->label('Adresse e-mail')->email()->maxLength(255),
+                    TextInput::make('website')
+                        ->label('Site web')
+                        ->url()
+                        ->rules(['url:http,https'])
+                        ->maxLength(2048)
+                        ->visible(fn ($get): bool => $get('type') === 'service_provider'),
                     TextInput::make('address')->label('Adresse')->maxLength(255),
                     TextInput::make('city')->label('Ville')->maxLength(100),
                 ]),

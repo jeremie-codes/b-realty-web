@@ -16,7 +16,7 @@
         </section>
 
         <div class="br-directory-wrap">
-            <nav class="br-category-pills" aria-label="{{ $t('Filter partners', 'Filtrer les partenaires') }}">
+            {{-- <nav class="br-category-pills" aria-label="{{ $t('Filter partners', 'Filtrer les partenaires') }}">
                 <a class="{{ !request('specialty') ? 'is-active' : '' }}" href="{{ $categoryUrl(null) }}"
                     @if (!request('specialty')) aria-current="true" @endif>{{ $t('All', 'Tous') }}</a>
                 @foreach ($categories as $category)
@@ -24,16 +24,24 @@
                         href="{{ $categoryUrl($category) }}"
                         @if (request('specialty') === $category) aria-current="true" @endif>{{ $category }}</a>
                 @endforeach
-            </nav>
+            </nav> --}}
 
-            <div class="br-directory-grid br-partner-grid">
+            <div class="br-directory-grid">
                 @forelse ($partners as $partner)
                     @php($phoneDigits = preg_replace('/\D+/', '', $partner->phone ?? ''))
                     <article class="br-directory-card">
                         <div class="br-directory-card-heading">
                             <h2>{{ $partner->name }}</h2>
                             @if ($partner->verified)
-                                <span class="br-verified">{{ $t('Verified', 'Vérifié') }}</span>
+                                <span class="br-verified">
+                                    <svg class="br-verification-icon" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                        stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                                        <path d="m9 12 2 2 4-4"/>
+                                    </svg>
+                                    {{ $t('Verified', 'Vérifié') }}
+                                </span>
                             @endif
                         </div>
                         @if ($partner->city)

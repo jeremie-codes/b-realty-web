@@ -105,6 +105,8 @@ class PropertyFiltersTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('Matching home')
+            ->assertSee('rh-card-ver-icon', false)
+            ->assertSee('rh-card-title-status', false)
             ->assertDontSee('Too far home')
             ->assertDontSee('Other city home');
     }

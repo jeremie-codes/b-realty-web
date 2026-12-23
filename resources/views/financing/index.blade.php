@@ -7,7 +7,7 @@
         .financing-page {
             background: #f4f3f3;
             color: #1e1e1e;
-            font-family: Montserrat, sans-serif;
+            font-family: 'DM Sans', sans-serif;
             padding-bottom: 3rem;
         }
 
@@ -180,7 +180,7 @@
             border-radius: 10px;
             box-sizing: border-box;
             color: #303030;
-            font: 500 13px Montserrat, sans-serif;
+            font: 500 13px 'DM Sans', sans-serif;
             width: 100%;
         }
 
@@ -212,7 +212,7 @@
             color: #fff;
             cursor: pointer;
             display: inline-flex;
-            font: 700 13px Montserrat, sans-serif;
+            font: 700 13px 'DM Sans', sans-serif;
             gap: 10px;
             justify-content: center;
             min-height: 48px;

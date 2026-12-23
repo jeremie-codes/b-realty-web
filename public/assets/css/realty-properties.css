@@ -1,7 +1,7 @@
 /* B-Realty — page Propriétés. À placer dans public/css/realty-properties.css
    Les cartes utilisent realty-card.css (déjà chargé dans le layout). */
 .rp {
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   color: #1E1E1E
 }
 
@@ -95,7 +95,7 @@
   border-radius: 9px;
   background: #fff;
   color: #26372e;
-  font: 500 13px Montserrat, sans-serif;
+  font: 500 13px 'DM Sans', sans-serif;
   box-sizing: border-box
 }
 
@@ -126,7 +126,7 @@
   border-radius: 8px;
   background: #f3f8f5;
   color: #23644d;
-  font: 700 13px Montserrat, sans-serif;
+  font: 700 13px 'DM Sans', sans-serif;
   cursor: pointer
 }
 
@@ -167,7 +167,7 @@
   border: 0;
   background: transparent;
   color: #23644d;
-  font: 600 12px Montserrat, sans-serif;
+  font: 600 12px 'DM Sans', sans-serif;
   cursor: pointer
 }
 
@@ -323,7 +323,7 @@
   border-radius: 10px;
   background: #fff;
   padding: 0 12px;
-  font: 500 13px Montserrat, sans-serif;
+  font: 500 13px 'DM Sans', sans-serif;
   color: #3A3A3A;
   box-sizing: border-box
 }
@@ -339,7 +339,7 @@
   border-radius: 10px;
   background: linear-gradient(135deg, #1E1E1E, #4A4A4A);
   color: #fff;
-  font: 600 14px Montserrat, sans-serif;
+  font: 600 14px 'DM Sans', sans-serif;
   cursor: pointer
 }
 
@@ -375,7 +375,7 @@
   border-radius: 99px;
   background: #fff;
   color: #1E1E1E;
-  font: 600 13px Montserrat, sans-serif;
+  font: 600 13px 'DM Sans', sans-serif;
   text-decoration: none
 }
 
@@ -468,7 +468,7 @@
 .rp-map-popup {
   display: grid;
   gap: 6px;
-  font-family: Montserrat, sans-serif
+  font-family: 'DM Sans', sans-serif
 }
 
 .rp-map-popup p {
@@ -500,7 +500,7 @@
   justify-content: center;
   background: #fff;
   color: #1E1E1E;
-  font: 700 13px Montserrat, sans-serif;
+  font: 700 13px 'DM Sans', sans-serif;
   text-decoration: none
 }
 

@@ -79,7 +79,12 @@
                                     <span aria-hidden="true">✉</span> {{ $t('Email', 'Email') }}
                                 </a>
                             @endif
-                            @unless ($service->phone || $service->email)
+                            @if ($service->website)
+                                <a href="{{ $service->website }}" target="_blank" rel="noopener noreferrer">
+                                    {{ $t('Website', 'Site web') }}
+                                </a>
+                            @endif
+                            @unless ($service->phone || $service->email || $service->website)
                                 <span class="br-no-contact">{{ $t('Contact details unavailable', 'Coordonnées indisponibles') }}</span>
                             @endunless
                         </div>

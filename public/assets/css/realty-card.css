@@ -7,7 +7,7 @@
   border-radius: 22px;
   padding: 12px;
   overflow: hidden;
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   color: #1E1E1E
 }
 
@@ -46,6 +46,9 @@
 }
 
 .rh-card-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   position: absolute;
   top: 10px;
   left: 10px;
@@ -55,6 +58,12 @@
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 99px
+}
+
+.rh-card-ver-icon {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px
 }
 
 .rh-favorite-form,
@@ -185,7 +194,7 @@
   padding: 0 24px;
   background: linear-gradient(135deg, #F47B0B, #FFB347);
   color: #1E1E1E;
-  font: 700 13px Montserrat, sans-serif;
+  font: 700 13px 'DM Sans', sans-serif;
   text-decoration: none;
   border-radius: 16px 0 22px 0
 }

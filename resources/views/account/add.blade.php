@@ -182,7 +182,19 @@
                             value="{{ old('neighborhood', $property?->neighborhood) }}">
                     </div>
                 </div>
-                <div class="box grid-2 gap-30">
+                <div class="box-fieldset">
+                    <button id="capture-property-location" type="button" class="tf-btn btn-line">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="7"></circle>
+                            <circle cx="12" cy="12" r="2"></circle>
+                            <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+                        </svg>
+                        {{ $english ? 'Use my current location' : 'Récupérer ma position actuelle' }}
+                    </button>
+                    <p id="property-location-status" class="ra-location-success" role="status" aria-live="polite" hidden>
+                    </p>
+                </div>
+                <div class="box grid-2 gap-30" hidden>
                     <div class="box-fieldset">
                         <label for="latitude">{{ $english ? 'Latitude (optional)' : 'Latitude (facultatif)' }}:</label>
                         <input id="latitude" name="latitude" type="number" min="-90" max="90" step="0.0000001"
@@ -588,6 +600,37 @@
         });
 
         renderPreviews();
+    })();
+</script>
+<script>
+    (function() {
+        var button = document.getElementById('capture-property-location');
+        var status = document.getElementById('property-location-status');
+        var statusIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>';
+        var latitude = document.getElementById('latitude');
+        var longitude = document.getElementById('longitude');
+        if (!button || !status || !latitude || !longitude) return;
+
+        var english = @json($english);
+        button.addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                status.textContent = english ? 'Location is not supported by this browser.' : 'La géolocalisation n\'est pas disponible dans ce navigateur.';
+                return;
+            }
+            button.disabled = true;
+            status.textContent = english ? 'Getting location...' : 'Récupération de la position...';
+            navigator.geolocation.getCurrentPosition(function(position) {
+                latitude.value = position.coords.latitude.toFixed(7);
+                longitude.value = position.coords.longitude.toFixed(7);
+                button.disabled = false;
+                status.innerHTML = statusIcon + (english ? 'Location retrieved' : 'Localisation récupérée');
+                status.hidden = false;
+                button.hidden = true;
+            }, function() {
+                button.disabled = false;
+                button.textContent = english ? 'Try location again' : 'Réessayer la localisation';
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        });
     })();
 </script>
 <script>

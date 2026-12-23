@@ -12,7 +12,7 @@
             --login-paper: #faf9f6;
             background: var(--login-paper);
             color: var(--login-ink);
-            font-family: Montserrat, Arial, sans-serif;
+            font-family: 'DM Sans', Arial, sans-serif;
             margin: 0;
             min-height: 100vh;
         }
@@ -128,7 +128,7 @@
             border-radius: 10px;
             box-sizing: border-box;
             color: #303030;
-            font: 500 14px Montserrat, sans-serif;
+            font: 500 14px 'DM Sans', sans-serif;
             height: 50px;
             padding: 0 14px;
             width: 100%;
@@ -177,7 +177,7 @@
             color: #fff;
             cursor: pointer;
             display: flex;
-            font: 700 14px Montserrat, sans-serif;
+            font: 700 14px 'DM Sans', sans-serif;
             gap: 10px;
             justify-content: center;
             min-height: 52px;
@@ -229,6 +229,7 @@
 
         .login-visual h2 {
             font-size: clamp(32px, 4vw, 54px);
+            color: #FFB347;
             font-weight: 800;
             letter-spacing: -.04em;
             line-height: 1.12;

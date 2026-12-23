@@ -37,7 +37,15 @@
                             <div class="ra-property-body">
                                 <div class="ra-card-tags">
                                     @if ($property->verified)
-                                        <span class="ra-tag">{{ __('ui.property.verified') }}</span>
+                                        <span class="ra-tag">
+                                            <svg class="ra-verification-icon" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                                                <path d="m9 12 2 2 4-4"/>
+                                            </svg>
+                                            {{ __('ui.property.verified') }}
+                                        </span>
                                     @endif
                                     <span class="ra-tag ra-tag-muted">
                                         {{ __('ui.property.' . ($property->listing_type === 'rent' ? 'rent' : $property->listing_type)) }}

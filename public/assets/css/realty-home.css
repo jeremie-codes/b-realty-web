@@ -4,7 +4,7 @@
   --or: linear-gradient(135deg, #F47B0B, #FFB347);
   --dk: linear-gradient(135deg, #1E1E1E, #4A4A4A);
   --pn: linear-gradient(180deg, #E8E8E8, #D0D0D0);
-  font-family: Montserrat, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   color: #1E1E1E;
   padding-top: 8px
 }
@@ -61,7 +61,7 @@
   border-radius: 99px;
   background: var(--dk);
   color: #fff;
-  font: 600 14px Montserrat, sans-serif;
+  font: 600 14px 'DM Sans', sans-serif;
   text-decoration: none;
   cursor: pointer
 }
@@ -160,7 +160,7 @@
   border: 0;
   background: none;
   outline: 0;
-  font: 14px Montserrat, sans-serif;
+  font: 14px 'DM Sans', sans-serif;
   flex: 1;
   min-width: 0
 }
@@ -205,7 +205,7 @@
   border: 1px solid #E8E8E8;
   border-radius: 99px;
   cursor: pointer;
-  font: 600 13px Montserrat, sans-serif
+  font: 600 13px 'DM Sans', sans-serif
 }
 
 .rh-tabs input:checked+span {
@@ -300,7 +300,7 @@
   border-radius: 10px;
   background: #fff;
   padding: 0 12px;
-  font: 500 13px Montserrat, sans-serif;
+  font: 500 13px 'DM Sans', sans-serif;
   color: #3A3A3A
 }
 
@@ -333,7 +333,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 600 13px Montserrat, sans-serif;
+  font: 600 13px 'DM Sans', sans-serif;
   text-decoration: none
 }
 
