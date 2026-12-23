@@ -348,7 +348,7 @@ align-items: center;
   border-radius: 99px;
   display: inline-flex;
   font: 600 10px 'DM Sans', sans-serif;
-gap: 4px;
+    gap: 4px;
   line-height: 1;
   padding: 6px 10px;
   position: static;

@@ -7,6 +7,14 @@
 })
 @php($phoneDigits = preg_replace('/\D+/', '', $property->agent_phone ?: ($property->agent?->phone ?? '')))
 
+<style>
+    .rh-card-ver-icon {
+        width: 13px;
+        height: 13px;
+        flex: 0 0 13px
+    }
+</style>
+
 <article class="rh-card">
     <div class="rh-card-img">
         <a class="rh-card-image-link" href="{{ route('properties.show', $property) }}" aria-label="{{ $property->title }}">
