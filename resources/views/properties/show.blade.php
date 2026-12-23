@@ -361,6 +361,7 @@
                         <div class="rd-label">{{ $t('Price', 'Prix') }}</div>
                         <div class="rd-side-price">{{ $formattedPrice }}@if (in_array($property->listing_type, ['rent', 'rent_furnished', 'rent_unfurnished'], true)) <small>{{ __('ui.property.monthly') }}</small>@endif</div>
                         <hr>
+                        @auth
                         <div class="rd-side-label">{{ $t('Agent', 'Agent') }}</div>
 
                         @if ($agent || $agentName || $phone)
@@ -388,6 +389,7 @@
                             <p class="rd-noagent">{{ $t('No agent assigned yet.', 'Aucun agent assigné pour le moment.') }}</p>
                         @endif
 
+                        @endauth
                         <a class="rd-btn rd-loan" href="{{ route('financing.index', ['property_id' => $property->id]) }}">
                             {{ $t('Request financing for this property', 'Demander un financement pour ce bien') }}
                         </a>
