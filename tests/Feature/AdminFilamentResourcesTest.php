@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\ContactResource;
+use App\Filament\Resources\AgentRepresentationRequestResource;
 use App\Filament\Resources\FavoriteResource;
 use App\Filament\Resources\FinancingApplicationResource;
 use App\Filament\Resources\PartnerResource;
@@ -41,6 +42,7 @@ class AdminFilamentResourcesTest extends TestCase
         foreach ([
             UserResource::class,
             ContactResource::class,
+            AgentRepresentationRequestResource::class,
             PropertyResource::class,
             PartnerResource::class,
             FavoriteResource::class,

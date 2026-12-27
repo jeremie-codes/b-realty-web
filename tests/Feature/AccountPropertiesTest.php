@@ -16,8 +16,8 @@ class AccountPropertiesTest extends TestCase
 
     public function test_agent_can_create_edit_filter_and_unpublish_owned_properties(): void
     {
-        $agent = User::factory()->create(['role' => 'agent']);
-        $anotherAgent = User::factory()->create(['role' => 'agent']);
+        $agent = User::factory()->verifiedAgent()->create();
+        $anotherAgent = User::factory()->verifiedAgent()->create();
         $developer = Partner::create(['type' => 'partner', 'name' => 'Build RDC']);
         $property = $agent->assignedProperties()->create([
             'owner_id' => $agent->id,
@@ -152,8 +152,8 @@ class AccountPropertiesTest extends TestCase
 
     public function test_agent_cannot_edit_another_agents_property(): void
     {
-        $agent = User::factory()->create(['role' => 'agent']);
-        $otherAgent = User::factory()->create(['role' => 'agent']);
+        $agent = User::factory()->verifiedAgent()->create();
+        $otherAgent = User::factory()->verifiedAgent()->create();
         $property = $otherAgent->assignedProperties()->create([
             'owner_id' => $otherAgent->id,
             'title' => 'Private listing',
@@ -173,8 +173,8 @@ class AccountPropertiesTest extends TestCase
     {
         Storage::fake('public');
 
-        $agent = User::factory()->create(['role' => 'agent']);
-        $anotherAgent = User::factory()->create(['role' => 'agent']);
+        $agent = User::factory()->verifiedAgent()->create();
+        $anotherAgent = User::factory()->verifiedAgent()->create();
         $property = $agent->assignedProperties()->create([
             'owner_id' => $agent->id,
             'title' => 'Agent property',
@@ -229,7 +229,7 @@ class AccountPropertiesTest extends TestCase
     public function test_property_image_limit_counts_existing_and_new_images_together(): void
     {
         Storage::fake('public');
-        $agent = User::factory()->create(['role' => 'agent']);
+        $agent = User::factory()->verifiedAgent()->create();
         $property = $agent->assignedProperties()->create([
             'owner_id' => $agent->id,
             'title' => 'Five image limit',

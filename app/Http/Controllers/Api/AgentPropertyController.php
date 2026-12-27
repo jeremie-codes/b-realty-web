@@ -70,7 +70,7 @@ class AgentPropertyController extends Controller
 
     private function ensureAgent(Request $request): void
     {
-        abort_unless($request->user()?->role === 'agent' && $request->user()?->status === 'active', 403);
+        abort_unless($request->user()?->isVerifiedAgent(), 403);
     }
 
     private function validateProperty(Request $request, bool $partial = false): array

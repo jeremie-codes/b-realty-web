@@ -115,7 +115,7 @@
                     href="{{ route('account.profile') }}">{{ __('ui.nav.profile') }}</a>
                 <a class="{{ request()->routeIs('account.favorites*') ? 'current' : '' }}"
                     href="{{ route('account.favorites') }}">{{ $locale === 'en' ? 'Favorites' : 'Mes favoris' }}</a>
-                @if (auth()->user()->role === 'agent')
+                @if (auth()->user()->isVerifiedAgent())
                     <a class="{{ request()->routeIs('account.properties.index', 'account.properties.edit') ? 'current' : '' }}"
                         href="{{ route('account.properties.index') }}">{{ $locale === 'en' ? 'My properties' : 'Mes biens' }}</a>
                     <a class="{{ request()->routeIs('account.properties.create') ? 'current' : '' }}"

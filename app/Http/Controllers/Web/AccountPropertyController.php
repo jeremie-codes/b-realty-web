@@ -223,7 +223,7 @@ class AccountPropertyController extends Controller
 
     private function ensureAgent(Request $request): void
     {
-        abort_unless($request->user()?->role === 'agent' && $request->user()?->status === 'active', 403);
+        abort_unless($request->user()?->isVerifiedAgent(), 403);
     }
 
     private function authorizeProperty(Request $request, Property $property): void

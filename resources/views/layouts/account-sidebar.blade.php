@@ -21,7 +21,12 @@
         {{ $locale === 'en' ? 'Favorites' : 'Mes favoris' }}
     </a>
 
-    @if (auth()->user()->role === 'agent')
+    <a class="ra-sidebar-link {{ request()->routeIs('account.agent-representation.*') ? 'is-active' : '' }}"
+        href="{{ route('account.agent-representation.index') }}">
+        {{ $locale === 'en' ? 'Agent support' : 'Accompagnement agent' }}
+    </a>
+
+    @if (auth()->user()->isVerifiedAgent())
         <a class="ra-sidebar-link {{ request()->routeIs('account.properties.index', 'account.properties.edit') ? 'is-active' : '' }}"
             href="{{ route('account.properties.index') }}"
             @if (request()->routeIs('account.properties.index', 'account.properties.edit')) aria-current="page" @endif>

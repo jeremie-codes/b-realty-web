@@ -16,7 +16,7 @@ class AccountController extends Controller
 {
     public function viewingRequests(Request $request): View
     {
-        abort_unless($request->user()->role === 'agent', 404);
+        abort_unless($request->user()->isVerifiedAgent(), 404);
 
         $requests = $request->user()->viewingRequestsAsAgent()
             ->with(['client', 'property'])
@@ -29,7 +29,7 @@ class AccountController extends Controller
     public function viewingRequest(Request $request, string $locale, PropertyViewingRequest $viewingRequest): View
     {
         abort_unless(
-            $request->user()->role === 'agent'
+            $request->user()->isVerifiedAgent()
             && $viewingRequest->agent_id === $request->user()->id,
             404,
         );
@@ -88,10 +88,22 @@ class AccountController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['nullable', 'string', 'max:100'],
+            'post_name' => ['nullable', 'string', 'max:100'],
+            'last_name' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30'],
             'language' => ['required', Rule::in(['fr', 'en'])],
+            'professional_id' => [$user->role === 'agent' ? 'nullable' : 'prohibited', 'string', 'max:100', Rule::unique('users', 'professional_id')->ignore($user->id)],
         ]);
+
+        if (filled($data['first_name'] ?? null) || filled($data['post_name'] ?? null) || filled($data['last_name'] ?? null)) {
+            $data['name'] = implode(' ', array_filter([
+                trim($data['first_name'] ?? ''),
+                trim($data['post_name'] ?? ''),
+                trim($data['last_name'] ?? ''),
+            ]));
+        }
 
         $user->update($data);
 

@@ -14,7 +14,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'phone2', 'language', 'status', 'role', 'document_type', 'document_path', 'privacy_policy_accepted_at'])]
+#[Fillable(['name', 'first_name', 'post_name', 'last_name', 'email', 'password', 'phone', 'phone2', 'language', 'status', 'role', 'document_type', 'document_path', 'professional_id', 'agent_verification_status', 'client_intentions', 'privacy_policy_accepted_at'])]
 #[Hidden(['password', 'remember_token', 'document_path'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -31,6 +31,7 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'privacy_policy_accepted_at' => 'datetime',
+            'client_intentions' => 'array',
             'password' => 'hashed',
         ];
     }
@@ -68,6 +69,23 @@ class User extends Authenticatable implements FilamentUser
     public function financingApplications(): HasMany
     {
         return $this->hasMany(FinancingApplication::class);
+    }
+
+    public function agentRepresentationRequestsAsClient(): HasMany
+    {
+        return $this->hasMany(AgentRepresentationRequest::class, 'client_id');
+    }
+
+    public function agentRepresentationRequestsAsAgent(): HasMany
+    {
+        return $this->hasMany(AgentRepresentationRequest::class, 'agent_id');
+    }
+
+    public function isVerifiedAgent(): bool
+    {
+        return $this->role === 'agent'
+            && $this->status === 'active'
+            && $this->agent_verification_status === 'verified';
     }
 
 }

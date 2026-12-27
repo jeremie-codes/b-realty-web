@@ -4,30 +4,36 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\RegistrationNotifications;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-    public function register(Request $request): JsonResponse
+    public function register(Request $request, RegistrationNotifications $notifications): JsonResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30', 'unique:users,phone'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'professional_id' => ['nullable', 'string', 'max:100', 'unique:users,professional_id'],
             'language' => ['sometimes', Rule::in(['fr', 'en'])],
             'role' => ['sometimes', Rule::in(['client', 'agent'])],
         ]);
 
-        $user = User::create([
+        $user = DB::transaction(fn (): User => User::create([
             ...$data,
             'role' => $data['role'] ?? 'client',
             'language' => $data['language'] ?? 'fr',
             'status' => 'active',
-        ]);
+            'agent_verification_status' => ($data['role'] ?? 'client') === 'agent' ? 'pending' : null,
+        ]));
+
+        $notifications->notifyAdmin($user);
 
         $token = $user->createToken($request->string('device_name')->value() ?: 'expo-mobile')->plainTextToken;
 

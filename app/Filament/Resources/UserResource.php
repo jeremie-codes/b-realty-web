@@ -64,6 +64,7 @@ class UserResource extends Resource
                 ->schema([
                     TextInput::make('phone')->label('Téléphone principal')->tel()->maxLength(30)->unique(ignoreRecord: true),
                     TextInput::make('phone2')->label('Téléphone secondaire')->tel()->maxLength(30)->unique(ignoreRecord: true),
+                    TextInput::make('professional_id')->label('Identifiant professionnel')->maxLength(100)->unique(ignoreRecord: true),
                     Select::make('document_type')
                         ->label('Type de pièce')
                         ->options([
@@ -87,6 +88,17 @@ class UserResource extends Resource
                         ->options(['active' => 'Actif', 'inactive' => 'Inactif', 'suspended' => 'Suspendu'])
                         ->required()
                         ->native(false),
+                    Select::make('agent_verification_status')
+                        ->label('Vérification du profil agent')
+                        ->options([
+                            'pending' => 'En attente de vérification',
+                            'verified' => 'Vérifié par l’administration',
+                            'rejected' => 'Non validé',
+                        ])
+                        ->default('pending')
+                        ->required(fn ($get): bool => $get('role') === 'agent')
+                        ->visible(fn ($get): bool => $get('role') === 'agent')
+                        ->native(false),
                 ]),
         ]);
     }
@@ -98,6 +110,7 @@ class UserResource extends Resource
                 TextColumn::make('name')->label('Nom')->searchable()->sortable(),
                 TextColumn::make('email')->label('E-mail')->searchable()->sortable(),
                 TextColumn::make('phone')->label('Téléphone')->placeholder('—'),
+                TextColumn::make('professional_id')->label('Identifiant professionnel')->placeholder('—')->searchable(),
                 TextColumn::make('role')->label('Rôle')->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'admin' => 'Administrateur',
@@ -117,6 +130,19 @@ class UserResource extends Resource
                         'suspended' => 'danger',
                         default => 'warning',
                     }),
+                TextColumn::make('agent_verification_status')->label('Vérification agent')->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'pending' => 'En attente',
+                        'verified' => 'Vérifié',
+                        'rejected' => 'Non validé',
+                        default => '—',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'verified' => 'success',
+                        'rejected' => 'danger',
+                        default => 'gray',
+                    }),
                 TextColumn::make('created_at')->label('Inscrit le')->date('d/m/Y')->sortable(),
             ])
             ->filters([
@@ -126,6 +152,9 @@ class UserResource extends Resource
                 SelectFilter::make('status')
                     ->label('Statut')
                     ->options(['active' => 'Actif', 'inactive' => 'Inactif', 'suspended' => 'Suspendu']),
+                SelectFilter::make('agent_verification_status')
+                    ->label('Vérification agent')
+                    ->options(['pending' => 'En attente', 'verified' => 'Vérifié', 'rejected' => 'Non validé']),
             ])
             ->headerActions([CreateAction::make()->label('Ajouter un utilisateur')])
             ->recordActions([

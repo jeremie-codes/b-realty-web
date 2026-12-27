@@ -39,8 +39,20 @@
                 </p>
 
                 <div class="ra-form-grid">
+                    <div class="ra-form-field">
+                        <label for="profile-first-name">{{ $english ? 'First name' : 'Prénom' }}</label>
+                        <input id="profile-first-name" name="first_name" value="{{ old('first_name', $user->first_name) }}" class="ra-control" maxlength="100" autocomplete="given-name">
+                    </div>
+                    <div class="ra-form-field">
+                        <label for="profile-post-name">{{ $english ? 'Middle name' : 'Postnom' }}</label>
+                        <input id="profile-post-name" name="post_name" value="{{ old('post_name', $user->post_name) }}" class="ra-control" maxlength="100">
+                    </div>
+                    <div class="ra-form-field">
+                        <label for="profile-last-name">{{ $english ? 'Last name' : 'Nom' }}</label>
+                        <input id="profile-last-name" name="last_name" value="{{ old('last_name', $user->last_name) }}" class="ra-control" maxlength="100" autocomplete="family-name">
+                    </div>
                     <div class="ra-form-field ra-form-field-full">
-                        <label for="profile-name">{{ $english ? 'Full name' : 'Nom complet' }}</label>
+                        <label for="profile-name">{{ $english ? 'Display name' : 'Nom affiché' }}</label>
                         <input id="profile-name" name="name" value="{{ old('name', $user->name) }}"
                             class="ra-control" required maxlength="255" autocomplete="name">
                     </div>
@@ -65,6 +77,13 @@
                             <option value="en" @selected(old('language', $user->language) === 'en')>English</option>
                         </select>
                     </div>
+                    @if ($user->role === 'agent')
+                        <div class="ra-form-field ra-form-field-full">
+                            <label for="profile-professional-id">{{ $english ? 'Professional ID' : 'Identifiant professionnel' }}</label>
+                            <input id="profile-professional-id" name="professional_id" value="{{ old('professional_id', $user->professional_id) }}" class="ra-control" maxlength="100">
+                            <small>{{ $english ? 'Your profile remains unavailable for professional actions until the administration verifies it.' : 'Votre profil reste bloqué pour les actions professionnelles jusqu’à sa vérification par l’administration.' }}</small>
+                        </div>
+                    @endif
                     <div class="ra-form-field ra-form-field-full ra-actions">
                         <button class="ra-button" type="submit">
                             {{ $english ? 'Save changes' : 'Enregistrer les changements' }}

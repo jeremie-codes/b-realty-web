@@ -28,7 +28,7 @@ class PropertyViewingRequestController extends Controller
         abort_unless($property->published, 404);
 
         $agent = $property->agent;
-        abort_unless($agent && $agent->role === 'agent' && $agent->status === 'active', 422, __('messages.viewing_agent_unavailable'));
+        abort_unless($agent?->isVerifiedAgent(), 422, __('messages.viewing_agent_unavailable'));
 
         $data = $request->validate([
             'preferred_at' => ['required', 'date', 'after:now'],
@@ -94,6 +94,9 @@ class PropertyViewingRequestController extends Controller
     {
         $user = $request->user();
         abort_unless($user && $user->role === $role && $user->status === 'active', 403);
+        if ($role === 'agent') {
+            abort_unless($user->isVerifiedAgent(), 403);
+        }
 
         return $user;
     }

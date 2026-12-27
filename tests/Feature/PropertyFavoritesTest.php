@@ -61,7 +61,7 @@ class PropertyFavoritesTest extends TestCase
 
     public function test_favorite_button_is_hidden_from_guests_and_shown_on_property_details_for_signed_in_users(): void
     {
-        $owner = User::factory()->create(['role' => 'agent']);
+        $owner = User::factory()->verifiedAgent()->create();
         $property = Property::create([
             'owner_id' => $owner->id,
             'title' => 'A property to save',

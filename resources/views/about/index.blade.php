@@ -271,7 +271,9 @@
 @endpush
 
 @section('content')
-    @php($english = app()->getLocale() === 'en')
+    @php
+        $english = app()->getLocale() === 'en';
+    @endphp
     <div class="br-about">
         <section class="br-about__hero">
             <div class="br-about__hero-inner">

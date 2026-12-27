@@ -46,6 +46,8 @@ class PropertyController extends Controller
             : 'sale';
 
         $query = Property::where('published', true)
+            ->where(fn ($query) => $query->whereNull('agent_id')->orWhereHas('agent', fn ($agent) => $agent
+                ->where('role', 'agent')->where('status', 'active')->where('agent_verification_status', 'verified')))
             ->orderByDesc('is_premium')
             ->with(['features', 'media', 'agent'])
             ->when(auth()->check(), fn ($query) => $query->withExists([
@@ -149,6 +151,7 @@ class PropertyController extends Controller
     public function show(string $locale, Property $property): View
     {
         abort_unless($property->published, 404);
+        abort_if($property->agent_id !== null && ! $property->agent?->isVerifiedAgent(), 404);
 
         if (auth()->check()) {
             $property->loadExists(['favorites as is_favorite' => fn ($query) => $query->where('user_id', auth()->id())]);
@@ -166,7 +169,7 @@ class PropertyController extends Controller
         abort_unless($property->published, 404);
 
         $agent = $property->agent;
-        if (! $agent || $agent->role !== 'agent' || $agent->status !== 'active') {
+        if (! $agent?->isVerifiedAgent()) {
             return back()->withErrors([
                 'viewing_request' => __('messages.viewing_agent_unavailable'),
             ]);

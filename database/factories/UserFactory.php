@@ -46,4 +46,22 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function verifiedAgent(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'agent',
+            'status' => 'active',
+            'agent_verification_status' => 'verified',
+        ]);
+    }
+
+    public function pendingAgent(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'agent',
+            'status' => 'active',
+            'agent_verification_status' => 'pending',
+        ]);
+    }
 }

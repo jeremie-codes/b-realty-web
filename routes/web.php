@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\AccountPropertyController;
+use App\Http\Controllers\Web\AgentRepresentationController;
 use App\Http\Controllers\Web\FinancingApplicationController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PartnerController;
@@ -21,6 +22,7 @@ Route::prefix('{locale}')
         Route::get('/login', [WebAuthController::class, 'show'])->name('login');
         Route::post('/login', [WebAuthController::class, 'login'])->name('login.store');
         Route::get('/register', [WebAuthController::class, 'showRegistration'])->middleware('guest')->name('register');
+        Route::get('/register/agents', [WebAuthController::class, 'searchAgents'])->middleware('throttle:30,1')->name('register.agents.search');
         Route::post('/register', [WebAuthController::class, 'register'])->middleware(['guest', 'throttle:5,1'])->name('register.store');
         Route::get('/privacy', [WebAuthController::class, 'privacy'])->name('privacy');
         Route::post('/logout', [WebAuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -39,6 +41,8 @@ Route::prefix('{locale}')
 
         Route::middleware('auth')->prefix('account')->name('account.')->group(function (): void {
             Route::get('/', [AccountController::class, 'index'])->name('index');
+            Route::get('/agent-representation', [AgentRepresentationController::class, 'index'])->name('agent-representation.index');
+            Route::post('/agent-representation/{representationRequest}/respond', [AgentRepresentationController::class, 'respond'])->name('agent-representation.respond');
             Route::get('/properties', [AccountPropertyController::class, 'index'])->name('properties.index');
             Route::get('/properties/create', [AccountPropertyController::class, 'create'])->name('properties.create');
             Route::post('/properties', [AccountPropertyController::class, 'store'])->name('properties.store');

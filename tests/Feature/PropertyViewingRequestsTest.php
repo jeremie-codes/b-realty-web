@@ -15,7 +15,7 @@ class PropertyViewingRequestsTest extends TestCase
     public function test_client_can_request_a_viewing_from_the_property_detail_page(): void
     {
         $client = User::factory()->create();
-        $agent = User::factory()->create(['role' => 'agent']);
+        $agent = User::factory()->verifiedAgent()->create();
         $property = Property::create([
             'owner_id' => $agent->id,
             'agent_id' => $agent->id,
@@ -55,7 +55,7 @@ class PropertyViewingRequestsTest extends TestCase
 
     public function test_viewing_request_button_is_only_on_the_detail_page_and_requires_a_client_account(): void
     {
-        $agent = User::factory()->create(['role' => 'agent']);
+        $agent = User::factory()->verifiedAgent()->create();
         $client = User::factory()->create();
         $property = Property::create([
             'owner_id' => $agent->id,
@@ -92,8 +92,8 @@ class PropertyViewingRequestsTest extends TestCase
 
     public function test_agent_can_list_and_view_only_their_own_viewing_requests(): void
     {
-        $agent = User::factory()->create(['role' => 'agent', 'phone' => '+243800000001']);
-        $otherAgent = User::factory()->create(['role' => 'agent']);
+        $agent = User::factory()->verifiedAgent()->create(['phone' => '+243800000001']);
+        $otherAgent = User::factory()->verifiedAgent()->create();
         $client = User::factory()->create(['phone' => '+243800000002']);
         $property = Property::create([
             'owner_id' => $agent->id,

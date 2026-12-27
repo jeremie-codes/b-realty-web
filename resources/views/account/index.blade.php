@@ -22,6 +22,14 @@
             <div class="ra -alert" role="status">{{ session('status') }}</div>
         @endif
 
+        @if ($user->role === 'agent' && ! $user->isVerifiedAgent())
+            <div class="ra-alert" role="status">
+                {{ $english
+                    ? ($user->agent_verification_status === 'rejected' ? 'Your agent profile needs updates before it can be verified. Please contact the administration.' : 'Your account is active. Your agent profile is awaiting administrative verification; professional features will become available after approval.')
+                    : ($user->agent_verification_status === 'rejected' ? 'Votre profil agent doit être complété avant sa validation. Veuillez contacter l’administration.' : 'Votre compte est actif. Votre profil agent attend la vérification de l’administration ; les fonctions professionnelles seront disponibles après validation.') }}
+            </div>
+        @endif
+
         <section class="ra-stats" aria-label="{{ $english ? 'Account overview' : 'Aperçu du compte' }}">
             @foreach ([
                 [$english ? 'My properties' : 'Mes biens', $propertyCount, '⌂'],

@@ -33,6 +33,8 @@ class PropertyController extends Controller
         ]);
         $query = Property::query()
             ->where('published', true)
+            ->where(fn ($query) => $query->whereNull('agent_id')->orWhereHas('agent', fn ($agent) => $agent
+                ->where('role', 'agent')->where('status', 'active')->where('agent_verification_status', 'verified')))
             ->orderByDesc('is_premium')
             ->with(['features', 'media', 'developer', 'pointsOfInterest']);
 
@@ -87,6 +89,7 @@ class PropertyController extends Controller
     public function show(Property $property): JsonResponse
     {
         abort_unless($property->published, 404);
+        abort_if($property->agent_id !== null && ! $property->agent?->isVerifiedAgent(), 404);
         $property->load(['features', 'media', 'agent:id,name,phone', 'developer', 'pointsOfInterest']);
 
         return response()->json(['data' => $this->present($property)]);
