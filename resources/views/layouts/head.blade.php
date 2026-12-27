@@ -15,6 +15,6 @@
 <link rel="stylesheet" href="{{ asset('assets/css/realty-home.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/realty-card.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/realty-footer.css') }}" />
-@if (request()->routeIs('home', 'properties.index', 'services.index', 'partners.index', 'financing.index'))
+@if (request()->routeIs('home', 'properties.index', 'services.index', 'partners.index', 'financing.index', 'privacy', 'about.*'))
     <link rel="stylesheet" href="{{ asset('assets/css/realty-public-pages.css') }}">
 @endif

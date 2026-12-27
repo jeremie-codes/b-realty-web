@@ -374,7 +374,7 @@
 
                 <p class="login-contact">
                     {{ $t('Need an account?', 'Besoin d’un compte ?') }}
-                    <a href="mailto:contact@b-realty.com">{{ $t('Contact our team', 'Contactez notre équipe') }}</a>
+                    <a href="{{ route('register') }}">{{ $t('Create an account', 'Créer un compte') }}</a>
                 </p>
             </div>
         </section>

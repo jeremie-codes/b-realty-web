@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->profile(EditAdminProfile::class)
             ->colors([
-                'primary' => '#fead41',
+                'primary' => '#23644d',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -58,9 +58,10 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             // ->theme('dark')
-            ->brandLogo(asset('assets/images/logo/icon-white.png'))
-            ->brandLogoHeight('40px')
-            ->favicon(asset('assets/images/logo/favico.png'))
+            //->brandLogo(asset('assets/images/logo/icon-white.png'))
+            //->brandLogoHeight('40px')
+            ->favicon(asset('assets/images/logo/favicon.png'))
+            //->defaultAvatarProvider(asset('assets/images/logo/favicon.png'))
             ->authMiddleware([
                 Authenticate::class,
             ]);

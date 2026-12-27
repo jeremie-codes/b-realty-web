@@ -10,7 +10,7 @@
     @endif
 </head>
 
-<body class="rt-body {{ request()->routeIs('home', 'properties.index', 'services.index', 'partners.index', 'financing.index') ? 'br-public-pages' : '' }}">
+<body class="rt-body {{ request()->routeIs('home', 'properties.index', 'services.index', 'partners.index', 'financing.index', 'privacy', 'about.*') ? 'br-public-pages' : '' }}">
 
     @php
         $locale = app()->getLocale();
@@ -36,6 +36,7 @@
     @include('layouts.footer')
     
     @include('layouts.scripts')
+    @include('layouts.assistant')
 </body>
 
 </html>

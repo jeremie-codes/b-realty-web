@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 use Illuminate\View\View;
 
 class WebAuthController extends Controller
@@ -13,6 +14,41 @@ class WebAuthController extends Controller
     public function show(): View
     {
         return view('auth.login');
+    }
+
+    public function showRegistration(): View
+    {
+        return view('auth.register');
+    }
+
+    public function register(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:30', 'unique:users,phone'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'privacy_accepted' => ['accepted'],
+        ]);
+
+        unset($data['privacy_accepted']);
+        $user = User::create([
+            ...$data,
+            'role' => 'client',
+            'status' => 'active',
+            'language' => app()->getLocale(),
+            'privacy_policy_accepted_at' => now(),
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('account.index');
+    }
+
+    public function privacy(): View
+    {
+        return view('legal.privacy');
     }
 
     public function login(Request $request): RedirectResponse

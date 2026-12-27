@@ -26,6 +26,8 @@
                         href="{{ route('partners.index') }}">{{ __('ui.nav.partners') }}</a></li>
                 <li class="{{ request()->routeIs('financing.*') ? 'current' : '' }}"><a
                         href="{{ route('financing.index') }}">{{ __('ui.nav.financing') }}</a></li>
+                <li class="{{ request()->routeIs('about.*') ? 'current' : '' }}"><a
+                        href="{{ route('about.index') }}">{{ __('ui.nav.about') }}</a></li>
             </ul>
         </nav>
 

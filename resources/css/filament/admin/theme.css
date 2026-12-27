@@ -4,5 +4,12 @@
 @source '../../../../resources/views/filament/**/*';
 
 .fi-sidebar {
+    background: #fff !important;
+    scrollbar-width: 2px !important;
+    scrollbar-color: #fff #fff !important;
+}
+
+.dark .fi-sidebar {
     background: #18181b !important;
+    scrollbar-color: #18181b #18181b !important;
 }

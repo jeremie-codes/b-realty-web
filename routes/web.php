@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\AccountPropertyController;
 use App\Http\Controllers\Web\FinancingApplicationController;
 use App\Http\Controllers\Web\HomeController;
@@ -19,6 +20,9 @@ Route::prefix('{locale}')
         Route::get('/', [HomeController::class, 'index'])->name('home');
         Route::get('/login', [WebAuthController::class, 'show'])->name('login');
         Route::post('/login', [WebAuthController::class, 'login'])->name('login.store');
+        Route::get('/register', [WebAuthController::class, 'showRegistration'])->middleware('guest')->name('register');
+        Route::post('/register', [WebAuthController::class, 'register'])->middleware(['guest', 'throttle:5,1'])->name('register.store');
+        Route::get('/privacy', [WebAuthController::class, 'privacy'])->name('privacy');
         Route::post('/logout', [WebAuthController::class, 'logout'])->middleware('auth')->name('logout');
         Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
         Route::get('/properties/{property}', [PropertyController::class, 'show'])->name('properties.show');
@@ -29,6 +33,8 @@ Route::prefix('{locale}')
         Route::get('/partners', [PartnerController::class, 'index'])->name('partners.index');
         Route::get('/services', [PartnerController::class, 'services'])->name('services.index');
         Route::get('/financing', [FinancingApplicationController::class, 'index'])->name('financing.index');
+        Route::view('/about', 'about.index')->name('about.index');
+        Route::post('/assistant/message', [AssistantController::class, 'reply'])->middleware('throttle:20,1')->name('assistant.message');
         Route::post('/financing', [FinancingApplicationController::class, 'store'])->middleware('auth')->name('financing.store');
 
         Route::middleware('auth')->prefix('account')->name('account.')->group(function (): void {

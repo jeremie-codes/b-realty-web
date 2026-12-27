@@ -1,7 +1,7 @@
 @php($locale = $locale ?? app()->getLocale())
 @php($t = fn ($en, $fr) => $locale === 'en' ? $en : $fr)
 
-@if (request()->routeIs('home', 'properties.index', 'services.index', 'partners.index', 'financing.index'))
+@if (request()->routeIs('home', 'properties.index', 'services.index', 'partners.index', 'financing.index', 'privacy', 'about.*'))
     <footer class="rf" id="contact">
         <div class="rf-in">
             <div class="rf-brand">
@@ -40,9 +40,9 @@
             <div class="rf-col">
                 <strong>{{ $t('Information', 'Informations') }}</strong>
                 <ul class="rf-info-list">
-                    <li>{{ $t('About us', 'À propos') }}</li>
+                    <li><a href="{{ route('about.index') }}">{{ $t('About us', 'À propos') }}</a></li>
                     <li>{{ $t('Terms and conditions', 'Conditions générales') }}</li>
-                    <li>{{ $t('Privacy policy', 'Politique de confidentialité') }}</li>
+                    <li><a href="{{ route('privacy') }}">{{ $t('Privacy policy', 'Politique de confidentialité') }}</a></li>
                     <li>{{ $t('Cookies', 'Cookies') }}</li>
                 </ul>
             </div>

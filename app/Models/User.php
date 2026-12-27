@@ -14,7 +14,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'phone2', 'language', 'status', 'role', 'document_type', 'document_path'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'phone2', 'language', 'status', 'role', 'document_type', 'document_path', 'privacy_policy_accepted_at'])]
 #[Hidden(['password', 'remember_token', 'document_path'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -30,6 +30,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'privacy_policy_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

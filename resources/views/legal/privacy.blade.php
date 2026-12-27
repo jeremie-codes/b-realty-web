@@ -1,0 +1,110 @@
+@extends('layouts.app')
+
+@section('title', app()->getLocale() === 'en' ? 'Privacy policy' : 'Politique de confidentialité')
+
+@push('styles')
+    <style>
+        .br-privacy{max-width:960px;margin:0 auto;padding:clamp(42px,7vw,88px) 24px 90px;color:#25302d}.br-privacy__eyebrow{color:#087f78;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.br-privacy h1{margin:12px 0 16px;font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.04em}.br-privacy__intro{max-width:760px;color:#5a6662;font-size:17px;line-height:1.75}.br-privacy__updated{margin:24px 0 34px;color:#69736f;font-size:13px}.br-privacy__section{padding:24px 0;border-top:1px solid #e2e8e5}.br-privacy__section h2{margin:0 0 10px;font-size:21px;letter-spacing:-.02em}.br-privacy__section h3{margin:20px 0 6px;font-size:16px}.br-privacy__section p,.br-privacy__section li{color:#4e5b56;font-size:15px;line-height:1.75}.br-privacy__section p{margin:8px 0}.br-privacy__section ul{padding-left:22px}.br-privacy a{color:#08746d;text-underline-offset:3px}.br-privacy__note{padding:14px 16px;border-left:3px solid #087f78;background:#f1f7f5}
+    </style>
+@endpush
+
+@section('content')
+
+    @php
+    $english = app()->getLocale() === 'en';
+    if ($english) {
+        $sections = [
+        ['title' => '1. Introduction', 'paragraphs' => ['B-REALTY values the privacy and protection of its users’ personal information. This policy explains how information may be collected, used, stored, and shared when you use the platform.', 'By using B-REALTY, you acknowledge that you have read this policy.']],
+        ['title' => '2. Information we collect', 'paragraphs' => ['Depending on the services you use and the information you choose to provide, we may collect the following categories:'], 'groups' => [
+            ['title' => 'A. Personal and contact information', 'items' => ['Name and surname.', 'Email address and phone number.', 'Country, city, and other contact details when you provide them.']],
+            ['title' => 'B. Property project information', 'items' => ['Property type, budget, city or region, and preferences you provide.', 'Planned purchase or move-in dates and information about the assistance you request.']],
+            ['title' => 'C. Financing information', 'items' => ['When you submit a financing request: requested amount and currency, optional monthly income and down payment, selected term, property reference, and your message.', 'Identity or sensitive financial documents should only be requested when necessary through an appropriately protected process. The standard website forms do not ask you to upload those documents.']],
+            ['title' => 'D. Technical information', 'items' => ['Our website and hosting or security systems may process technical information such as IP address, browser and device type, operating system, pages accessed, and connection dates or duration.']],
+        ]],
+        ['title' => '3. How we use information', 'paragraphs' => ['Information may be used to:'], 'items' => ['Respond to questions and requests from users.', 'Present and follow up on property opportunities, purchase or rental inquiries, and viewing requests.', 'Review and follow up on financing requests or, where you request an introduction and the appropriate process is in place, connect you with a financial partner.', 'Create and manage accounts and provide requested services.', 'Improve platform features and help prevent fraud and protect service security.', 'Send information related to a service or request you made.']],
+        ['title' => '4. Sharing information', 'paragraphs' => ['B-REALTY shares personal information only when there is an appropriate reason and legal basis to do so. Where needed to handle a request, relevant information may be shared with:'], 'items' => ['The real estate agent or partner handling your property inquiry or viewing request.', 'The owner or seller concerned by a request, where necessary to respond to it.', 'A financial institution or partner if you request an introduction and the transfer is appropriate and authorized.', 'Technical providers responsible for hosting, maintenance, communications, or security, to the extent needed for their work.', 'Competent authorities when required by law.'], 'after' => 'Information shared with an agent or partner to handle a request should be limited to what is relevant. Information is not provided to commercial partners for prospecting unless there is an appropriate authorization or other legal basis.'],
+        ['title' => '5. International data transfers', 'paragraphs' => ['B-REALTY supports real estate projects involving multiple countries. Depending on the service and the people involved, information may be processed or transferred internationally, including between the United States and the Democratic Republic of the Congo. Appropriate legal, organizational, and technical safeguards should be applied to such transfers.']],
+        ['title' => '6. Data retention', 'paragraphs' => ['Personal information is kept for as long as needed for the purposes for which it was collected, subject to applicable record-keeping requirements. Information that is no longer needed is deleted or anonymized in accordance with applicable procedures.']],
+        ['title' => '7. Information security', 'paragraphs' => ['B-REALTY uses reasonable safeguards intended to protect personal information against unauthorized access or disclosure, accidental loss, unauthorized changes, and fraudulent use. No electronic transmission or storage system can guarantee absolute security.']],
+        ['title' => '8. Your requests and choices', 'paragraphs' => ['Subject to applicable law, you may ask to access your personal information, correct inaccurate information, request deletion where legally permitted, withdraw a consent you previously gave, object to certain processing, or receive information about how your data is used.', 'To make a privacy request, email contact@b-realty.com. We may need to verify your identity before responding.']],
+        ['title' => '9. Third-party services', 'paragraphs' => ['The platform may rely on external services for hosting, operation, statistics, or communications. Those providers may process information on B-REALTY’s behalf as needed for their work and under applicable arrangements. External websites linked from B-REALTY have their own privacy policies.']],
+        ['title' => '10. Changes to this policy', 'paragraphs' => ['B-REALTY may update this policy as its services, technologies, or applicable requirements change. The current version will be published on this page.']],
+        ['title' => '11. Privacy contact', 'paragraphs' => ['For privacy questions, contact us at'], 'contact' => true],
+        ['title' => '12. Cookie policy', 'date' => 'Last updated: December 21, 2026', 'paragraphs' => [], 'groups' => [
+            ['title' => 'A. What is a cookie?', 'paragraphs' => ['A cookie is a small file stored by your browser or device when you visit a website. Cookies can make navigation easier, remember certain preferences, and support website performance.']],
+            ['title' => 'B. Why B-REALTY may use cookies', 'paragraphs' => ['Depending on the features actually installed, B-REALTY may use the following categories:'], 'subgroups' => [
+                ['title' => 'Essential cookies', 'paragraphs' => ['These support normal platform operation, including navigation, security, sessions, and access to core features. They are necessary for the site to work.']],
+                ['title' => 'Preference cookies', 'paragraphs' => ['These can remember navigation preferences, such as language or choices made by the user.']],
+                ['title' => 'Analytics cookies', 'paragraphs' => ['If analytics tools are installed, these may help understand how visitors use the platform and which pages are visited so the experience can be improved.']],
+                ['title' => 'Marketing cookies', 'paragraphs' => ['If advertising tools are installed, these may measure campaigns or tailor advertising. Where applicable law requires consent, they must not be activated before that consent is given.']],
+            ]],
+            ['title' => 'C. Managing cookies', 'paragraphs' => ['Strictly necessary cookies may be used to provide the site. Non-essential cookies that require consent should only be used after the user has been given a meaningful choice. A cookie-preference control should allow users to accept all cookies, refuse non-essential cookies, customize categories, and later change or withdraw their choice as easily as they gave it.'], 'note' => 'The current website code does not include a cookie consent banner or preference center. This page documents the policy; the interactive choice and settings controls still need to be implemented before optional cookies that require consent are enabled.'],
+            ['title' => 'D. Third-party cookies', 'paragraphs' => ['External services used by B-REALTY may set their own cookies or use similar technologies. This may include analytics, advertising, or embedded content, depending on the features actually installed.']],
+            ['title' => 'E. Cookie duration', 'paragraphs' => ['Cookie duration depends on its purpose. Some cookies expire when you close your browser; others may remain for a defined period.']],
+            ['title' => 'F. Changes to the cookie policy', 'paragraphs' => ['B-REALTY may update this section as technologies or applicable requirements change.']],
+            ['title' => 'G. Cookie contact', 'paragraphs' => ['For cookie questions, use the contact page or email contact@b-realty.com.'], 'contact' => true],
+        ]],
+        ];
+    } else {
+        $sections = [
+        ['title' => '1. Introduction', 'paragraphs' => ['B-REALTY accorde une importance particulière à la confidentialité et à la protection des informations personnelles de ses utilisateurs. Cette politique explique comment les informations peuvent être collectées, utilisées, conservées et partagées lorsque vous utilisez la plateforme.', 'En utilisant B-REALTY, vous reconnaissez avoir pris connaissance de cette politique.']],
+        ['title' => '2. Informations collectées', 'paragraphs' => ['Selon les services utilisés et les informations que vous choisissez de fournir, nous pouvons collecter les catégories suivantes :'], 'groups' => [
+            ['title' => 'A. Informations personnelles et de contact', 'items' => ['Nom et prénom.', 'Adresse e-mail et numéro de téléphone.', 'Pays, ville et autres coordonnées lorsque vous les fournissez.']],
+            ['title' => 'B. Informations relatives aux projets immobiliers', 'items' => ['Type de propriété, budget, ville ou région et préférences que vous indiquez.', 'Date prévue d’achat ou d’emménagement et informations sur l’accompagnement demandé.']],
+            ['title' => 'C. Informations relatives au financement', 'items' => ['Lors d’une demande de financement : montant et devise demandés, revenus mensuels et apport personnel facultatifs, durée envisagée, référence du bien et message.', 'Les pièces d’identité ou documents financiers sensibles ne devraient être demandés que si cela est nécessaire, dans le cadre d’un processus sécurisé et approprié. Les formulaires standard du site ne vous demandent pas de téléverser ces documents.']],
+            ['title' => 'D. Informations techniques', 'items' => ['Le site et ses systèmes d’hébergement ou de sécurité peuvent traiter des informations techniques telles que l’adresse IP, le navigateur et l’appareil utilisés, le système d’exploitation, les pages consultées ainsi que les dates ou la durée des connexions.']],
+        ]],
+        ['title' => '3. Utilisation des informations', 'paragraphs' => ['Les informations peuvent être utilisées pour :'], 'items' => ['Répondre aux questions et demandes des utilisateurs.', 'Présenter des opportunités immobilières et assurer le suivi des demandes d’achat, de location ou de visite.', 'Examiner et suivre les demandes de financement ou, si vous demandez une mise en relation et qu’un processus approprié est en place, vous orienter vers un partenaire financier.', 'Créer et gérer les comptes et fournir les services demandés.', 'Améliorer les fonctionnalités de la plateforme, prévenir la fraude et contribuer à la sécurité des services.', 'Communiquer des informations relatives à un service ou une demande que vous avez effectuée.']],
+        ['title' => '4. Partage des informations', 'paragraphs' => ['B-REALTY ne partage les informations personnelles que lorsqu’il existe un motif approprié et une base légale. Lorsque cela est nécessaire au traitement d’une demande, les informations pertinentes peuvent être transmises aux catégories de destinataires suivantes :'], 'items' => ['L’agent immobilier ou le partenaire chargé de votre demande concernant un bien ou une visite.', 'Le propriétaire ou le vendeur concerné par une demande, lorsque cela est nécessaire pour y répondre.', 'Un établissement financier ou partenaire si vous demandez une mise en relation et que le transfert est approprié et autorisé.', 'Les prestataires techniques chargés de l’hébergement, de la maintenance, des communications ou de la sécurité, dans la mesure nécessaire à leur mission.', 'Les autorités compétentes lorsque la loi l’exige.'], 'after' => 'Les informations transmises à un agent ou à un partenaire pour traiter une demande doivent être limitées aux éléments pertinents. Les informations ne sont pas communiquées à des partenaires commerciaux à des fins de prospection sans autorisation appropriée ou autre base légale.'],
+        ['title' => '5. Transferts internationaux de données', 'paragraphs' => ['B-REALTY facilite des projets immobiliers impliquant plusieurs pays. Selon le service et les personnes concernées, certaines informations peuvent être traitées ou transférées à l’international, notamment entre les États-Unis et la République démocratique du Congo. Des garanties juridiques, organisationnelles et techniques appropriées doivent s’appliquer à ces transferts.']],
+        ['title' => '6. Conservation des données', 'paragraphs' => ['Les données personnelles sont conservées pendant la durée nécessaire aux finalités pour lesquelles elles ont été collectées, sous réserve des obligations applicables de conservation. Les informations devenues inutiles sont supprimées ou anonymisées conformément aux procédures applicables.']],
+        ['title' => '7. Sécurité des informations', 'paragraphs' => ['B-REALTY met en œuvre des mesures raisonnables destinées à protéger les informations personnelles contre l’accès ou la divulgation non autorisés, la perte accidentelle, la modification non autorisée et l’utilisation frauduleuse. Aucun système de transmission ou de stockage électronique ne peut toutefois garantir une sécurité absolue.']],
+        ['title' => '8. Vos demandes et vos choix', 'paragraphs' => ['Sous réserve des lois applicables, vous pouvez demander l’accès à vos informations personnelles, la correction des informations inexactes, la suppression lorsque les conditions légales le permettent, le retrait d’un consentement précédemment donné, vous opposer à certains traitements ou obtenir des informations sur l’utilisation de vos données.', 'Pour exercer une demande relative à la confidentialité, écrivez à contact@b-realty.com. Nous pourrons devoir vérifier votre identité avant de donner suite à votre demande.']],
+        ['title' => '9. Services de tiers', 'paragraphs' => ['La plateforme peut s’appuyer sur des services externes pour son hébergement, son fonctionnement, les statistiques ou les communications. Ces prestataires peuvent traiter certaines informations pour le compte de B-REALTY, dans la mesure nécessaire à leur mission et selon les accords applicables. Les sites externes accessibles depuis B-REALTY possèdent leurs propres politiques de confidentialité.']],
+        ['title' => '10. Modifications de la politique', 'paragraphs' => ['B-REALTY peut modifier cette politique en fonction de l’évolution de ses services, des technologies ou des exigences applicables. La version en vigueur sera publiée sur cette page.']],
+        ['title' => '11. Contact — confidentialité', 'paragraphs' => ['Pour toute question concernant la confidentialité, contactez-nous via la page'], 'contact' => true],
+        ['title' => '12. Politique relative aux cookies', 'date' => 'Dernière mise à jour : 21 décembre 2026', 'paragraphs' => [], 'groups' => [
+            ['title' => 'A. Qu’est-ce qu’un cookie ?', 'paragraphs' => ['Un cookie est un petit fichier enregistré par votre navigateur ou votre appareil lorsque vous consultez un site internet. Les cookies peuvent faciliter la navigation, mémoriser certaines préférences et contribuer aux performances du site.']],
+            ['title' => 'B. Pourquoi B-REALTY peut-il utiliser des cookies ?', 'paragraphs' => ['Selon les fonctionnalités effectivement installées, B-REALTY peut utiliser les catégories suivantes :'], 'subgroups' => [
+                ['title' => 'Cookies essentiels', 'paragraphs' => ['Ils permettent le fonctionnement normal de la plateforme, notamment la navigation, la sécurité, la gestion des sessions et l’accès aux fonctionnalités principales. Ils sont nécessaires au fonctionnement du site.']],
+                ['title' => 'Cookies de préférences', 'paragraphs' => ['Ils peuvent mémoriser certaines préférences de navigation, comme la langue ou les choix de l’utilisateur.']],
+                ['title' => 'Cookies analytiques', 'paragraphs' => ['Si des outils d’analyse sont installés, ils peuvent aider à comprendre l’utilisation de la plateforme et les pages consultées afin d’améliorer l’expérience.']],
+                ['title' => 'Cookies marketing', 'paragraphs' => ['Si des outils publicitaires sont installés, ils peuvent mesurer les campagnes ou adapter les publicités. Lorsque la réglementation applicable exige un consentement, ils ne doivent pas être activés avant son obtention.']],
+            ]],
+            ['title' => 'C. Gestion des cookies', 'paragraphs' => ['Les cookies strictement nécessaires peuvent être utilisés pour fournir le site. Les cookies non essentiels soumis au consentement ne devraient être utilisés qu’après avoir proposé un choix clair à l’utilisateur. Un outil de gestion des préférences devrait permettre d’accepter tous les cookies, de refuser les cookies non essentiels, de personnaliser les catégories et de modifier ou retirer ensuite son choix aussi facilement qu’il a été donné.'], 'note' => 'Le code actuel du site ne comprend pas de bandeau de consentement ni de centre de préférences pour les cookies. Cette page décrit la politique ; l’interface de choix et de gestion reste à mettre en place avant l’activation de cookies optionnels soumis au consentement.'],
+            ['title' => 'D. Cookies de tiers', 'paragraphs' => ['Certains services externes utilisés par B-REALTY peuvent déposer leurs propres cookies ou employer des technologies similaires. Il peut s’agir d’outils d’analyse, de publicité ou d’intégration de contenus, selon les fonctionnalités effectivement installées.']],
+            ['title' => 'E. Durée des cookies', 'paragraphs' => ['La durée de conservation dépend de la fonction du cookie. Certains disparaissent à la fermeture du navigateur ; d’autres peuvent rester enregistrés pendant une période déterminée.']],
+            ['title' => 'F. Modification de la politique relative aux cookies', 'paragraphs' => ['B-REALTY peut modifier cette section en fonction de l’évolution des technologies ou des exigences applicables.']],
+            ['title' => 'G. Contact — cookies', 'paragraphs' => ['Pour toute question concernant les cookies, contactez-nous via la page'], 'contact' => true],
+        ]],
+        ];
+    }
+    @endphp
+
+    <article class="br-privacy">
+        <span class="br-privacy__eyebrow">B-Realty</span>
+        <h1>{{ $english ? 'Privacy policy' : 'Politique de confidentialité' }}</h1>
+        <p class="br-privacy__intro">{{ $english ? 'This policy explains how B-REALTY may collect, use, store, and share information when you use the platform.' : 'Cette politique explique comment B-REALTY peut collecter, utiliser, conserver et partager des informations lorsque vous utilisez la plateforme.' }}</p>
+        <p class="br-privacy__updated">{{ $english ? 'Last updated: December 26, 2026' : 'Dernière mise à jour : 26 décembre 2026' }}</p>
+
+        @foreach ($sections as $section)
+            <section class="br-privacy__section">
+                <h2>{{ $section['title'] }}</h2>
+                @if (isset($section['date']))<p class="br-privacy__updated">{{ $section['date'] }}</p>@endif
+                @foreach ($section['paragraphs'] ?? [] as $paragraph)<p>{{ $paragraph }}@if (!empty($section['contact'])) <a href="https://b-realty.app/contact" target="_blank" rel="noopener">https://b-realty.app/contact</a> / <a href="mailto:contact@b-realty.com">contact@b-realty.com</a>@endif</p>@endforeach
+                @if (!empty($section['items']))<ul>@foreach ($section['items'] as $item)<li>{{ $item }}</li>@endforeach</ul>@endif
+                @if (!empty($section['after']))<p>{{ $section['after'] }}</p>@endif
+                @foreach ($section['groups'] ?? [] as $group)
+                    <h3>{{ $group['title'] }}</h3>
+                    @foreach ($group['paragraphs'] ?? [] as $paragraph)<p>{{ $paragraph }}</p>@endforeach
+                    @if (!empty($group['items']))<ul>@foreach ($group['items'] as $item)<li>{{ $item }}</li>@endforeach</ul>@endif
+                    @foreach ($group['subgroups'] ?? [] as $subgroup)
+                        <h3>{{ $subgroup['title'] }}</h3>
+                        @foreach ($subgroup['paragraphs'] ?? [] as $paragraph)<p>{{ $paragraph }}</p>@endforeach
+                    @endforeach
+                @endforeach
+                @if (!empty($section['note']))<p class="br-privacy__note">{{ $section['note'] }}</p>@endif
+            </section>
+        @endforeach
+    </article>
+@endsection

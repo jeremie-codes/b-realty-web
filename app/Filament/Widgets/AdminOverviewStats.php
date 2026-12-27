@@ -28,7 +28,7 @@ class AdminOverviewStats extends StatsOverviewWidget
     {
         return [
             Stat::make('Biens immobiliers', Property::query()->count())
-                ->description('Total des biens enregistrés')
+                ->description('Biens enregistrés')
                 ->descriptionIcon('heroicon-m-home-modern')
                 ->color('primary')
                 ->url(PropertyResource::getUrl('index', panel: 'admin')),

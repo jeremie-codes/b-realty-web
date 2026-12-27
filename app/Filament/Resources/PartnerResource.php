@@ -105,7 +105,7 @@ class PartnerResource extends Resource
                 TextColumn::make('type')->label('Catégorie')->badge()
                     ->formatStateUsing(fn (string $state): string => $state === 'partner' ? 'Partenaire' : 'Prestataire'),
                 TextColumn::make('specialties')->label('Spécialités')
-                    ->formatStateUsing(fn (?array $state): string => collect($state ?? [])
+                    /*->formatStateUsing(fn (?array $state): string => collect($state ?? [])
                         ->map(fn (string $value): string => match ($value) {
                             'title_company' => 'Société de titre',
                             'appraiser' => 'Évaluateur',
@@ -114,7 +114,7 @@ class PartnerResource extends Resource
                             'builder' => 'Constructeur',
                             default => $value,
                         })
-                        ->join(', ') ?: '—')
+                        ->join(', ') ?: '—')*/
                     ->placeholder('—'),
                 TextColumn::make('city')->label('Ville')->searchable()->placeholder('—'),
                 IconColumn::make('verified')->label('Vérifié')->boolean(),
