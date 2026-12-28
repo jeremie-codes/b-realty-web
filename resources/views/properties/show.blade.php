@@ -412,7 +412,7 @@
                                 <form class="rd-viewing-form" method="POST"
                                     action="{{ route('properties.viewing-requests.store', $property) }}">
                                     @csrf
-                                    <label for="preferred_at">{{ $t('Preferred date and time', 'Date et heure souhaitées') }}</label>
+                                    <label for="preferred_at">{{ $t('Preferred date and time', 'Date et heure souhaitées') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                                     <input id="preferred_at" name="preferred_at" type="datetime-local"
                                         min="{{ now()->format('Y-m-d\TH:i') }}" value="{{ old('preferred_at') }}" required>
                                     @error('preferred_at')
@@ -444,28 +444,28 @@
                         <h2 class="rd-side-title">{{ $t('Request information', 'Demander des informations') }}</h2>
                         <form class="rd-inquiry-form" method="POST" action="{{ route('properties.contacts.store', $property) }}">
                             @csrf
-                            <label for="contact_name">{{ $t('Full name', 'Nom complet') }}</label>
+                            <label for="contact_name">{{ $t('Full name', 'Nom complet') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                             <input id="contact_name" name="contact_name" type="text" maxlength="150" autocomplete="name"
                                 value="{{ old('contact_name') }}" placeholder="{{ $t('Your full name', 'Votre nom complet') }}" required>
                             @error('contact_name')
                                 <span class="rd-form-error">{{ $message }}</span>
                             @enderror
 
-                            <label for="contact_email">{{ $t('Email', 'E-mail') }}</label>
+                            <label for="contact_email">{{ $t('Email', 'E-mail') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                             <input id="contact_email" name="contact_email" type="email" maxlength="190" autocomplete="email"
                                 value="{{ old('contact_email') }}" placeholder="{{ $t('you@example.com', 'vous@exemple.com') }}" required>
                             @error('contact_email')
                                 <span class="rd-form-error">{{ $message }}</span>
                             @enderror
 
-                            <label for="contact_phone">{{ $t('Phone', 'Téléphone') }}</label>
+                            <label for="contact_phone">{{ $t('Phone', 'Téléphone') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                             <input id="contact_phone" name="contact_phone" type="tel" maxlength="30" autocomplete="tel"
                                 value="{{ old('contact_phone') }}" placeholder="+243..." required>
                             @error('contact_phone')
                                 <span class="rd-form-error">{{ $message }}</span>
                             @enderror
 
-                            <label for="contact_message">{{ $t('Message', 'Message') }}</label>
+                            <label for="contact_message">{{ $t('Message', 'Message') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                             <textarea id="contact_message" name="contact_message" rows="4" maxlength="3000"
                                 placeholder="{{ $t('Hello, I am interested in this property...', 'Bonjour, je suis intéressé(e) par ce bien...') }}" required>{{ old('contact_message') }}</textarea>
                             @error('contact_message')

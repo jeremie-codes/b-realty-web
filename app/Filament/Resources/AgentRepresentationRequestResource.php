@@ -27,6 +27,8 @@ class AgentRepresentationRequestResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Suivi des demandes';
 
+    protected static ?int $navigationSort = 7;
+
     public static function getNavigationLabel(): string
     {
         return 'Demandes d’accompagnement';

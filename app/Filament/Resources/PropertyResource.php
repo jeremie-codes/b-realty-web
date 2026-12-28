@@ -36,6 +36,8 @@ class PropertyResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Gestion immobilière';
 
+    protected static ?int $navigationSort = 2;
+
     public static function getNavigationLabel(): string
     {
         return 'Biens immobiliers';

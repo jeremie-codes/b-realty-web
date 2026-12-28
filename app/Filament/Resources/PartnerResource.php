@@ -28,6 +28,8 @@ class PartnerResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Réseau immobilier';
 
+    protected static ?int $navigationSort = 3;
+
     public static function getNavigationLabel(): string
     {
         return 'Partenaires et prestataires';

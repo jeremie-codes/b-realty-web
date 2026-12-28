@@ -26,6 +26,8 @@ class PropertyViewingRequestResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Suivi des demandes';
 
+    protected static ?int $navigationSort = 4;
+
     public static function getNavigationLabel(): string
     {
         return 'Demandes de visite';

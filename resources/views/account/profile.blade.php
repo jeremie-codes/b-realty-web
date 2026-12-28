@@ -52,12 +52,12 @@
                         <input id="profile-last-name" name="last_name" value="{{ old('last_name', $user->last_name) }}" class="ra-control" maxlength="100" autocomplete="family-name">
                     </div>
                     <div class="ra-form-field ra-form-field-full">
-                        <label for="profile-name">{{ $english ? 'Display name' : 'Nom affiché' }}</label>
+                        <label for="profile-name">{{ $english ? 'Display name' : 'Nom affiché' }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                         <input id="profile-name" name="name" value="{{ old('name', $user->name) }}"
                             class="ra-control" required maxlength="255" autocomplete="name">
                     </div>
                     <div class="ra-form-field">
-                        <label for="profile-email">E-mail</label>
+                        <label for="profile-email">E-mail <span style="color:#dc2626" aria-hidden="true">*</span></label>
                         <input id="profile-email" type="email" name="email"
                             value="{{ old('email', $user->email) }}" class="ra-control" required autocomplete="email">
                     </div>
@@ -71,7 +71,7 @@
                         <input id="profile-role" class="ra-control" value="{{ ucfirst($user->role) }}" disabled>
                     </div>
                     <div class="ra-form-field">
-                        <label for="profile-language">{{ $english ? 'Preferred language' : 'Langue préférée' }}</label>
+                        <label for="profile-language">{{ $english ? 'Preferred language' : 'Langue préférée' }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                         <select id="profile-language" name="language" class="ra-control" required>
                             <option value="fr" @selected(old('language', $user->language) === 'fr')>Français</option>
                             <option value="en" @selected(old('language', $user->language) === 'en')>English</option>
@@ -101,17 +101,17 @@
                 </p>
 
                 <div class="ra-form-field" style="margin-bottom:16px">
-                    <label for="current-password">{{ $english ? 'Current password' : 'Mot de passe actuel' }}</label>
+                    <label for="current-password">{{ $english ? 'Current password' : 'Mot de passe actuel' }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                     <input id="current-password" type="password" name="current_password" class="ra-control"
                         required autocomplete="current-password">
                 </div>
                 <div class="ra-form-field" style="margin-bottom:16px">
-                    <label for="new-password">{{ $english ? 'New password' : 'Nouveau mot de passe' }}</label>
+                    <label for="new-password">{{ $english ? 'New password' : 'Nouveau mot de passe' }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                     <input id="new-password" type="password" name="password" class="ra-control"
                         required minlength="8" autocomplete="new-password">
                 </div>
                 <div class="ra-form-field" style="margin-bottom:22px">
-                    <label for="confirm-password">{{ $english ? 'Confirm new password' : 'Confirmer le nouveau mot de passe' }}</label>
+                    <label for="confirm-password">{{ $english ? 'Confirm new password' : 'Confirmer le nouveau mot de passe' }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                     <input id="confirm-password" type="password" name="password_confirmation" class="ra-control"
                         required minlength="8" autocomplete="new-password">
                 </div>

@@ -27,6 +27,8 @@ class FinancingApplicationResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Suivi des demandes';
 
+    protected static ?int $navigationSort = 6;
+
     public static function getNavigationLabel(): string
     {
         return 'Demandes de financement';

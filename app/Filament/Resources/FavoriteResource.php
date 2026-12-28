@@ -22,6 +22,8 @@ class FavoriteResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Gestion immobilière';
 
+    protected static ?int $navigationSort = 1;
+
     public static function getNavigationLabel(): string
     {
         return 'Favoris';

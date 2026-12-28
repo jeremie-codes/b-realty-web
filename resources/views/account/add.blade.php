@@ -144,13 +144,13 @@
             <h5 class="title">{{ $english ? 'Information' : 'Informations' }}</h5>
             <div class="box-info-property">
                 <div class="box box-fieldset">
-                    <label for="title">{{ $english ? 'Title' : 'Titre' }}:<span>*</span></label>
+                    <label for="title">{{ $english ? 'Title' : 'Titre' }}:<span style="color:#dc2626" aria-hidden="true">*</span></label>
                     <input id="title" name="title" type="text" class="form-control" required maxlength="255"
                         value="{{ old('title', $property?->title) }}"
                         placeholder="{{ $english ? 'Enter the property title' : 'Saisir le titre du bien' }}">
                 </div>
                 <div class="box box-fieldset">
-                    <label for="description">{{ $english ? 'Description' : 'Description' }}:<span>*</span></label>
+                    <label for="description">{{ $english ? 'Description' : 'Description' }}:<span style="color:#dc2626" aria-hidden="true">*</span></label>
                     <textarea id="description" name="description" class="textarea" required
                         placeholder="{{ $english ? 'Describe the property' : 'Décrire le bien' }}">{{ old('description', $property?->description) }}</textarea>
                 </div>
@@ -162,7 +162,7 @@
                 </div>
                 <div class="box grid-2 gap-30">
                     <div class="box-fieldset">
-                        <label for="city">{{ $english ? 'City' : 'Ville' }}:<span>*</span></label>
+                        <label for="city">{{ $english ? 'City' : 'Ville' }}:<span style="color:#dc2626" aria-hidden="true">*</span></label>
                         @php($selectedCity = old('city', $property?->city))
                         <select id="city" name="city" class="select_js" required>
                             <option value="" disabled @selected(!$selectedCity)>
@@ -217,13 +217,13 @@
             <div class="box-price-property">
                 <div class="box grid-2 gap-30">
                     <div class="box-fieldset">
-                        <label for="price">{{ $english ? 'Price' : 'Prix' }}:<span>*</span></label>
+                        <label for="price">{{ $english ? 'Price' : 'Prix' }}:<span style="color:#dc2626" aria-hidden="true">*</span></label>
                         <input id="price" name="price" type="number" min="0" step="0.01"
                             class="form-control" required value="{{ old('price', $property?->price) }}"
                             placeholder="{{ $english ? 'Enter the price' : 'Saisir le prix' }}">
                     </div>
                     <div class="box-fieldset">
-                        <label for="currency">{{ $english ? 'Currency' : 'Devise' }}:<span>*</span></label>
+                        <label for="currency">{{ $english ? 'Currency' : 'Devise' }}:<span style="color:#dc2626" aria-hidden="true">*</span></label>
                         <select id="currency" name="currency" class="select_js" required>
                             @foreach(['USD', 'CDF', 'EUR'] as $currency)
                                 <option value="{{ $currency }}" @selected(old('currency', $property?->currency ?? 'USD') === $currency)>{{ $currency }}</option>
@@ -238,7 +238,7 @@
             <h5 class="title">{{ $english ? 'Additional Information' : 'Informations complémentaires' }}</h5>
             <div class="box grid-2 gap-30">
                 <div class="box-fieldset">
-                    <label for="type">{{ $english ? 'Property Type' : 'Type de bien' }}:<span>*</span></label>
+                    <label for="type">{{ $english ? 'Property Type' : 'Type de bien' }}:<span style="color:#dc2626" aria-hidden="true">*</span></label>
                     <select id="type" name="type" class="select_js" required>
                         <option value="">{{ $english ? 'Choose a type' : 'Choisir un type' }}</option>
                         @foreach(['house' => ['House', 'Maison'], 'apartment' => ['Apartment', 'Appartement'], 'furnished_apartment' => ['Furnished apartment', 'Appartement meublé'], 'land' => ['Land', 'Terrain'], 'commercial' => ['Commercial', 'Commercial'], 'other' => ['Other', 'Autre']] as $value => $labels)
@@ -247,7 +247,7 @@
                     </select>
                 </div>
                 <div class="box-fieldset">
-                    <label for="listing_type">{{ $english ? 'Listing Type' : 'Type d’offre' }}:<span>*</span></label>
+                    <label for="listing_type">{{ $english ? 'Listing Type' : 'Type d’offre' }}:<span style="color:#dc2626" aria-hidden="true">*</span></label>
                     <select id="listing_type" name="listing_type" class="select_js" required>
                         <option value="sale" @selected(old('listing_type', $property?->listing_type) === 'sale')>{{ $english ? 'For sale' : 'À vendre' }}</option>
                         <option value="rent" @selected(old('listing_type', $property?->listing_type) === 'rent')>{{ $english ? 'For rent (all)' : 'À louer (tous)' }}</option>

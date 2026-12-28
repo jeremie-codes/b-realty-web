@@ -418,14 +418,14 @@
                             </div>
 
                             <div class="financing-field">
-                                <label for="requested_amount">{{ $t('Requested amount', 'Montant demandé') }} *</label>
+                                <label for="requested_amount">{{ $t('Requested amount', 'Montant demandé') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                                 <input class="financing-input" id="requested_amount" name="requested_amount"
                                     type="number" min="0.01" step="0.01" inputmode="decimal"
                                     value="{{ old('requested_amount') }}" required>
                             </div>
 
                             <div class="financing-field">
-                                <label for="currency">{{ $t('Currency', 'Devise') }} *</label>
+                                <label for="currency">{{ $t('Currency', 'Devise') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                                 <select class="financing-select" id="currency" name="currency" required>
                                     @foreach (['USD', 'CDF', 'EUR'] as $currency)
                                         <option value="{{ $currency }}" @selected(old('currency', 'USD') === $currency)>

@@ -54,9 +54,11 @@
             color: var(--login-ink);
             font-size: 12px;
             font-weight: 600;
-            padding: 9px 14px;
-            display: inline-flex;
-            gap: 1px;
+            padding: 5px 10px;
+            display: flex;
+            gap: 2px;
+            justify-content: space-between;
+            align-items: center;
             position: absolute;
             right: 32px;
             text-decoration: none;
@@ -292,16 +294,16 @@
         <section class="login-form-side" aria-labelledby="login-title">
             <a class="login-language" href="{{ route('login', ['locale' => $locale === 'en' ? 'fr' : 'en']) }}"
                 aria-label="{{ $t('Switch to French', 'Passer en anglais') }}">
-                {{ $locale === 'en' ? 'FR' : 'EN' }}
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                <img style="border-radius: 100px;" width="20" height="20" src="{{ asset($locale === 'en' ? 'assets/images/flags/flag3.png' : 'assets/images/flags/flag1.png') }}"/>
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 2 6.18 8.76c-.42.48-.08 1.24.56 1.24h10.52c.63 0 .97-.76.56-1.24z"></path>
                     <path d="M17.26 14H6.74c-.63 0-.97.76-.56 1.24L12 22l5.82-6.76c.42-.48.08-1.24-.56-1.24"></path>
                 </svg>
             </a>
+
             <div class="login-form-content">
-                {{-- <a class="login-brand" href="{{ route('home') }}" aria-label="B-Realty">
-                    <img src="{{ asset('assets/images/logo/icon.png') }}" alt="B-Realty">
-                </a> --}}
+
                 <a class="rh-logo" href="{{ route('home') }}" aria-label="B-Realty">
                     <span class="rh-logo-mark" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none">
@@ -309,8 +311,6 @@
                             <path d="M4.8 9h14.4M4.8 15h14.4M12 4.5c2.2 2 3.2 4.5 3.2 7.5s-1 5.5-3.2 7.5c-2.2-2-3.2-4.5-3.2-7.5s1-5.5 3.2-7.5Z"/>
                         </svg>
                     </span>
-                    {{-- <img src="{{ asset('assets/images/logo/icons.png') }}" alt="B-Realty" class="rh-logo-img" aria-hidden="true"
-                        style="width: 100px; height: auto;"> --}}
                     <span class="rh-logo-word" aria-hidden="true">
                         <span class="rh-logo-prefix">B-</span><span class="rh-logo-accent">Realty</span>
                     </span>
@@ -321,6 +321,7 @@
                 <h1 class="login-title" id="login-title">
                     {{ $t('Welcome back', 'Content de vous revoir') }}
                 </h1>
+
                 <p class="login-description">
                     {{ $t('Sign in to find your favorites and follow your property projects.', 'Connectez-vous pour retrouver vos favoris et suivre vos projets immobiliers.') }}
                 </p>
@@ -339,7 +340,7 @@
                     @endif
 
                     <div class="login-field">
-                        <label for="email">E-mail</label>
+                        <label for="email">E-mail <span style="color:#dc2626" aria-hidden="true">*</span></label>
                         <input class="login-input" id="email" name="email" type="email" value="{{ old('email') }}"
                             autocomplete="email" required autofocus
                             aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}">
@@ -349,7 +350,7 @@
                     </div>
 
                     <div class="login-field">
-                        <label for="password">{{ $t('Password', 'Mot de passe') }}</label>
+                        <label for="password">{{ $t('Password', 'Mot de passe') }} <span style="color:#dc2626" aria-hidden="true">*</span></label>
                         <input class="login-input" id="password" name="password" type="password"
                             autocomplete="current-password" required
                             aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}">
