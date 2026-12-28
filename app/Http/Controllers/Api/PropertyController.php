@@ -37,6 +37,9 @@ class PropertyController extends Controller
                 ->where('role', 'agent')->where('status', 'active')->where('agent_verification_status', 'verified')))
             ->orderByDesc('is_premium')
             ->with(['features', 'media', 'developer', 'pointsOfInterest']);
+        if ($request->user()) {
+            $query->withExists(['favorites as is_favorite' => fn ($favorites) => $favorites->where('user_id', $request->user()->id)]);
+        }
 
         foreach (['type', 'city', 'neighborhood'] as $filter) {
             if ($request->filled($filter)) {
@@ -86,11 +89,14 @@ class PropertyController extends Controller
         return response()->json($properties->through(fn (Property $property) => $this->present($property)));
     }
 
-    public function show(Property $property): JsonResponse
+    public function show(Request $request, Property $property): JsonResponse
     {
         abort_unless($property->published, 404);
         abort_if($property->agent_id !== null && ! $property->agent?->isVerifiedAgent(), 404);
         $property->load(['features', 'media', 'agent:id,name,phone', 'developer', 'pointsOfInterest']);
+        if ($request->user()) {
+            $property->setAttribute('is_favorite', $property->favorites()->where('user_id', $request->user()->id)->exists());
+        }
 
         return response()->json(['data' => $this->present($property)]);
     }

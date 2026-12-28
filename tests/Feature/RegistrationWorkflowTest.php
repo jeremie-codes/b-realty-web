@@ -46,7 +46,7 @@ class RegistrationWorkflowTest extends TestCase
         $this->get(route('account.agent-representation.index', ['locale' => 'fr']))->assertOk();
         $this->get(route('account.properties.index', ['locale' => 'fr']))->assertForbidden();
         $this->get(route('account.viewing-requests.index', ['locale' => 'fr']))->assertNotFound();
-        $this->actingAs($agent, 'sanctum')->getJson('/api/v1/agent/properties')->assertForbidden();
+        $this->actingAs($agent, 'sanctum')->getJson('/api/fr/agent/properties')->assertForbidden();
     }
 
     public function test_client_registration_saves_buy_or_rent_intention(): void

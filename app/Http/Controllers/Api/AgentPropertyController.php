@@ -3,19 +3,47 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Partner;
 use App\Models\Property;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class AgentPropertyController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
         $this->ensureAgent($request);
-        $properties = Property::where('agent_id', $request->user()->id)->with(['features', 'media', 'developer', 'pointsOfInterest'])->latest()->paginate(20);
+        $filters = $request->validate([
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'status' => ['sometimes', 'nullable', 'in:published,draft'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+        ]);
+        $properties = $request->user()->assignedProperties()->with(['features', 'media', 'developer', 'pointsOfInterest'])
+            ->when(! empty($filters['search']), function ($query) use ($filters): void {
+                $term = '%'.$filters['search'].'%';
+                $query->where(fn ($q) => $q->where('title', 'like', $term)->orWhere('city', 'like', $term));
+            })
+            ->when(isset($filters['status']), fn ($query) => $query->where('published', $filters['status'] === 'published'))
+            ->latest()->paginate((int) ($filters['per_page'] ?? 20));
 
-        return response()->json($properties);
+        return response()->json($properties->through(fn (Property $property) => $this->present($property)));
+    }
+
+    public function show(Request $request, Property $property): JsonResponse
+    {
+        $this->ensureAgent($request);
+        abort_unless($property->agent_id === $request->user()->id, 404);
+
+        return response()->json(['data' => $this->present($property->load(['features', 'media', 'developer', 'pointsOfInterest']))]);
+    }
+
+    public function options(Request $request): JsonResponse
+    {
+        $this->ensureAgent($request);
+
+        return response()->json(['developers' => Partner::query()->where('type', 'partner')->where('published', true)->orderBy('name')->get(['id', 'name'])]);
     }
 
     public function store(Request $request): JsonResponse
@@ -28,7 +56,11 @@ class AgentPropertyController extends Controller
         unset($data['features'], $data['points_of_interest'], $data['images']);
 
         $property = DB::transaction(function () use ($request, $data, $features, $images, $pointsOfInterest) {
-            $property = Property::create([...$data, 'owner_id' => $request->user()->id, 'agent_id' => $request->user()->id]);
+            $property = $request->user()->assignedProperties()->create([
+                ...$data,
+                'owner_id' => $request->user()->id,
+                'published' => false,
+            ]);
             $property->features()->create($features);
             $property->pointsOfInterest()->createMany($pointsOfInterest);
             foreach ($images as $image) $property->addMedia($image)->toMediaCollection('images');
@@ -68,6 +100,15 @@ class AgentPropertyController extends Controller
         return response()->json(['message' => __('messages.property_unpublished')]);
     }
 
+    public function destroyImage(Request $request, Property $property, Media $media): JsonResponse
+    {
+        $this->ensureAgent($request);
+        abort_unless($property->agent_id === $request->user()->id, 404);
+        $property->media()->whereKey($media->getKey())->where('collection_name', 'images')->firstOrFail()->delete();
+
+        return response()->json(['message' => __('messages.property_image_deleted')]);
+    }
+
     private function ensureAgent(Request $request): void
     {
         abort_unless($request->user()?->isVerifiedAgent(), 403);
@@ -76,6 +117,10 @@ class AgentPropertyController extends Controller
     private function validateProperty(Request $request, bool $partial = false): array
     {
         $required = $partial ? 'sometimes' : 'required';
+        $existingImageCount = $request->route('property') instanceof Property
+            ? $request->route('property')->media()->where('collection_name', 'images')->count()
+            : 0;
+        $maxNewImages = max(0, 5 - $existingImageCount);
 
         return $request->validate([
             'title' => [$required, 'string', 'max:255'],
@@ -121,8 +166,17 @@ class AgentPropertyController extends Controller
             'points_of_interest.*.name' => ['required', 'string', 'max:150'],
             'points_of_interest.*.category' => ['required', 'in:school,hospital,transport,market,bank,restaurant,other'],
             'points_of_interest.*.distance_km' => ['nullable', 'numeric', 'min:0', 'max:10000'],
-            'images' => ['sometimes', 'array', 'max:20'],
+            'images' => ['sometimes', 'array', 'max:'.$maxNewImages],
             'images.*' => ['image', 'max:10240'],
         ]);
+    }
+
+    private function present(Property $property): array
+    {
+        return [...$property->toArray(), 'images' => $property->getMedia('images')->map(fn (Media $media) => [
+            'id' => $media->id,
+            'url' => $media->getUrl(),
+            'thumbnail_url' => $media->getUrl(),
+        ])->values()];
     }
 }

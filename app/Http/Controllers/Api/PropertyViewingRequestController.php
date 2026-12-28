@@ -22,6 +22,20 @@ class PropertyViewingRequestController extends Controller
         );
     }
 
+    public function show(Request $request, PropertyViewingRequest $propertyViewingRequest): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless(
+            ($user->role === 'client' && $propertyViewingRequest->client_id === $user->id)
+            || ($user->isVerifiedAgent() && $propertyViewingRequest->agent_id === $user->id),
+            404,
+        );
+
+        return response()->json(['data' => $propertyViewingRequest->load([
+            'property.features', 'property.media', 'client:id,name,phone', 'agent:id,name,phone',
+        ])]);
+    }
+
     public function store(Request $request, Property $property): JsonResponse
     {
         $client = $this->ensureRole($request, 'client');

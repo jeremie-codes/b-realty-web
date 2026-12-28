@@ -14,4 +14,10 @@ return [
     'viewing_request_not_pending' => 'Only pending viewing requests can be changed.',
     'viewing_request_cancelled' => 'Viewing request cancelled.',
     'viewing_request_updated' => 'Viewing request updated.',
+    'profile_updated' => 'Profile updated.',
+    'password_updated' => 'Password updated.',
+    'representation_request_not_pending' => 'This request is no longer pending.',
+    'representation_request_accepted' => 'Representation request accepted.',
+    'representation_request_declined' => 'Representation request declined.',
+    'property_image_deleted' => 'Image deleted.',
 ];

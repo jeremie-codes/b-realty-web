@@ -12,7 +12,20 @@ class FavoriteController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        return response()->json($request->user()->favorites()->with(['property.features', 'property.media'])->latest()->paginate(20));
+        $favorites = $request->user()->favorites()
+            ->whereHas('property', fn ($query) => $query->where('published', true))
+            ->with(['property.features', 'property.media', 'property.developer', 'property.pointsOfInterest'])
+            ->latest()->paginate(20);
+
+        return response()->json($favorites->through(fn ($favorite) => [
+            'id' => $favorite->id,
+            'created_at' => $favorite->created_at,
+            'property' => $favorite->property ? [...$favorite->property->toArray(), 'images' => $favorite->property->getMedia('images')->map(fn ($media) => [
+                'id' => $media->id,
+                'url' => $media->getUrl(),
+                'thumbnail_url' => $media->getUrl(),
+            ])->values()] : null,
+        ]));
     }
 
     public function store(Request $request): JsonResponse

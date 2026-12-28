@@ -29,7 +29,7 @@ class PropertyFiltersTest extends TestCase
             'type' => 'furnished_apartment',
         ], []);
 
-        $this->getJson('/api/v1/properties?type=furnished_apartment')
+        $this->getJson('/api/fr/properties?type=furnished_apartment')
             ->assertOk()
             ->assertJsonFragment([
                 'id' => $property->id,
